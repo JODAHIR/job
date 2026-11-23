@@ -190,6 +190,8 @@ export async function connectFirebase() {
       await Promise.all([readPool(tasks,task=>task()),(async()=>{
         await readScope();
       const collections = spark ? [...entities, 'remisionControls', 'lotRequirements', 'lotVerifications', 'lotManagement'] : entities;
+      state.lotAssignments=[];
+      if(globalScope)collections.push('lotAssignments');
       const reads = state.gerencias.flatMap(g => collections.map(entity => ({gerenciaId:g.id, entity})));
       let completed=0;
       const snapshots = await readPool(reads, async ({gerenciaId, entity}) => {

@@ -255,7 +255,18 @@ service cloud.firestore {
      && request.resource.data.after == getAfter(/databases/$(database)/documents/documentCatalog/current).data.types[request.resource.data.after.id]
      && request.resource.data.before == (exists(/databases/$(database)/documents/documentCatalog/current) ? get(/databases/$(database)/documents/documentCatalog/current).data.types.get(request.resource.data.after.id,null) : null);
   }
+  // Assignments are immutable administrative migration records, separate from verification authors.
+  // Only privileged server tooling writes them; the supervision dashboard reads them.
+  match /assignmentOperations/{id} {
+   allow read: if role('technical') || role('director');
+   allow write: if false;
+  }
   match /gerencias/{g} {
+   match /lotAssignments/{lotId} {
+    allow read: if role('technical') || role('director');
+    allow write: if false;
+   }
+
    allow read: if readScope(g);
    allow create, update: if role('technical') && request.resource.data.keys().hasOnly(['id','name','responsables','revision','scopeRevision','updatedAt','uniqueKey'])
     && part(request.resource.data.name) && contacts(request.resource.data) && request.resource.data.scopeRevision == 0
