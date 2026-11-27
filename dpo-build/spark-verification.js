@@ -19,7 +19,7 @@ export async function reviewLot(store,auth,{gerenciaId,lotId}) {
  if(!rs.exists()||rs.data().annulment)throw Error('La remisión está anulada o no existe.');
  return {gerenciaId:g,lotId:l,lot,controlVersion:end.data().version,inventory:{documentos:ds.docs.map(d=>d.data()).filter(d=>!d.deletion),observaciones:os.docs.map(d=>d.data())},summary:reconcileLot(lot,ds.docs.map(d=>d.data()).filter(d=>!d.deletion),os.docs.map(d=>d.data()))};
 }
-export async function verifyLot(store,auth,{review,confirmed=false,comments='',operationId,registered}) {
+export async function verifyLot(store,auth,{review,confirmed=false,comments='',operationId,registered,pendingOnly=false}) {
  const g=id(review.gerenciaId),l=id(review.lotId),op=id(operationId),base=`gerencias/${g}`;
  // Refresh inventory and observations; manual presented totals are recorded separately.
  const fresh=await reviewLot(store,auth,{gerenciaId:g,lotId:l});
@@ -35,6 +35,7 @@ export async function verifyLot(store,auth,{review,confirmed=false,comments='',o
  if(!canConciliate(ps.data(),auth.currentUser,{...gs.data(),id:g}))throw Error('Solo el responsable designado de esta gerencia, el Director o el Administrador puede conciliar.');
  if(!ls.exists()||ls.data().revision!==fresh.lot.revision||cs.data()?.version!==fresh.controlVersion||!rs.exists()||rs.data().annulment)throw Error('El lote cambió. Vuelva a conciliar.');
  const guardRef=doc(store,base,'lotManagement',l),guard=(await tx.get(guardRef)).data()||{id:l,documents:fresh.summary.registered,version:0};
+ if(pendingOnly&&guard.pending===false)throw Error('El lote ya fue conciliado por otro responsable. Actualice la lista.');
  const {complete,...counts}=summary;
  const record={id:op,lotId:l,code:fresh.lot.code,remisionId:fresh.lot.remisionId,lotRevision:fresh.lot.revision,controlVersion:fresh.controlVersion,actor:auth.currentUser.uid,role:ps.data().role,at:serverTimestamp(),...counts,...result};
  tx.set(guardRef,{...guard,pending:summary.registered!==summary.declared,version:guard.version+1,event:'verification',recordId:op,updatedAt:serverTimestamp()});
@@ -65,4 +66,5 @@ export async function verificationComments(store,{gerenciaId,lotId}){
  if(snap.size>3000)throw Error('Historial de comentarios incompleto.');
  return snap.docs.map(d=>d.data()).sort((a,b)=>b.at.seconds-a.at.seconds||b.at.nanoseconds-a.at.nanoseconds);
 }
+
 

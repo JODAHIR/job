@@ -1,3 +1,4 @@
+import {bulkEligible,bulkToolbar,bindBulkConciliation} from './bulk-conciliation-ui.js';
 import {isLotReconciled} from './lot-verification.js?conciliacion-20261116';
 import {lotReconciliation} from './lot-verification-ui.js?historial-20261030';
 import {sortedTypes} from './lot-catalog.js?abm-documental-20261028';
@@ -7,7 +8,7 @@ export function managedState(db,c,row){
  if(isLotReconciled(db,lot))return 'Conciliado';
  return c==='lotes'?'Pendiente':row.state==='Pendiente'?'Pendiente':row.state;
 }
-export function managedCollection({db,s,page,query,esc,table,period,canManage,profile,linked,selectedCac}){
+export function managedCollection({db,s,page,query,esc,table,period,canManage,profile,linked,selectedCac,identity}){
  const lots=page==='lotes',types=sortedTypes(db.catalog),rows=lots?s.lots:s.docs;
  const canDelete=canManage(page)&&profile?.role!=='asistente';
  const remOf=row=>db.remisiones.find(r=>r.id===(lots?row:db.lotes.find(l=>l.id===row.loteId))?.remisionId);
@@ -20,7 +21,8 @@ export function managedCollection({db,s,page,query,esc,table,period,canManage,pr
   const rendered=items.map(row=>{
    const lot=lots?row:db.lotes.find(l=>l.id===row.loteId),state=managedState(db,page,row),pending=state==='Pendiente',rem=remOf(row),active=!rem?.annulment;
    const childCount=lots?db.documentos.filter(d=>d.loteId===row.id).length:0;
-   const checkbox=canDelete&&pending&&active&&childCount===0?`<input type="checkbox" data-managed-select="${esc(row.id)}" aria-label="Seleccionar ${esc(row.code||row.number)}">`:'';
+   let checkbox=canDelete&&pending&&active&&childCount===0?`<label><input type="checkbox" data-managed-select="${esc(row.id)}" aria-label="Eliminar ${esc(row.code||row.number)}"> Eliminar</label>`:'';
+   if(lots&&bulkEligible(db,profile,identity,row))checkbox+=`<label><input type="checkbox" data-conciliate-select="${esc(row.id)}" aria-label="Conciliar ${esc(row.code)}"> Conciliar</label>`;
    let actions=canManage(page)&&pending&&active?`<button class="secondary" data-edit="${page}" data-id="${esc(row.id)}">Editar</button>`:'';
    if(lots&&active)actions+=`<button class="secondary" data-verify-lot="${esc(row.id)}">${state==='Conciliado'?'Comentar':'Conciliar y verificar'}</button>`;
    if(!lots&&active&&canManage('observaciones'))actions+=`<button class="secondary" data-add-document-observation="${esc(row.id)}">${pending?'Agregar observación':'Comentar'}</button>`;
@@ -36,9 +38,10 @@ export function managedCollection({db,s,page,query,esc,table,period,canManage,pr
   return `<details class="document-group"><summary>${esc(db.cacs.find(c=>c.id===cacId)?.name||'CAC')} · ${items.length} ${lots?(items.length===1?'lote':'lotes'):(items.length===1?'documento':'documentos')} ${lots?`<span class="cac-state-summary">${stateSummary}</span>`:''}</summary>${table(headers,rendered)}</details>`;
  }).join('');
  const remIds=new Set(s.rem.map(r=>r.id)),removed=(db.deletedRecords||[]).filter(r=>r.collection===page&&remIds.has(lots?r.remisionId:[...db.lotes,...(db.deletedRecords||[]).filter(l=>l.collection==='lotes')].find(l=>l.id===r.loteId)?.remisionId));
- return `<section class="panel" data-managed-collection="${page}"><div class="section-line"><h2>${lots?'Lotes documentales':'Documentos individualizados'}</h2>${canManage(page)?`<button class="primary" data-new="${page}">${lots?'+ Nuevo registro por GDZS':'+ Nuevo registro'}</button>${lots?'<button class="secondary" data-add-single-lot>+ Agregar lote individual</button>':''}`:''}</div>${linked?'<p>Documentos vinculados al lote seleccionado. <button id="clear-context" class="link">Ver todos</button></p>':''}<input class="search" id="search" aria-label="Buscar registros" placeholder="${lots?'Buscar lote, tipo o CAC…':'Buscar documento, tipo o CAC…'}" value="${esc(query)}">${canDelete?'<div class="collection-toolbar"><label><input type="checkbox" id="managed-select-visible"> Seleccionar registros disponibles</label><button class="secondary remision-danger" id="managed-delete" disabled>Eliminar seleccionados (0)</button></div>':''}${markup||'<p>No hay registros para esta selección.</p>'}${removed.length?`<details class="document-group"><summary>Registros eliminados (${removed.length})</summary>${table(['Registro','Estado','Motivo'],removed.map(r=>[esc(r.code||r.number),'Eliminado',esc(r.deletion.reason)]))}</details>`:''}</section>`;
+ return `<section class="panel" data-managed-collection="${page}"><div class="section-line"><h2>${lots?'Lotes documentales':'Documentos individualizados'}</h2>${canManage(page)?`<button class="primary" data-new="${page}">${lots?'+ Nuevo registro por GDZS':'+ Nuevo registro'}</button>${lots?'<button class="secondary" data-add-single-lot>+ Agregar lote individual</button>':''}`:''}</div>${linked?'<p>Documentos vinculados al lote seleccionado. <button id="clear-context" class="link">Ver todos</button></p>':''}<input class="search" id="search" aria-label="Buscar registros" placeholder="${lots?'Buscar lote, tipo o CAC…':'Buscar documento, tipo o CAC…'}" value="${esc(query)}">${lots?bulkToolbar():''}${canDelete?'<div class="collection-toolbar"><label><input type="checkbox" id="managed-select-visible"> Seleccionar para eliminar</label><button class="secondary remision-danger" id="managed-delete" disabled>Eliminar seleccionados (0)</button></div>':''}${markup||'<p>No hay registros para esta selección.</p>'}${removed.length?`<details class="document-group"><summary>Registros eliminados (${removed.length})</summary>${table(['Registro','Estado','Motivo'],removed.map(r=>[esc(r.code||r.number),'Eliminado',esc(r.deletion.reason)]))}</details>`:''}</section>`;
 }
 export function bindManagedRecords({db,cloud,esc,load}){
+ bindBulkConciliation({db,cloud,esc,load});
  const panel=document.querySelector('[data-managed-collection]'),button=panel?.querySelector('#managed-delete');if(!button)return;
  const c=panel.dataset.managedCollection,selected=new Set(),all=panel.querySelector('#managed-select-visible');
  const boxes=()=>[...panel.querySelectorAll('[data-managed-select]')].filter(b=>!b.closest('tr')?.hidden);
@@ -55,5 +58,6 @@ export function bindManagedRecords({db,cloud,esc,load}){
   };
  };
 }
+
 
 

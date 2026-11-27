@@ -1,7 +1,7 @@
 import {reportButton} from './remision-report-ui.js?mensaje-20261116';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?v=consulta-20261116';
-import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?conciliacion-20261116';
+import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?conciliacion-multiple-20261127';
 import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?mensaje-20261116';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
 import {observationCatalog,observationKey} from './observation-catalog.js';
@@ -173,7 +173,7 @@ async function load() {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?verificadores-20261127');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?conciliacion-multiple-20261127');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
       const result=await cloud.load({includeAdministration:false,onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{
@@ -350,7 +350,7 @@ function collectionView() {
    if(entity==='lotes')s.docs=s.docs.filter(d=>d.loteId===id);
    if(entity==='documentos')s.docs=s.docs.filter(d=>d.id===id);
   }
-  if(cloud?.spark&&['lotes','documentos'].includes(page))return managedCollection({db,s,page,query,esc,table,period,canManage,selectedCac:f.cac,profile:cloud.profile,linked:contextFilter?.child===page});
+  if(cloud?.spark&&['lotes','documentos'].includes(page))return managedCollection({db,s,page,query,esc,table,period,canManage,selectedCac:f.cac,profile:cloud.profile,identity:cloud.auth?.currentUser,linked:contextFilter?.child===page});
   let rows = [],
     headers = [],
     collection = page;
@@ -941,6 +941,7 @@ function indicatorDetail(index){
  const docs=m.docs.filter(d=>index===5?d.state!=='Pendiente':index===6?d.state==='Pendiente':index===7?d.state==='Verificado con observación':index===10?d.state==='Verificado':true);
  showDetail('Detalle de documentos',['Tipo','Número','Estado','Lote'],docRows(docs));
 }
+
 
 
 
