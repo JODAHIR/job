@@ -1,4 +1,4 @@
-import {canConciliate} from './conciliation-permission.js';
+import {canConciliate} from './conciliation-permission.js?verificadores-20261127';
 import {currentVerification,reconcilePresented} from './lot-verification.js?abm-documental-20261028';
 
 export function verificationHistoryMarkup(records,users,esc){
@@ -95,4 +95,5 @@ export function lotReconciliation(db,lot){
  const individualized=db.documentos.filter(d=>d.loteId===lot.id).length;
  return {review,individualized,registered:review?.registered??individualized};
 }
+
 

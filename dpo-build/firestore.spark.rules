@@ -17,9 +17,13 @@ service cloud.firestore {
    return contacts is list && contacts.size()==2
     && (contacts[0].correo.lower()==email || contacts[1].correo.lower()==email);
   }
+  // Explicit UID designation, coupled to existing gerencia access.
+  function assignedVerifier(g) {
+   return readScope(g) && request.auth.uid in get(/databases/$(database)/documents/gerencias/$(g)).data.get('verificadores',[]);
+  }
   function conciliate(g) {
    return signed() && profile().active == true
-    && (profile().role in ['technical','director'] || designatedConciliator(g));
+    && (profile().role in ['technical','director'] || designatedConciliator(g) || assignedVerifier(g));
   }
   function writeScope(g) { let p=profile(); return signed() && p.active && (p.role == 'technical' || p.role == 'asistente' && g in p.gerencias); }
   function lotWrite(g) { let p=profile(); return signed() && p.active && (p.role in ['technical','director'] || p.role == 'gerente' && p.gerenciaId == g || p.role == 'asistente' && g in p.gerencias); }
@@ -268,7 +272,9 @@ service cloud.firestore {
    }
 
    allow read: if readScope(g);
-   allow create, update: if role('technical') && request.resource.data.keys().hasOnly(['id','name','responsables','revision','scopeRevision','updatedAt','uniqueKey'])
+   allow create, update: if role('technical') && request.resource.data.keys().hasOnly(['id','name','responsables','revision','scopeRevision','updatedAt','uniqueKey','verificadores'])
+    && request.resource.data.get('verificadores',[]) is list && request.resource.data.get('verificadores',[]).size() <= 20
+    && (resource == null ? request.resource.data.get('verificadores',[]) == [] : request.resource.data.get('verificadores',[]) == resource.data.get('verificadores',[]))
     && part(request.resource.data.name) && contacts(request.resource.data) && request.resource.data.scopeRevision == 0
     && basic(g,'gerencias',g,request.resource.data,'gerencias/'+g)
     && (resource == null ? request.resource.data.revision == 1 : request.resource.data.revision == resource.data.revision + 1);
@@ -586,4 +592,5 @@ service cloud.firestore {
   match /{path=**} { allow read,write: if false; }
  }
 }
+
 
