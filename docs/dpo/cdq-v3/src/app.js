@@ -3,7 +3,7 @@ import {reportButton} from './remision-report-ui.js?mensaje-20261116';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?v=consulta-20261116';
 import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?conciliacion-multiple-20261127';
-import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?mensaje-20261116';
+import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?cerrar-comentario-20261128';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
 import {observationCatalog,observationKey} from './observation-catalog.js';
 import {observationCatalogPanel,bindObservationCatalog} from './observation-catalog-ui.js';

@@ -18,7 +18,7 @@ export function bindRemisionComments({db,cloud,esc}){
   modal.querySelector('form').onsubmit=async e=>{
    e.preventDefault();if(busy||!input.value.trim())return;
    const description=input.value;busy=true;update();close.disabled=true;input.disabled=true;status.hidden=true;
-   try{await cloud.call('addRemisionComment',{gerenciaId,remisionId:row.id,operationId,description});input.value='';operationId=crypto.randomUUID();await refresh();}
+   try{await cloud.call('addRemisionComment',{gerenciaId,remisionId:row.id,operationId,description});input.value='';operationId=crypto.randomUUID();modal.close();}
    catch(error){status.textContent=error.message;status.hidden=false;}
    finally{busy=false;close.disabled=false;input.disabled=false;update();}
   };
