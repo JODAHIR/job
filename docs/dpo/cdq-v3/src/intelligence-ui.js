@@ -1,4 +1,4 @@
-import {progressPlaceholder,bindResponsibleProgress} from './responsible-progress.js?v=asignacion-20261123';
+import {progressPlaceholder,bindResponsibleProgress} from './responsible-progress.js?cac-order-20261128';
 import {enhanceDashboard} from './dashboard-motion.js?dashboard-color-20261025';
 import {verificationRankings} from './verification-rankings.js?dashboard-20261025';
 import {dailyVerificationPanel} from './verification-progress.js?dashboard-color-20261025';
@@ -124,3 +124,4 @@ export function groupModuleFilters(root=document){
  });
  bindDashboardFilterSections(root);
 }
+

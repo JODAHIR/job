@@ -1,3 +1,4 @@
+import {compareCac} from './cac-order.js';
 import {currentVerification} from './lot-verification.js';
 export const empty = () => ({
   version: 1,
@@ -32,7 +33,7 @@ export function deadlineStatus(r, today = new Intl.DateTimeFormat('en-CA', {time
   return days < 0 ? 'Vencido' : days <= 5 ? 'Próximo' : 'En plazo';
 }
 export function scope(db, f) {
-  const cacs=db.cacs.filter(c=>(!f.gerencia||c.gerenciaId===f.gerencia)&&(!f.cac||c.id===f.cac));
+  const cacs=db.cacs.filter(c=>(!f.gerencia||c.gerenciaId===f.gerencia)&&(!f.cac||c.id===f.cac)).sort(compareCac);
   const ids=new Set(cacs.map(c=>c.id));
   const periodRem=db.remisiones.filter(r=>ids.has(r.cacId)&&matches(r,f));
   const baseRem=periodRem.filter(r=>f.lifecycle==='all'||(f.lifecycle==='annulled')===!!r.annulment);
@@ -228,3 +229,4 @@ export function mutate(db, collection, row, actor) {
   });
   return next;
 }
+

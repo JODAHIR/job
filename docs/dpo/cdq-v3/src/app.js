@@ -1,7 +1,8 @@
+import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?mensaje-20261116';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
-import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?v=consulta-20261116';
+import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?cac-order-20261128';
 import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?conciliacion-multiple-20261127';
 import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?cerrar-comentario-20261128';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
@@ -11,7 +12,7 @@ import {initialFilters,createFilterSession} from './filter-session.js?v=filtros-
 import {connectionState,orderLots} from './presentation-status.js?v=cah-filtros-20261020';
 import {showLotVerification,lotVerificationLabel,lotReconciliation} from './lot-verification-ui.js?verificadores-20261127';
 import {creationActions} from './record-actions.js?gdzs-20261027';
-import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?asignacion-20261123';
+import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?cac-order-20261128';
 import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?lotes-cantidades-20261029';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
@@ -21,7 +22,7 @@ import {installTables} from './tables.js?v=visual-20261104';
 import {validateResponsables,validateContact,assignedUsers,userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
 import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?archivo-independiente-20261110';
 import {phase3Panel,bindPhase3} from './phase3-ui.js?comentarios-pdf-20261117';
-import { metrics, scope, deadlineStatus, mutate, states, integer } from "./domain.js?filtros-vacios-20261023";
+import { metrics, scope, deadlineStatus, mutate, states, integer } from "./domain.js?cac-order-20261128";
 import { LocalRepository } from "./repository.js?v=cah-lotes-20261019";
 import { demo } from "./seed.js?v=cah-lotes-20261019";
 import { cloudPanel, bindCloudPanel } from "./cloud-ui.js?v=formularios-20261128";
@@ -568,6 +569,7 @@ function hidePrivateShell(){
 }
 let administrationPending=null,pendingNavigationFunction=null;
 function render() {
+  if(db?.cacs)db.cacs=orderedCacs(db.cacs);
   if(!cloud?.auth.currentUser||!cloud.profile?.active){loginView();return;}
   const note=document.querySelector('.publication-note');if(note)note.hidden=false;
 
@@ -943,6 +945,7 @@ function indicatorDetail(index){
  const docs=m.docs.filter(d=>index===5?d.state!=='Pendiente':index===6?d.state==='Pendiente':index===7?d.state==='Verificado con observación':index===10?d.state==='Verificado':true);
  showDetail('Detalle de documentos',['Tipo','Número','Estado','Lote'],docRows(docs));
 }
+
 
 
 
