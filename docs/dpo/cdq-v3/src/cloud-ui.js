@@ -1,3 +1,4 @@
+import {markFormClean} from './form-changes.js';
 import {userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
 const roles = {
   director: "Director de Operaciones",
@@ -110,6 +111,7 @@ export function bindCloudPanel(page, ctx) {
         .forEach(
           (el) => (el.checked = (u?.gerencias ?? []).includes(el.value)),
         );
+      markFormClean(form);
     };
     select.onchange = refresh;
     refresh();
@@ -130,6 +132,7 @@ export function bindCloudPanel(page, ctx) {
       const value=key==='uid'?user.id:key==='expectedRevision'?user.revision:user[key];
       form.elements[key].value=value??'';
     }
+    markFormClean(form);
     form.closest('details').open=true;form.scrollIntoView({block:'start'});form.elements.description.focus();
   });
   handler("#profile-form", async (data) => {
@@ -236,3 +239,4 @@ export function bindCloudPanel(page, ctx) {
       }
     };
 }
+

@@ -1,3 +1,4 @@
+import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?mensaje-20261116';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?v=consulta-20261116';
@@ -23,7 +24,7 @@ import {phase3Panel,bindPhase3} from './phase3-ui.js?comentarios-pdf-20261117';
 import { metrics, scope, deadlineStatus, mutate, states, integer } from "./domain.js?filtros-vacios-20261023";
 import { LocalRepository } from "./repository.js?v=cah-lotes-20261019";
 import { demo } from "./seed.js?v=cah-lotes-20261019";
-import { cloudPanel, bindCloudPanel } from "./cloud-ui.js?v=cah-ajustes-20261020";
+import { cloudPanel, bindCloudPanel } from "./cloud-ui.js?v=formularios-20261128";
 const $ = (s) => document.querySelector(s),
   esc = (v) =>
     String(v ?? "").replace(
@@ -539,7 +540,7 @@ const formSnapshot=()=>JSON.stringify([...document.querySelectorAll('.content fo
 const navigationContext=()=>({mode,profile:cloud?.profile,spark:!!cloud?.spark});
 function navigate(hash,fromHistory=false){
  const modal=$('#modal');
- const dirty=formSnapshot()!==formBaseline;
+ const dirty=page==='access'?formsHaveChanges():formSnapshot()!==formBaseline;
  if(modal.open||dirty){if(!confirm('Hay un formulario abierto o cambios sin guardar. ¿Desea salir de esta pantalla?')){window.history.replaceState(null,'',routeFor(page,functionId));return;}modal.close();}
  const route=resolveRoute(hash,navigationContext());
  page=route.page;functionId=route.functionId;query='';
@@ -616,6 +617,7 @@ function bind() {
     $('#logout').onclick=()=>cloud.logout();
     $('#refresh-cloud').onclick=()=>load();
     bindCloudPanel(page,cloudContext());
+    if(page==='access')markContentClean();
   }
   if($("#generate-remisiones"))$("#generate-remisiones").onclick=generateRemisiones;
   document.querySelectorAll("[data-register-remision]").forEach(el => el.onclick=()=>form("remisiones",null,{cacId:el.dataset.registerRemision,year:+f.year,month:+f.month,half:+el.dataset.half}));
@@ -941,6 +943,7 @@ function indicatorDetail(index){
  const docs=m.docs.filter(d=>index===5?d.state!=='Pendiente':index===6?d.state==='Pendiente':index===7?d.state==='Verificado con observación':index===10?d.state==='Verificado':true);
  showDetail('Detalle de documentos',['Tipo','Número','Estado','Lote'],docRows(docs));
 }
+
 
 
 
