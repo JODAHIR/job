@@ -1,3 +1,4 @@
+import {showBulkLotPanel} from './lot-bulk-ui.js';
 import {managedState} from './managed-records-ui.js?lotes-cantidades-20261029';
 import {scope} from './domain.js?v=cah-lotes-20261019';
 import {sortedTypes,catalogType,lotQuantity,lotTracking} from './lot-catalog.js?v=cah-lotes-20261019';
@@ -21,6 +22,7 @@ export function bindCatalog(ctx){
  $('#catalog-new').onclick=()=>edit();document.querySelectorAll('[data-type-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.typeEdit));
 }
 export function showLotGenerator(ctx, {individual=false}={}){
+ if(!individual)return showBulkLotPanel(ctx);
  const {db,cloud,esc,f,load}=ctx,modal=$('#modal');labelDialog(modal,individual?'Agregar lote individual':'Nuevo registro por GDZS');
  if(!db.catalog){modal.innerHTML='<h2>Catálogo pendiente</h2><p>El Director o Administrador debe inicializar los tipos documentales.</p><button id="lot-close">Cerrar</button>';modal.showModal();$('#lot-close').onclick=()=>modal.close();return;}
  const opts=(rows,val)=>rows.map(x=>`<option value="${esc(x.id)}" ${x.id===val?'selected':''}>${esc(x.name)}</option>`).join('');
@@ -109,3 +111,4 @@ export function showLotGenerator(ctx, {individual=false}={}){
 
 }
 export function lotDashboard(ctx){const {db,f,esc,table}=ctx,rows=lotTracking(db,f),lots=scope(db,f).lots,totals=new Map();for(const l of lots){const key=l.typeCode||'Histórico sin clasificación',t=totals.get(key)||{lots:0,declared:0};t.lots++;t.declared+=l.declared;totals.set(key,t);}return `<section class="panel"><h2>Seguimiento de carga documental</h2><p>${lots.length} lotes · ${lots.filter(l=>l.typeRequired===true).length} obligatorios · ${lots.filter(l=>l.typeRequired===false).length} opcionales · ${rows.filter(r=>r.lots>0).length} CAC/períodos con lotes · ${rows.filter(r=>r.status==='Sin lotes').length} sin lotes · ${rows.filter(r=>r.status==='Sin remisión').length} sin remisión.</p>${table(['Tipo documental','Lotes','Declarados'],[...totals].map(([k,v])=>[esc(k),v.lots,v.declared]))}<p>Exigibles declarados: ${lots.reduce((n,l)=>n+l.declared,0)}. La exigibilidad total no está determinada en cargas incompletas o históricos sin clasificación. Exclusiones: sin descuento; procedimiento pendiente. Carga completa y revisión documental son indicadores distintos.</p>${table(['CAC','Período','Seguimiento','Lotes','Declarados','Individualizados','Revisados','Observados','Faltantes','Tipos pendientes'],rows.map(r=>[esc(db.cacs.find(c=>c.id===r.cacId)?.name),`${r.year}/${r.month} · ${r.half}ª`,r.status,r.lots,r.declared,r.received,r.reviewed,r.observed,r.missing,esc(r.pending)]))}</section>`;}
+

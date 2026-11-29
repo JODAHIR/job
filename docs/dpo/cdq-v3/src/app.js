@@ -13,7 +13,7 @@ import {connectionState,orderLots} from './presentation-status.js?v=cah-filtros-
 import {showLotVerification,lotVerificationLabel,lotReconciliation} from './lot-verification-ui.js?verificadores-20261127';
 import {creationActions} from './record-actions.js?gdzs-20261027';
 import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?cac-order-20261128';
-import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?lotes-cantidades-20261029';
+import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?carga-masiva-csv-20261129';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
 import {pages,resolveRoute,routeFor} from './navigation.js?archivo-independiente-20261110';
@@ -945,6 +945,7 @@ function indicatorDetail(index){
  const docs=m.docs.filter(d=>index===5?d.state!=='Pendiente':index===6?d.state==='Pendiente':index===7?d.state==='Verificado con observación':index===10?d.state==='Verificado':true);
  showDetail('Detalle de documentos',['Tipo','Número','Estado','Lote'],docRows(docs));
 }
+
 
 
 
