@@ -1,4 +1,4 @@
-import {bindRemisionReports} from './remision-report-ui.js?mensaje-20261116';
+import {bindRemisionReports} from './remision-report-ui.js?faltantes-20261129';
 import {bindRemisionCustody} from './remision-custody-ui.js';
 import {bindRemisionComments} from './remision-comments-ui.js?cerrar-20261128';
 import {bindRestoration} from './remision-restoration-ui.js?restaurar-20261029';
@@ -55,5 +55,6 @@ function bindBulkRemisiones({db,cloud,esc,load}){
  };
  };
 }
+
 
 

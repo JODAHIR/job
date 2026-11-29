@@ -1,10 +1,10 @@
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
-import {reportButton} from './remision-report-ui.js?mensaje-20261116';
+import {reportButton} from './remision-report-ui.js?faltantes-20261129';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?cac-order-20261128';
 import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?conciliacion-multiple-20261127';
-import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?cerrar-comentario-20261128';
+import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?faltantes-20261129';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
 import {observationCatalog,observationKey} from './observation-catalog.js';
 import {observationCatalogPanel,bindObservationCatalog} from './observation-catalog-ui.js';
@@ -175,7 +175,7 @@ async function load() {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?conciliacion-multiple-20261127');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?faltantes-20261129');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
       const result=await cloud.load({includeAdministration:false,onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{
@@ -945,6 +945,7 @@ function indicatorDetail(index){
  const docs=m.docs.filter(d=>index===5?d.state!=='Pendiente':index===6?d.state==='Pendiente':index===7?d.state==='Verificado con observación':index===10?d.state==='Verificado':true);
  showDetail('Detalle de documentos',['Tipo','Número','Estado','Lote'],docRows(docs));
 }
+
 
 
 

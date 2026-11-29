@@ -11,7 +11,7 @@ export function reportContext(db,cloud,rows){
 }
 export function reportButton(db,cloud,rows,esc){
  const target=reportContext(db,cloud,rows);
- return target?`<button type="button" class="secondary remision-report" data-remision-report="${esc(target.remisionId)}" data-report-gerencia="${esc(target.gerenciaId)}" title="Generar informe PDF de la gerencia y quincena">Informe</button>`:'';
+ return target?`<button type="button" class="secondary remision-report" data-remision-report="${esc(target.remisionId)}" data-report-gerencia="${esc(target.gerenciaId)}" title="Generar informe PDF de la gerencia y quincena">Informe</button><button type="button" class="secondary remision-report" data-remision-report="${esc(target.remisionId)}" data-report-gerencia="${esc(target.gerenciaId)}" data-report-kind="faltantes" title="PDF de documentos individualizados pendientes, sin exigir conciliación completa">Informe de faltantes</button>`:'';
 }
 export function bindRemisionReports({db,cloud}){
  document.querySelectorAll('[data-remision-report]').forEach(button=>button.onclick=async()=>{
@@ -21,9 +21,14 @@ export function bindRemisionReports({db,cloud}){
   const status=button.closest('.remision-period-group').querySelector('[data-report-status]');
   status.hidden=false;status.style.color="";
   if(!target||target.gerenciaId!==button.dataset.reportGerencia){status.textContent='No tiene permiso para generar el informe de esta gerencia.';return;}
-  button.disabled=true;status.textContent='Comprobando la conciliación de todos los CAC de la gerencia…';
+  const missing=button.dataset.reportKind==='faltantes';
+  button.disabled=true;status.textContent=missing?'Consultando documentos individualizados pendientes…':'Comprobando la conciliación de todos los CAC de la gerencia…';
   try{
    const data=await cloud.call('readRemisionClosure',target);
+   if(missing){
+    if(!data.missingReport?.rows?.length){status.textContent='No hay documentos individualizados pendientes en esta gerencia y período.';return;}
+    const {downloadMissingDocuments}=await import('./faltantes.bundle.js?v=20261129');downloadMissingDocuments(data);status.textContent='Informe de faltantes PDF generado. Puede imprimirlo desde su visor de PDF.';return;
+   }
    if(!data.closure.eligible){status.style.color='#b91c1c';status.textContent='documentaciones con observaciones';return;}
    const {downloadClosure}=await import('./providencia.bundle.js');
    downloadClosure(data);status.textContent='Informe PDF generado.';
@@ -31,3 +36,4 @@ export function bindRemisionReports({db,cloud}){
   finally{button.disabled=false;}
  });
 }
+

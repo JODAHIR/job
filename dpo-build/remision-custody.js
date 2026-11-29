@@ -1,3 +1,4 @@
+import {evaluateMissingDocuments} from './faltantes-domain.js';
 import {evaluateClosure} from './providencia-domain.js';
 import {doc,getDocFromServer,collection,getDocsFromServer,query,orderBy,limit,runTransaction,serverTimestamp} from 'firebase/firestore';
 import {custodyPayload,canManageCustody,archiveMetadata} from './remision-custody-domain.js';
@@ -47,5 +48,7 @@ export async function readRemisionClosure(store,auth,input){
  if(auth.currentUser?.uid!==uid)throw Error('La sesión cambió.');
  const db={...Object.fromEntries(entities.map((e,i)=>[e,values[i]])),remisionControls:after,completeInventory:true};
  const closure=evaluateClosure(db,input.gerenciaId,period);
- return {closure,period,issuer:profile.data().description||'',issuerRole:profile.data().role,management:{...management.data(),id:input.gerenciaId}};
+ const missingReport=evaluateMissingDocuments(db,input.gerenciaId,period);
+ return {closure,missingReport,period,issuer:profile.data().description||'',issuerRole:profile.data().role,management:{...management.data(),id:input.gerenciaId}};
 }
+
