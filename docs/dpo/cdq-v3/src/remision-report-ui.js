@@ -27,7 +27,7 @@ export function bindRemisionReports({db,cloud}){
    const data=await cloud.call('readRemisionClosure',target);
    if(missing){
     if(!data.missingReport?.rows?.length){status.textContent='No hay documentos individualizados pendientes en esta gerencia y período.';return;}
-    const {downloadMissingDocuments}=await import('./faltantes.bundle.js?v=20261129');downloadMissingDocuments(data);status.textContent='Informe de faltantes PDF generado. Puede imprimirlo desde su visor de PDF.';return;
+    const {downloadMissingDocuments}=await import('./faltantes.bundle.js?v=resumen-cac-20261130');downloadMissingDocuments(data);status.textContent='Informe de faltantes PDF generado. Puede imprimirlo desde su visor de PDF.';return;
    }
    if(!data.closure.eligible){status.style.color='#b91c1c';status.textContent='documentaciones con observaciones';return;}
    const {downloadClosure}=await import('./providencia.bundle.js');
@@ -36,4 +36,5 @@ export function bindRemisionReports({db,cloud}){
   finally{button.disabled=false;}
  });
 }
+
 
