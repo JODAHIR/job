@@ -15,10 +15,11 @@ export function bulkValidation(review,quantity,comment){
 }
 export function bindBulkConciliation({db,cloud,esc,load}){
  const panel=document.querySelector('[data-managed-collection="lotes"]'),open=panel?.querySelector('[data-conciliate-open]');if(!open)return;
- const all=panel.querySelector('[data-conciliate-all]'),boxes=()=>[...panel.querySelectorAll('[data-conciliate-select]')].filter(b=>!b.closest('tr')?.hidden),selected=()=>boxes().filter(b=>b.checked);
- const update=()=>{const n=selected().length;open.disabled=!n||n>50;open.textContent=`Conciliar seleccionados (${n})`;open.title=n>50?'Seleccione hasta 50 lotes por operación':'';all.disabled=!boxes().length;all.checked=n>0&&n===boxes().length;all.indeterminate=n>0&&!all.checked;};
- all.onchange=()=>{for(const b of boxes())b.checked=all.checked;update();};panel.addEventListener('change',e=>{if(e.target.matches('[data-conciliate-select]'))update();});update();
+ const all=panel.querySelector('[data-conciliate-all]'),boxes=()=>[...panel.querySelectorAll('[data-conciliate-select]')].filter(b=>panel.querySelector('[data-lot-select]')||!b.closest('tr')?.hidden),selected=()=>boxes().filter(b=>b.checked);
+ const update=()=>{const n=selected().length;const unified=!!panel.querySelector('[data-lot-master]'),incompatible=unified&&panel.querySelectorAll('[data-lot-select]:checked').length!==n;open.disabled=!n||n>50||incompatible;open.textContent=`Conciliar seleccionados (${n})`;open.title=incompatible?'La selección incluye lotes que no se pueden conciliar.':n>50?'Seleccione hasta 50 lotes por operación':'';if(!all)return;all.disabled=!boxes().length;all.checked=n>0&&n===boxes().length;all.indeterminate=n>0&&!all.checked;};
+ if(all)all.onchange=()=>{for(const b of boxes())b.checked=all.checked;update();};panel.addEventListener('change',e=>{if(e.target.matches('[data-conciliate-select],[data-lot-select]'))update();});update();
  open.onclick=async()=>{
+  update();if(open.disabled)return;
   const ids=selected().map(b=>b.dataset.conciliateSelect);if(!ids.length||ids.length>50)return;
   const modal=document.querySelector('#modal');let busy=true,closed=false,wrote=false;
   modal.innerHTML=`<form><h2>Conciliar ${ids.length} lotes</h2><p>Las cantidades propuestas corresponden a lo declarado. Revise cada cantidad recibida antes de confirmar.</p><div data-bulk-rows></div><p role="status" data-bulk-status>Consultando lotes…</p><label><input type="checkbox" data-bulk-confirm required> Confirmo que verifiqué las cantidades recibidas y que los lotes habilitados están completos.</label><div class="form-actions"><button type="submit" class="primary" disabled>Confirmar conciliación</button><button type="button" class="secondary" data-bulk-close disabled>Cerrar</button></div></form>`;
@@ -41,3 +42,4 @@ export function bindBulkConciliation({db,cloud,esc,load}){
   };
  };
 }
+
