@@ -1,4 +1,4 @@
-import {showBulkLotPanel} from './lot-bulk-ui.js?pantalla-20261130';
+import {showBulkLotPanel} from './lot-bulk-ui.js?columnas-20261130';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?resumen-cac-20261130';
@@ -956,15 +956,3 @@ function indicatorDetail(index){
  const docs=m.docs.filter(d=>index===5?d.state!=='Pendiente':index===6?d.state==='Pendiente':index===7?d.state==='Verificado con observación':index===10?d.state==='Verificado':true);
  showDetail('Detalle de documentos',['Tipo','Número','Estado','Lote'],docRows(docs));
 }
-
-
-
-
-
-
-
-
-
-
-
-

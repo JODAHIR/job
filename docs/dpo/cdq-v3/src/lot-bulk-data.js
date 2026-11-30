@@ -16,13 +16,36 @@ export function parseLotCSV(text){
  }
  if(quoted)throw Error('Hay comillas sin cerrar.');finish();
  const header=rows.shift()?.cells.map(normalize);
- if(!header||header.length!==7||new Set(header).size!==7||CSV_COLUMNS.some(k=>!header.includes(k)))throw Error('Use las siete columnas de la plantilla CSV.');
+ const base=CSV_COLUMNS.slice(0,5);
+ if(!header||new Set(header).size!==header.length||header.some(k=>!k)||base.some(k=>!header.includes(k)))throw Error('Use las columnas gerencia, cac, anio, mes, quincena y los códigos de tipo de la plantilla.');
  if(!rows.length||rows.length>1000)throw Error('Importe entre 1 y 1.000 filas por archivo.');
- return rows.map(r=>({line:r.line,width:r.cells.length,...Object.fromEntries(header.map((k,i)=>[k,(r.cells[i]??'').trim()]))}));
+ const legacy=header.length===7&&CSV_COLUMNS.every(k=>header.includes(k));
+ if(!legacy&&(header.includes('tipo')||header.includes('cantidad')||header.length===5))throw Error('Use tipos documentales como columnas o las siete columnas del formato anterior.');
+ const records=[];
+ for(const r of rows){
+  const record={line:r.line,width:r.cells.length,...Object.fromEntries(header.map((k,i)=>[k,(r.cells[i]??'').trim()]))};
+  if(legacy){records.push(record);continue;}
+  if(r.cells.length!==header.length)throw Error('Número de columnas inválido en la fila '+r.line+'.');
+  for(const tipo of header.filter(k=>!base.includes(k))){
+   if(record[tipo]==='')continue;
+   records.push({...Object.fromEntries(base.map(k=>[k,record[k]])),line:r.line,width:7,tipo,cantidad:record[tipo]});
+  }
+ }
+ return records;
 }
-export function csvText(rows){
+export function csvText(rows,columns=CSV_COLUMNS){
  const escape=value=>{let s=String(value??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
- return '\uFEFF'+[CSV_COLUMNS,...rows].map(row=>row.map(escape).join(';')).join('\r\n');
+ return '\uFEFF'+[columns,...rows].map(row=>row.map(escape).join(';')).join('\r\n');
+}
+export function matrixLotCSV(items,gerencias,period,quantity=()=> ''){
+ const types=[...new Map(items.map(i=>[i.type.id,i.type])).values()].sort((a,b)=>a.order-b.order||a.code.localeCompare(b.code));
+ const groups=new Map();
+ for(const item of items){if(!groups.has(item.cac.id))groups.set(item.cac.id,{cac:item.cac,items:new Map()});groups.get(item.cac.id).items.set(item.type.id,item);}
+ const rows=[...groups.values()].sort((a,b)=>cacCode(a.cac).localeCompare(cacCode(b.cac),undefined,{numeric:true})).map(group=>[
+  gerencias.find(g=>g.id===group.cac.gerenciaId)?.name||'',cacCode(group.cac),period.year,period.month,period.half,
+  ...types.map(t=>group.items.has(t.id)?quantity(group.items.get(t.id)):'')
+ ]);
+ return csvText(rows,[...CSV_COLUMNS.slice(0,5),...types.map(t=>t.code)]);
 }
 export function validQuantity(value){return /^\d+$/.test(String(value))&&Number.isSafeInteger(Number(value))&&Number(value)<=1000000;}
 export function lotCandidates(db,cacs,period){
