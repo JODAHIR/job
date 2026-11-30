@@ -2,13 +2,14 @@ import {lotPermission} from './lot-catalog.js?v=cah-lotes-20261019';
 import {compareCac} from './cac-order.js';
 import {parseLotCSV,csvText,CSV_COLUMNS,validateLotCSV,lotCandidates,validQuantity,cacCode} from './lot-bulk-data.js';
 
-export function showBulkLotPanel({db,cloud,f,esc,load}){
- const modal=document.querySelector('#modal');
+export function showBulkLotPanel({db,cloud,f,esc,load}, {host,onBack}={}){
+ const modal=host||document.querySelector('#modal');
+ const show=()=>{if(!host)modal.showModal();},leave=()=>{if(host)onBack?.();else modal.close();};
  const gerencias=db.gerencias.filter(g=>lotPermission(cloud.profile,g.id));
- if(!db.catalog||!gerencias.length){modal.innerHTML='<h2>Carga masiva no disponible</h2><p>Se requiere catálogo y permisos de registro en la gerencia.</p><button type="button">Cerrar</button>';modal.querySelector('button').onclick=()=>modal.close();modal.showModal();return;}
+ if(!db.catalog||!gerencias.length){modal.innerHTML='<h2>Carga masiva no disponible</h2><p>Se requiere catálogo y permisos de registro en la gerencia.</p><button type="button">Cerrar</button>';modal.querySelector('button').onclick=leave;show();return;}
  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
  modal.setAttribute('aria-label','Panel de creación masiva de lotes');
- modal.innerHTML=`<form id="bulk-lot-panel" novalidate><style>#bulk-lot-panel{width:min(1100px,88vw)}#bulk-lot-panel .bulk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}#bulk-lot-panel .bulk-actions{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:16px 0}#bulk-lot-panel .bulk-actions label{max-width:260px}#bulk-lot-panel input[type=file]{max-width:100%}#bulk-lot-panel details{border:1px solid #d7e3e9;padding:12px;border-radius:8px;margin:12px 0}#bulk-lot-panel summary{cursor:pointer;font-weight:600}#bulk-lot-panel table{width:100%;border-collapse:collapse}#bulk-lot-panel td,#bulk-lot-panel th{padding:10px;border-bottom:1px solid #e1eaef;text-align:left}#bulk-lot-panel .bulk-number{width:110px}#bulk-lot-panel .bulk-footer{position:sticky;bottom:0;background:var(--panel,#fff);padding:12px 0;border-top:1px solid #d7e3e9;z-index:2}#bulk-lot-panel [hidden]{display:none!important}@media(max-width:600px){#bulk-lot-panel{width:100%}#bulk-lot-panel .bulk-number{width:85px}}</style>
+ modal.innerHTML=`<form id="bulk-lot-panel" novalidate><style>#bulk-lot-panel{width:100%;max-width:100%;min-width:0;box-sizing:border-box}#bulk-lot-panel *{box-sizing:border-box}#bulk-lot-panel .bulk-fields>*{min-width:0}#bulk-lot-panel input,#bulk-lot-panel select{max-width:100%}#bulk-lot-panel .table-scroll{max-width:100%;overflow-x:auto}#bulk-lot-panel .bulk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}#bulk-lot-panel .bulk-actions{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:16px 0}#bulk-lot-panel .bulk-actions label{min-width:0;max-width:100%;flex:1 1 180px}#bulk-lot-panel .bulk-actions button{width:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}#bulk-lot-panel input[type=file]{max-width:100%}#bulk-lot-panel details{border:1px solid #d7e3e9;padding:12px;border-radius:8px;margin:12px 0}#bulk-lot-panel summary{cursor:pointer;font-weight:600}#bulk-lot-panel table{width:100%;border-collapse:collapse}#bulk-lot-panel td,#bulk-lot-panel th{padding:10px;border-bottom:1px solid #e1eaef;text-align:left}#bulk-lot-panel .bulk-number{width:110px}#bulk-lot-panel .bulk-footer{position:static;background:var(--panel,#fff);padding:12px 0;border-top:1px solid #d7e3e9;z-index:2}#bulk-lot-panel [hidden]{display:none!important}@media(max-width:600px){#bulk-lot-panel{width:100%}#bulk-lot-panel .bulk-number{width:85px}#bulk-lot-panel .bulk-actions>*{flex:1 1 100%}#bulk-lot-panel .bulk-fields{grid-template-columns:1fr}}</style>
  <h2>Panel de creación masiva de lotes</h2>
  <p>Seleccione el período, los CAC y las cantidades. Los lotes existentes se conservan.</p>
  <div class="bulk-fields"><label>Gerencia<select name="zone"><option value="">Todas las gerencias autorizadas</option>${gerencias.map(g=>`<option value="${esc(g.id)}" ${g.id===f.gerencia?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label><label>Año<input name="year" type="number" min="2000" max="2100" value="${Number(f.year)||new Date().getFullYear()}"></label><label>Mes<select name="month">${months.map((m,i)=>`<option value="${i+1}" ${i+1==f.month?'selected':''}>${m}</option>`).join('')}</select></label><label>Quincena<select name="half"><option value="1">Primera</option><option value="2" ${f.half==2?'selected':''}>Segunda</option></select></label></div>
@@ -19,10 +20,13 @@ export function showBulkLotPanel({db,cloud,f,esc,load}){
  <div data-matrix></div><p data-count role="status"></p><p data-error role="alert"></p>
  <section data-preview hidden><h3>Resumen de creación</h3><div data-summary></div><p>Se crearán únicamente lotes nuevos. Los existentes no se modificarán.</p><button type="submit" class="primary" data-create>Confirmar y crear lotes</button></section>
  <section data-results hidden><h3>Resultado por lote</h3><div data-results-body role="status"></div></section>
- <div class="bulk-actions bulk-footer"><button type="button" class="primary" data-review>Revisar creación</button><button type="button" data-close>Cerrar</button></div></form>`;
+ <div class="bulk-actions bulk-footer"><button type="button" class="primary" data-review>Revisar creación</button><button type="button" data-close>${host?'Volver a lotes':'Cerrar'}</button></div></form>`;
  const form=modal.querySelector('form'),q=s=>form.querySelector(s),field=n=>form.elements.namedItem(n);
  let candidates=[],choices=new Map(),csvRows=[],plan=null,busy=false,touched=false,readEpoch=0;
  const completed=new Set(),outcomes=new Map();
+ const isDirty=()=>[...choices.values()].some(c=>c.on||String(c.qty??'')!=='');
+ const beforeUnload=e=>{if(busy||isDirty()){e.preventDefault();e.returnValue='';}};
+ if(host)window.addEventListener('beforeunload',beforeUnload);
  const period=()=>({year:Number(field('year').value),month:Number(field('month').value),half:Number(field('half').value)});
  const token=item=>JSON.stringify([period(),item.key]);
  const canUse=item=>!item.reason&&!completed.has(token(item));
@@ -59,9 +63,10 @@ export function showBulkLotPanel({db,cloud,f,esc,load}){
     for(const item of chunk){const result=response?.results?.find(r=>r.cacId===item.cac.id&&r.typeId===item.type.id),ok=['created','existing'].includes(result?.status);if(ok){completed.add(token(item));choices.delete(item.key);}outcomes.set(token(item),{cac:item.cac.name,type:item.type.code,message:result?.status==='created'?'Creado':result?.status==='existing'?'Existente; no modificado':result?.message||'Sin confirmación. Puede reintentar sin duplicar.'});}showResults();
    }
   }catch(error){q('[data-error]').textContent=error.message;}
-  finally{busy=false;plan=null;disabled.forEach(([el,value])=>el.disabled=value);q('[data-preview]').hidden=true;draw();const remaining=selected().length;q('[data-error]').textContent=remaining?'Quedan lotes sin confirmar. Revise el resultado y vuelva a revisar la creación para reintentar.':'Proceso finalizado. Los datos se actualizarán al cerrar.';}
+  finally{busy=false;plan=null;disabled.forEach(([el,value])=>el.disabled=value);q('[data-preview]').hidden=true;draw();const remaining=selected().length;q('[data-error]').textContent=remaining?'Quedan lotes sin confirmar. Revise el resultado y vuelva a revisar la creación para reintentar.':'Proceso finalizado. Los datos se actualizarán al volver a lotes.';}
  };
- const onCancel=e=>{if(busy)e.preventDefault();};modal.addEventListener('cancel',onCancel);
- modal.addEventListener('close',()=>{readEpoch++;modal.removeEventListener('cancel',onCancel);modal.removeAttribute('aria-label');if(touched)load();},{once:true});
- q('[data-close]').onclick=()=>{if(!busy)modal.close();};prepare();modal.showModal();
+ const onCancel=e=>{if(busy)e.preventDefault();};
+ if(!host){modal.addEventListener('cancel',onCancel);modal.addEventListener('close',()=>{readEpoch++;modal.removeEventListener('cancel',onCancel);modal.removeAttribute('aria-label');if(touched)load();},{once:true});}
+ q('[data-close]').onclick=()=>{if(!busy)leave();};prepare();show();
+ return {isDirty,isBusy:()=>busy,hasWrites:()=>touched,dispose:()=>{readEpoch++;if(host)window.removeEventListener('beforeunload',beforeUnload);}};
 }

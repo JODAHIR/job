@@ -1,3 +1,4 @@
+import {showBulkLotPanel} from './lot-bulk-ui.js?pantalla-20261130';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?resumen-cac-20261130';
@@ -13,11 +14,11 @@ import {connectionState,orderLots} from './presentation-status.js?v=cah-filtros-
 import {showLotVerification,lotVerificationLabel,lotReconciliation} from './lot-verification-ui.js?verificadores-20261127';
 import {creationActions} from './record-actions.js?gdzs-20261027';
 import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?cac-order-20261128';
-import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?carga-masiva-csv-20261129';
+import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?pantalla-20261130';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
-import {pages,resolveRoute,routeFor} from './navigation.js?archivo-independiente-20261110';
-import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?entrega-documento-20261120';
+import {pages,resolveRoute,routeFor} from './navigation.js?carga-masiva-20261130';
+import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?carga-masiva-20261130';
 import {installTables} from './tables.js?v=visual-20261104';
 import {validateResponsables,validateContact,assignedUsers,userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
 import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?archivo-independiente-20261110';
@@ -130,7 +131,7 @@ function loginView(error=''){  hidePrivateShell();
   };
   $('#google-login').onclick=googleAccess;
   if($('#google-signup'))$('#google-signup').onclick=googleAccess;
-  if($('#logout'))$('#logout').onclick=()=>cloud.logout();
+  if($('#logout'))$('#logout').onclick=()=>{if(allowBulkExit())cloud.logout();};
   if(cloud?.spark && cloud.auth.currentUser){const button=document.createElement('button');button.textContent='Solicitar acceso';button.className='primary';button.onclick=async()=>{button.disabled=true;try{await cloud.requestAccess();$('#login-error').textContent='Solicitud registrada. El administrador debe asignar su perfil.';}catch(e){$('#login-error').textContent=e.message;button.disabled=false}};$('.login-page .panel').append(button);}
   if(!cloud){$('#google-login').disabled=true;if($('#google-signup'))$('#google-signup').disabled=true;}
 }
@@ -536,18 +537,24 @@ function audit() {
       ]),
   )}</section>`;
 }
+let bulkPage=null;
+const isBulkPage=()=>page==='lotes'&&functionId==='mass';
 let functionId='list',routeReady=false,formBaseline='[]';
 const formSnapshot=()=>JSON.stringify([...document.querySelectorAll('.content form input,.content form textarea,.content form select')].map(el=>[el.name,el.type==='file'?[...el.files].map(f=>f.name):el.type==='checkbox'?el.checked:el.value]));
+function allowBulkExit(){if(bulkPage?.isBusy()){updateNotice('Espere a que finalice la carga de lotes.',true);return false;}return !bulkPage?.isDirty()||confirm('Hay cambios sin guardar. ¿Desea salir de esta pantalla?');}
 const navigationContext=()=>({mode,profile:cloud?.profile,spark:!!cloud?.spark});
 function navigate(hash,fromHistory=false){
  const modal=$('#modal');
- const dirty=page==='access'?formsHaveChanges():formSnapshot()!==formBaseline;
+ if(bulkPage?.isBusy()){window.history.replaceState(null,'',routeFor(page,functionId));updateNotice('Espere a que finalice la carga de lotes.',true);return;}
+ const hadBulkWrites=bulkPage?.hasWrites();
+ const dirty=bulkPage?bulkPage.isDirty():page==='access'?formsHaveChanges():formSnapshot()!==formBaseline;
  if(modal.open||dirty){if(!confirm('Hay un formulario abierto o cambios sin guardar. ¿Desea salir de esta pantalla?')){window.history.replaceState(null,'',routeFor(page,functionId));return;}modal.close();}
  const route=resolveRoute(hash,navigationContext());
  page=route.page;functionId=route.functionId;query='';
  if(!fromHistory)window.history.pushState(null,'',routeFor(page,functionId));
  else if(route.error)window.history.replaceState(null,'',routeFor(page,functionId));
  render();
+ if(hadBulkWrites){load().then(()=>{if(route.error)updateNotice(route.error,true);else activateNavigationFunction(route.fn);}).catch(fatal);return;}
  if(route.error){updateNotice(route.error,true);return;}
  activateNavigationFunction(route.fn);
 }
@@ -562,6 +569,7 @@ function activateNavigationFunction(fn){
 window.addEventListener('hashchange',()=>{if(db)navigate(location.hash,true)});
 
 function hidePrivateShell(){
+  bulkPage?.dispose();bulkPage=null;
   filterSession.clear();f=initialFilters();
   $('#app').inert=false;
   $('#sync-status')?.remove();db=null;document.body.classList.remove('nav-open');$('#modal').close();
@@ -569,6 +577,7 @@ function hidePrivateShell(){
 }
 let administrationPending=null,pendingNavigationFunction=null;
 function render() {
+ bulkPage?.dispose();bulkPage=null;
   if(db?.cacs)db.cacs=orderedCacs(db.cacs);
   if(!cloud?.auth.currentUser||!cloud.profile?.active){loginView();return;}
   const note=document.querySelector('.publication-note');if(note)note.hidden=false;
@@ -587,12 +596,13 @@ function render() {
   filterSession.save(f);
   const current = pages.find((p) => p[0] === page);
   $("#app").innerHTML =
-    `${navigationMarkup(page,functionId,navigationContext())}<main><header><button id="nav-mobile" aria-label="Abrir menú" aria-controls="institution-nav" aria-expanded="false">☰</button><div class="header-heading"><strong>CONTROL DOCUMENTO — CAH</strong><div class="breadcrumb"><button class="link" data-route="#/dashboard">Inicio</button>${page!=="dashboard"?` / ${esc(breadcrumb(page,functionId))}`:""}</div></div><div class="header-account">${cloudMode()?`<div class="session-bar header-session"><span>${esc(cloud.profile.description?.trim()||'Usuario sin descripción')}</span><button id="refresh-cloud" class="secondary">Actualizar</button><button id="logout" class="secondary">Cerrar sesión</button></div>`:""}<div class="local-chip">${cloudMode()?(cloud.emulator?"◉ Emulador":"◉ Conectado") : "◉ Almacenamiento local"}</div></div></header><div class="content"><div class="title-row"><div>${page==='dashboard'?'':'<span class="eyebrow">SISTEMA DE CONTROL DOCUMENTAL</span>'}<h1>${current[2]}</h1>${page==='dashboard'?'':'<p>Seguimiento quincenal · Dirección de Operaciones</p>'}</div>${cloud?.profile?.role==="technical"?`<label class="mode-label">Espacio de trabajo<select id="mode"><option value="demo" ${mode === "demo" ? "selected" : ""}>Demostración</option><option value="local" ${mode === "local" ? "selected" : ""}>Mis registros locales</option><option value="cloud" ${cloudMode()?"selected":""}>Firebase institucional</option></select></label>`:(cloudMode()?"":'<button id="open-institutional" class="secondary">Acceder al sistema</button>')}</div>${mode==="local"?`<div class="session-bar"><button id="export-local" class="secondary">Descargar respaldo para migración</button></div>`:""}${cloudMode()?"":`<div class="notice">${mode==="demo"?"<strong>Datos ficticios.</strong> Espacio de demostración separado.":"<strong>Mis registros locales.</strong> Guardados en este navegador."} Sin sincronización multiusuario.</div>`}${!["audit","access","migration","catalog","observationCatalog","archivo"].includes(page) ? filters() : ""}${page === "archivo" ? operationalArchivePanel() : page === "observationCatalog" ? observationCatalogPanel(cloudContext()) : page === "catalog" ? catalogPanel(cloudContext()) : page === "dashboard" ? dashboard() : page === "history" ? history() : ["audit","reports","bulk"].includes(page) ? phase3Panel(page,phase3Context()) : ["access","deadlines","migration"].includes(page)?cloudPanel(page,cloudContext()):collectionView()}<footer>Dirección de Operaciones </footer></div></main>`;
+    `${navigationMarkup(page,functionId,navigationContext())}<main><header><button id="nav-mobile" aria-label="Abrir menú" aria-controls="institution-nav" aria-expanded="false">☰</button><div class="header-heading"><strong>CONTROL DOCUMENTO — CAH</strong><div class="breadcrumb"><button class="link" data-route="#/dashboard">Inicio</button>${page!=="dashboard"?` / ${esc(breadcrumb(page,functionId))}`:""}</div></div><div class="header-account">${cloudMode()?`<div class="session-bar header-session"><span>${esc(cloud.profile.description?.trim()||'Usuario sin descripción')}</span><button id="refresh-cloud" class="secondary">Actualizar</button><button id="logout" class="secondary">Cerrar sesión</button></div>`:""}<div class="local-chip">${cloudMode()?(cloud.emulator?"◉ Emulador":"◉ Conectado") : "◉ Almacenamiento local"}</div></div></header><div class="content"><div class="title-row"><div>${page==='dashboard'?'':'<span class="eyebrow">SISTEMA DE CONTROL DOCUMENTAL</span>'}<h1>${current[2]}</h1>${page==='dashboard'?'':'<p>Seguimiento quincenal · Dirección de Operaciones</p>'}</div>${cloud?.profile?.role==="technical"?`<label class="mode-label">Espacio de trabajo<select id="mode"><option value="demo" ${mode === "demo" ? "selected" : ""}>Demostración</option><option value="local" ${mode === "local" ? "selected" : ""}>Mis registros locales</option><option value="cloud" ${cloudMode()?"selected":""}>Firebase institucional</option></select></label>`:(cloudMode()?"":'<button id="open-institutional" class="secondary">Acceder al sistema</button>')}</div>${mode==="local"?`<div class="session-bar"><button id="export-local" class="secondary">Descargar respaldo para migración</button></div>`:""}${cloudMode()?"":`<div class="notice">${mode==="demo"?"<strong>Datos ficticios.</strong> Espacio de demostración separado.":"<strong>Mis registros locales.</strong> Guardados en este navegador."} Sin sincronización multiusuario.</div>`}${!isBulkPage()&&!["audit","access","migration","catalog","observationCatalog","archivo"].includes(page) ? filters() : ""}${isBulkPage()?'<section class="panel" id="lot-bulk-page"></section>':page === "archivo" ? operationalArchivePanel() : page === "observationCatalog" ? observationCatalogPanel(cloudContext()) : page === "catalog" ? catalogPanel(cloudContext()) : page === "dashboard" ? dashboard() : page === "history" ? history() : ["audit","reports","bulk"].includes(page) ? phase3Panel(page,phase3Context()) : ["access","deadlines","migration"].includes(page)?cloudPanel(page,cloudContext()):collectionView()}<footer>Dirección de Operaciones </footer></div></main>`;
   bind();
   updateConnectionChip();
   installTables();
 }
 function bind() {
+ if(isBulkPage())bulkPage=showBulkLotPanel(cloudContext(),{host:$('#lot-bulk-page'),onBack:()=>navigate(routeFor('lotes','list'))});
   if($('#intel-legacy'))$('#intel-legacy').onclick=()=>{intelligenceLevel='legacy';render();};
   if($('#intel-modern'))$('#intel-modern').onclick=()=>{intelligenceLevel='executive';render();};
   if(page==='dashboard')bindIntelligence({db,f,render,setLevel:value=>intelligenceLevel=value,openRecord:showIntelligenceRecord,cloud,mode});
@@ -616,8 +626,8 @@ function bind() {
   if(["audit","reports","bulk"].includes(page))bindPhase3(page,phase3Context());
   if($('#export-local'))$('#export-local').onclick=()=>{const blob=new Blob([JSON.stringify({source:'local-user',snapshot:db},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='control-documental-local.json';a.click();URL.revokeObjectURL(url)};
   if(cloudMode()){
-    $('#logout').onclick=()=>cloud.logout();
-    $('#refresh-cloud').onclick=()=>load();
+    $('#logout').onclick=()=>{if(allowBulkExit())cloud.logout();};
+    $('#refresh-cloud').onclick=()=>{if(allowBulkExit())load();};
     bindCloudPanel(page,cloudContext());
     if(page==='access')markContentClean();
   }
@@ -640,6 +650,7 @@ function bind() {
       }),
   );
   if($("#mode")) $("#mode").onchange = async (e) => {
+    if(!allowBulkExit()){e.target.value=mode;return;}
     mode = e.target.value;
     sessionStorage.setItem("cdq:workspace",mode);
     page="dashboard"; functionId="list";window.history.replaceState(null,"",routeFor(page));f.gerencia=""; f.cac="";
@@ -945,6 +956,7 @@ function indicatorDetail(index){
  const docs=m.docs.filter(d=>index===5?d.state!=='Pendiente':index===6?d.state==='Pendiente':index===7?d.state==='Verificado con observación':index===10?d.state==='Verificado':true);
  showDetail('Detalle de documentos',['Tipo','Número','Estado','Lote'],docRows(docs));
 }
+
 
 
 

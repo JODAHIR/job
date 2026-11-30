@@ -7,7 +7,7 @@ export const groups=[
  {id:'deadlines',label:'Plazos y excepciones',functions:[{id:'list',label:'Consultar vencimientos',target:'#deadline-list'},{id:'calendar',label:'Calendario registrado',target:'#calendar-view'},{id:'approve',label:'Aprobar calendario',target:'#calendar-form'},{id:'exception',label:'Autorizar excepción',target:'#exception-form',noSpark:true}]},
  {id:'bulk',label:'Importar CSV',functions:[{id:'list',label:'Importar y validar CSV',action:'view'},{id:'template',label:'Descargar plantilla',target:'#bulk-template',click:true,noSpark:true},{id:'migration',label:'Migración local',page:'migration',admin:true,cloudOnly:true}]},
  {id:'audit',label:'Auditoría',functions:[]} ]},
- {id:'operativo',label:'OPERATIVO',modules:[{...records('remisiones','Remisiones'),functions:[list,{id:'new',label:'Registrar',action:'new',write:'remisiones'},{id:'generate',label:'Generar por gerencia',action:'generate',write:'remisiones',sparkOnly:true}]},records('lotes','Lotes documentales'),records('documentos','Documentos'),records('observaciones','Observaciones'),{id:'archivo',label:'Archivo',functions:[]}]},
+ {id:'operativo',label:'OPERATIVO',modules:[{...records('remisiones','Remisiones'),functions:[list,{id:'new',label:'Registrar',action:'new',write:'remisiones'},{id:'generate',label:'Generar por gerencia',action:'generate',write:'remisiones',sparkOnly:true}]},{...records('lotes','Lotes documentales'),functions:[list,{id:'new',label:'Registrar',action:'new',write:'lotes'},{id:'mass',label:'Carga masiva',action:'view',write:'lotes',sparkOnly:true}]},records('documentos','Documentos'),records('observaciones','Observaciones'),{id:'archivo',label:'Archivo',functions:[]}]},
  {id:'informes',label:'INFORMES',modules:[{id:'history',label:'Períodos históricos',functions:[]},{id:'reports',label:'Reportes y comparativos',functions:[{id:'list',label:'Reportes documentales',report:'documentos'},{id:'differences',label:'Diferencias y faltantes',report:'diferencias'},{id:'deadlines',label:'Plazos',report:'plazos'},{id:'comparison',label:'Comparativos',report:'comparativo'},{id:'management',label:'Resumen por gerencia',report:'gerencias'}]}]}
 ];
 export const modules=groups.flatMap(g=>g.modules.map(m=>({...m,group:g.id,groupLabel:g.label})));
@@ -25,3 +25,4 @@ export function resolveRoute(hash,ctx){
  return {page:fn?.page||m.id,module:m.id,functionId:id,fn};
 }
 export function routeFor(page,id='list'){const m=modules.find(m=>m.id===(page==='migration'?'bulk':page));return m?`#/${m.group}/${m.id}/${page==='migration'?'migration':id}`:'#/dashboard';}
+
