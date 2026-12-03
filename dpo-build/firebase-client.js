@@ -1,3 +1,4 @@
+import {scopeReadCache,readOnlyCalls,scopedWrites} from './scope-read-cache.js';
 import {initializeManagement} from './spark-document-management.js';
 import {sessionDataCache} from './load-cache.js';
 import {readPool} from './read-pool.js';
@@ -86,6 +87,9 @@ export async function connectFirebase() {
   await auth.authStateReady();
   let previewStorage;try{previewStorage=sessionStorage;}catch{}
   const previewCache=sessionDataCache(previewStorage);
+  const scopeCache=scopeReadCache();
+  let latestState=null,managementTask=Promise.resolve();
+  const managementJobs=new WeakMap();
   const api = {
     auth,
     store,
@@ -98,7 +102,7 @@ export async function connectFirebase() {
       await signInWithPopup(auth, new GoogleAuthProvider());
     },
     async logout() {
-      previewCache.clear();
+      previewCache.clear();scopeCache.reset();latestState=null;
       api.profile = null;
       await signOut(auth);
     },
@@ -131,7 +135,20 @@ export async function connectFirebase() {
       Object.assign(state,result,peopleOnly?{progressPeopleLoaded:true}:{administrationLoaded:true});
       return state;
     },
-    async load({onCached,onProgress=()=>{},includeAdministration=true}={}) {
+    prepareManagement(state){
+      if(!spark||!state||api.profile?.role!=='technical')return Promise.resolve();
+      if(managementJobs.has(state))return managementJobs.get(state);
+      const uid=auth.currentUser?.uid,profile=api.profile;
+      const job=managementTask.catch(()=>{}).then(async()=>{
+        if(auth.currentUser?.uid!==uid||JSON.stringify(api.profile)!==JSON.stringify(profile))throw Error('La sesión o sus permisos cambiaron.');
+        const guards=new Set(state.lotManagement.map(m=>m.id));
+        if(!state.lotes.some(l=>!guards.has(l.id)&&!l.deletion))return;
+        try{await initializeManagement(store,auth,{...state,profile});}
+        finally{scopeCache.invalidate();}
+      }).catch(error=>{managementJobs.delete(state);throw error;});
+      managementTask=job;managementJobs.set(state,job);return job;
+    },
+    async load({onCached,onProgress=()=>{},includeAdministration=true,afterWrite=false}={}) {
       const user = auth.currentUser;
       if (!user) {previewCache.clear();throw Error("Inicie sesión.");}
       const profile = (
@@ -147,6 +164,8 @@ export async function connectFirebase() {
       onProgress({phase:'Acceso validado · Cargando datos'});
       if(onCached){const cached=previewCache.read(user.uid,profile);if(cached){try{validate(cached);onCached(cached);}catch{previewCache.clear();}}}
       const state = empty();
+      const readsCache=scopeCache.begin(user.uid,profile,afterWrite);
+      let reusedCollections=0;
       const globalScope = profile.role === "director" || (spark && profile.role === "technical");
       const tasks = [];
       if (includeAdministration && (globalScope || profile.role === "technical")) tasks.push(async () => {
@@ -195,16 +214,17 @@ export async function connectFirebase() {
       const reads = state.gerencias.flatMap(g => collections.map(entity => ({gerenciaId:g.id, entity})));
       let completed=0;
       const snapshots = await readPool(reads, async ({gerenciaId, entity}) => {
+        const cached=readsCache.get(gerenciaId,entity);
+        if(cached!==undefined){reusedCollections++;onProgress({phase:'Actualizando gerencia modificada',done:++completed,total:reads.length});return cached;}
         const snapshot=await getDocsFromServer(query(collection(store, 'gerencias', gerenciaId, entity), limit(3001)));
+        if(snapshot.size>3000)throw Error('El ámbito supera 3000 registros por entidad; consulta incompleta bloqueada.');
+        const metadata=['remisionControls','lotRequirements'].includes(entity);
+        const rows=snapshot.docs.map(s=>metadata?{...s.data(),id:s.id,gerenciaId}:s.data());
+        readsCache.put(gerenciaId,entity,rows);
         onProgress({phase:'Cargando datos documentales',done:++completed,total:reads.length});
-        return snapshot;
+        return rows;
       });
-      snapshots.forEach((snapshot, index) => {
-        if (snapshot.size > 3000) throw Error('El ámbito supera 3000 registros por entidad; consulta incompleta bloqueada.');
-        const {entity, gerenciaId} = reads[index];
-        const metadata = ['remisionControls','lotRequirements'].includes(entity);
-        state[entity].push(...snapshot.docs.map(s => metadata ? {...s.data(), id:s.id, gerenciaId} : s.data()));
-      });
+      snapshots.forEach((rows,index)=>state[reads[index].entity].push(...rows));
       })()]);
       // Read each immutable calendar actually referenced by authorized remissions.
       // Never substitute the current version for a missing historical version.
@@ -221,7 +241,7 @@ export async function connectFirebase() {
         state.catalogVersions = catalogSnapshots.filter(s => s.exists()).map(s => s.data());
       }
       if(spark){
-        await initializeManagement(store,auth,{...state,profile},onProgress);
+
         state.deletedRecords=[...state.lotes.filter(r=>r.deletion).map(r=>({...r,collection:'lotes'})),...state.documentos.filter(r=>r.deletion).map(r=>({...r,collection:'documentos'}))];
         state.lotes=state.lotes.filter(r=>!r.deletion);
         const activeLots=new Set(state.lotes.map(r=>r.id));
@@ -233,10 +253,24 @@ export async function connectFirebase() {
       if(auth.currentUser?.uid!==user.uid)throw Error('La sesión cambió.');
       state.administrationLoaded=includeAdministration;
       const result=validate(state);
+      result.syncInfo={reusedCollections,at:Date.now()};
+      readsCache.finish();latestState=result;
       previewCache.write(user.uid,profile,result);
       return result;
     },
   };
   if (spark) api.call = sparkAPI(api);
+  const load=api.load;
+  api.load=async options=>{try{return await load(options);}catch(error){scopeCache.reset();previewCache.clear();throw error;}};
+  const call=api.call;
+  api.call=async(name,data)=>{
+    if(readOnlyCalls.has(name))return call(name,data);
+    const scope=scopedWrites.has(name)&&typeof data?.gerenciaId==='string'?data.gerenciaId:null;
+    scopeCache.invalidate(scope);previewCache.clear();
+    try{
+      if(spark&&latestState&&['deleteManagedRecord','registerDocument','saveRecord','verifyLot'].includes(name))await api.prepareManagement(latestState);
+      return await call(name,data);
+    }finally{scopeCache.invalidate(scope);previewCache.clear();}
+  };
   return api;
 }
