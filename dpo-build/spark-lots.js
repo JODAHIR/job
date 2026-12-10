@@ -52,18 +52,20 @@ export async function createTypedLot(store,auth,{gerenciaId,remisionId,typeId,de
   throw error;
  });
 }
-export async function generateLots(store,auth,input){
+export async function generateLots(store,auth,input,{onProgress}={}){
  const {gerenciaId:g,year,month,half,items,catalogRevision}=input;identifier(g);
  if(!Number.isInteger(year)||year<2000||year>2100||!Number.isInteger(month)||month<1||month>12||![1,2].includes(half)||!Array.isArray(items)||!items.length||items.length>200)throw Error('Período inválido o selección fuera del límite de 200 lotes.');
  const keys=new Set();for(const i of items){identifier(i.cacId);identifier(i.typeId);lotQuantity(i.declared);const k=i.cacId+'|'+i.typeId;if(keys.has(k))throw Error('Selección duplicada.');keys.add(k);}
  const remSnap=await getDocsFromServer(query(collection(store,`gerencias/${g}/remisiones`),limit(3001)));if(remSnap.size>3000)throw Error('Consulta incompleta: reduzca el ámbito.');
  const rem=remSnap.docs.map(d=>d.data()),results=[];
+ const notify=index=>{try{onProgress?.({index,result:results[index]});}catch{/* A display callback must never change a committed result. */}};
  const byCac=new Map();items.forEach((item,index)=>{if(!byCac.has(item.cacId))byCac.set(item.cacId,[]);byCac.get(item.cacId).push({item,index});});const groups=[...byCac.values()];
  await readPool(groups,async group=>{for(const {item,index} of group){
   const r=rem.find(r=>r.cacId===item.cacId&&r.year===year&&r.month===month&&r.half===half&&!r.annulment);
-  if(!r){results[index]={...item,status:'omitted',message:'Sin remisión registrada'};continue;}
+  if(!r){results[index]={...item,status:'omitted',message:'Sin remisión registrada'};notify(index);continue;}
   try{results[index]={...item,...await createTypedLot(store,auth,{gerenciaId:g,remisionId:r.id,typeId:item.typeId,declared:item.declared,catalogRevision})};}
   catch(e){results[index]={...item,status:'error',message:e.message};}
+  notify(index);
  }},3);
  return {results};
 }

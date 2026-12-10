@@ -263,13 +263,13 @@ export async function connectFirebase() {
   const load=api.load;
   api.load=async options=>{try{return await load(options);}catch(error){scopeCache.reset();previewCache.clear();throw error;}};
   const call=api.call;
-  api.call=async(name,data)=>{
-    if(readOnlyCalls.has(name))return call(name,data);
+  api.call=async(name,data,options)=>{
+    if(readOnlyCalls.has(name))return call(name,data,options);
     const scope=scopedWrites.has(name)&&typeof data?.gerenciaId==='string'?data.gerenciaId:null;
     scopeCache.invalidate(scope);previewCache.clear();
     try{
       if(spark&&latestState&&['deleteManagedRecord','registerDocument','saveRecord','verifyLot'].includes(name))await api.prepareManagement(latestState);
-      return await call(name,data);
+      return await call(name,data,options);
     }finally{scopeCache.invalidate(scope);previewCache.clear();}
   };
   return api;

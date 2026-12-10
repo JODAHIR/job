@@ -24,7 +24,7 @@ export function sparkAPI(api) {
  });
  api.requestAccess=requestAccess;
  api.spark=true;
- return async(name,input)=>{
+ return async(name,input,options)=>{
   if(name==='deleteManagedRecord')return deleteManagedRecord(store,auth,input);
   if(name==='observationCatalogHistory')return (await getDocsFromServer(query(collection(store,'observationCatalogAudit'),orderBy('revision','desc'),limit(100)))).docs.map(d=>d.data());
   if(name==='readObservationCatalog')return readObservationCatalog(store);
@@ -37,7 +37,7 @@ export function sparkAPI(api) {
   if(name==='catalogHistory')return catalogHistory(store,input);
   if(name==='saveCatalog')return saveCatalog(store,auth,input);
   if(name==='initializeCatalog')return initializeCatalog(store,auth);
-  if(name==='generateLots')return generateLots(store,auth,input);
+  if(name==='generateLots')return generateLots(store,auth,input,options);
   if(name==='initializeControl')return initializeControl(store,auth,input);
   if(name==='previewAnnulments')return previewAnnulments(store,auth,input);
   if(name==='createIndependentArchive')return createIndependentArchive(store,auth,input);
