@@ -1,4 +1,4 @@
-import {showBulkLotPanel} from './lot-bulk-ui.js?progreso-20261210';
+import {showBulkLotPanel} from './lot-bulk-ui.js?aviso-final-20261210';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?resumen-cac-20261130';
