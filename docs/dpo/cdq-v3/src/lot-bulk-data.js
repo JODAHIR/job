@@ -43,10 +43,11 @@ export function matrixLotCSV(items,gerencias,period,quantity=()=> ''){
  for(const item of items){if(!groups.has(item.cac.id))groups.set(item.cac.id,{cac:item.cac,items:new Map()});groups.get(item.cac.id).items.set(item.type.id,item);}
  const rows=[...groups.values()].sort((a,b)=>cacCode(a.cac).localeCompare(cacCode(b.cac),undefined,{numeric:true})).map(group=>[
   gerencias.find(g=>g.id===group.cac.gerenciaId)?.name||'',cacCode(group.cac),period.year,period.month,period.half,
-  ...types.map(t=>group.items.has(t.id)?quantity(group.items.get(t.id)):'')
+  ...types.map(t=>group.items.has(t.id)?(omittedQuantity(quantity(group.items.get(t.id)))?'':quantity(group.items.get(t.id))):'')
  ]);
  return csvText(rows,[...CSV_COLUMNS.slice(0,5),...types.map(t=>t.code)]);
 }
+export const omittedQuantity=value=>{const text=String(value??'').trim();return text===''||(/^\d+$/.test(text)&&Number(text)===0);};
 export function validQuantity(value){return /^\d+$/.test(String(value))&&Number.isSafeInteger(Number(value))&&Number(value)<=1000000;}
 export function lotCandidates(db,cacs,period){
  const current=Object.values(db.catalog?.types||{}).sort((a,b)=>a.order-b.order||a.code.localeCompare(b.code));
@@ -62,7 +63,7 @@ export function lotCandidates(db,cacs,period){
  });
 }
 export function validateLotCSV(records,candidates,gerencias,period){
- const rows=records.map(r=>{
+ const rows=records.filter(r=>!omittedQuantity(r.cantidad)).map(r=>{
   const code=/^\d+$/.test(r.cac)?r.cac.padStart(4,'0'):r.cac;
   const found=candidates.filter(x=>normalize(cacCode(x.cac))===normalize(code)&&normalize(x.type.code)===normalize(r.tipo));
   const item=found.length===1?found[0]:null,errors=[];
