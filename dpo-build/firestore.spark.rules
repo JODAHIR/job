@@ -58,7 +58,7 @@ service cloud.firestore {
        && existsParent(g,'cacs',r.cacId) && r.year is int && r.year >= 2000 && r.year <= 2100 && r.month is int && r.month >= 1 && r.month <= 12 && r.half in [1,2]
        && ((!('expediente' in r) && !('remittedOn' in r)) || text(r.expediente,150) && civil(r.remittedOn) && r.remittedOn <= r.receivedOn)
        && text(r.receivedOn,10) && text(r.dueOn,10) && text(r.originalDueOn,10) && ident(r.calendarVersion) && r.businessDays == 10 && r.timeZone == 'America/Asuncion'
-    : c == 'lotes' ? r.keys().hasOnly(['id','remisionId','code','declared','revision','updatedAt','uniqueKey','typeId','typeCode','typeRequired','catalogVersion','sequence','cacCode','deletion']) && existsParent(g,'remisiones',r.remisionId) && part(r.code) && r.declared is int && r.declared >= 0 && r.declared <= 1000000
+    : c == 'lotes' ? r.keys().hasOnly(['id','remisionId','code','declared','revision','updatedAt','uniqueKey','typeId','typeCode','typeRequired','catalogVersion','typeCatalogVersion','sequence','cacCode','deletion']) && existsParent(g,'remisiones',r.remisionId) && part(r.code) && r.declared is int && r.declared >= 0 && r.declared <= 1000000
     : c == 'documentos' ? r.keys().hasOnly(['id','loteId','type','number','state','firstObservationId','revision','updatedAt','uniqueKey','deletion']) && existsParent(g,'lotes',r.loteId) && part(r.type) && part(r.number) && (!('typeId' in parent(g,'lotes',r.loteId)) || r.type == parent(g,'lotes',r.loteId).typeCode)
       && r.state in ['Pendiente','Verificado','Verificado con observación','Rechazado'] && r.firstObservationId is string && r.firstObservationId.size() <= 128
       && (r.firstObservationId == '' ? r.state != 'Verificado con observación' : ident(r.firstObservationId) && r.state == 'Verificado con observación' && getAfter(/databases/$(database)/documents/gerencias/$(g)/observaciones/$(r.firstObservationId)).data.documentId == r.id)
@@ -173,6 +173,11 @@ service cloud.firestore {
     let rem=parent(g,'remisiones',r.remisionId);
     return 'typed|'+g+'|'+rem.cacId+'|'+string(rem.year)+'|'+string(rem.month)+'|'+string(rem.half)+'|'+r.typeId;
   }
+  function validLotTypeVersion(r,catalog,version) {
+    return r.typeId in version.types
+      ? version.types[r.typeId].enabled && r.typeRequired == version.types[r.typeId].required && !('typeCatalogVersion' in r)
+      : r.typeRequired == false && r.typeCatalogVersion is int && r.typeCatalogVersion == catalog.revision && r.typeCatalogVersion > r.catalogVersion;
+  }
   function newTypedLot(g,id,r) {
     let rem=parent(g,'remisiones',r.remisionId);
     let cac=parent(g,'cacs',rem.cacId);
@@ -185,7 +190,7 @@ service cloud.firestore {
      && getAfter(/databases/$(database)/documents/sparkIds/$('lotes_'+id)).data == {'gerenciaId':g,'entity':'lotes','recordId':id}
      && schema(g,'lotes',r) && rem.get('annulment',null) == null && cac.get('active',true)
      && catalog.types.keys().hasAll(['SCA','RES','CON','REC66']) && catalog.types[r.typeId].enabled && r.typeCode == catalog.types[r.typeId].code
-     && version.types[r.typeId].enabled && r.typeRequired == version.types[r.typeId].required && req.catalogVersion == r.catalogVersion
+     && validLotTypeVersion(r,catalog,version) && req.catalogVersion == r.catalogVersion
      && r.sequence is int && r.sequence > 0 && seq.value == r.sequence && seq.lotId == id && seq.updatedAt == request.time
      && r.cacCode == cac.name.split(' - ')[0]
      && r.code == 'LOT_'+(r.sequence < 10 ? '0' : '')+string(r.sequence)+'_'+r.typeCode+'_'+r.cacCode+'_'+string(rem.year)+'_'+string(rem.half)
@@ -592,5 +597,3 @@ service cloud.firestore {
   match /{path=**} { allow read,write: if false; }
  }
 }
-
-

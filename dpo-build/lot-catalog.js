@@ -30,3 +30,13 @@ export function lotTracking(db,f){
  }
  return rows;
 }
+
+// New types supplement older remisiones without changing their frozen requirements.
+export function lotTypePolicy(current,frozen,id){
+ if(!frozen?.types)return {allowed:false,required:false,reason:'Configuración histórica no disponible'};
+ const old=frozen.types[id],now=current?.types?.[id];
+ if(!now?.enabled||old&&!old.enabled)return {allowed:false,required:old?.required===true,reason:'Tipo no habilitado para esta remisión'};
+ if(old)return {allowed:true,required:old.required,supplemental:false};
+ if(!Number.isSafeInteger(current?.revision)||!Number.isSafeInteger(frozen.revision)||current.revision<=frozen.revision)return {allowed:false,required:false,reason:'Versión de catálogo inválida'};
+ return {allowed:true,required:false,supplemental:true,typeCatalogVersion:current.revision};
+}

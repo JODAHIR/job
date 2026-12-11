@@ -1,3 +1,4 @@
+import {lotTypePolicy} from './lot-catalog.js?v=tipos-adicionales-20261211';
 // CSV and selection rules shared by the work panel and its validation checks.
 export const CSV_COLUMNS=['gerencia','cac','anio','mes','quincena','tipo','cantidad'];
 export const normalize=value=>String(value??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -57,8 +58,8 @@ export function lotCandidates(db,cacs,period){
   const req=(db.lotRequirements||[]).find(x=>x.id===rem?.id),frozen=req?(db.catalogVersions||[]).find(x=>x.revision===req.catalogVersion):db.catalog;
   return current.map(t=>{
    const existing=lots.find(l=>l.typeId===t.id);
-   let reason=!rem?'Sin remisión registrada':rems.length!==1?'Más de una remisión vigente: requiere revisión':!frozen?'Configuración histórica no disponible':!t.enabled||!frozen.types?.[t.id]?.enabled?'Tipo no habilitado para esta remisión':existing?'Lote existente':lots.some(l=>!l.typeId)?'Lotes históricos sin clasificación: revisión administrativa':'';
-   return {key:c.id+'|'+t.id,cac:c,type:{...t,required:frozen?.types?.[t.id]?.required??t.required},remision:rem,existing,reason};
+   let reason=!rem?'Sin remisión registrada':rems.length!==1?'Más de una remisión vigente: requiere revisión':!frozen?'Configuración histórica no disponible':!lotTypePolicy(db.catalog,frozen,t.id).allowed?'Tipo no habilitado para esta remisión':existing?'Lote existente':lots.some(l=>!l.typeId)?'Lotes históricos sin clasificación: revisión administrativa':'';
+   return {key:c.id+'|'+t.id,cac:c,type:{...t,required:lotTypePolicy(db.catalog,frozen,t.id).required},remision:rem,existing,reason};
   });
  });
 }

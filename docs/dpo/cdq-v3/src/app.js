@@ -1,4 +1,4 @@
-import {showBulkLotPanel} from './lot-bulk-ui.js?omitir-cero-20261210';
+import {showBulkLotPanel} from './lot-bulk-ui.js?csv-verificacion-20261211';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?resumen-cac-20261130';
@@ -14,7 +14,7 @@ import {connectionState,orderLots} from './presentation-status.js?v=cah-filtros-
 import {showLotVerification,lotVerificationLabel,lotReconciliation} from './lot-verification-ui.js?verificadores-20261127';
 import {creationActions} from './record-actions.js?gdzs-20261027';
 import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?cac-order-20261128';
-import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?pantalla-20261130';
+import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?tipos-adicionales-20261211';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
 import {pages,resolveRoute,routeFor} from './navigation.js?carga-masiva-20261130';
@@ -188,7 +188,7 @@ async function load({full=false}={}) {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?progreso-20261210');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?tipos-adicionales-20261211');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
       const result=await cloud.load({includeAdministration:false,afterWrite:!full,onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{

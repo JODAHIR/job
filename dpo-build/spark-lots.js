@@ -1,7 +1,7 @@
 import {newLotGuard} from './spark-document-management.js';
 import {readPool} from './read-pool.js';
 import {doc,collection,query,limit,getDocsFromServer,getDocFromServer,runTransaction,serverTimestamp} from 'firebase/firestore';
-import {lotPermission,lotQuantity,typedKey} from './lot-catalog.js';
+import {lotPermission,lotQuantity,typedKey,lotTypePolicy} from './lot-catalog.js';
 import {lifecycleFence} from './spark-lifecycle.js';
 const identifier=v=>{if(!/^[A-Za-z0-9_-]{1,128}$/.test(v))throw Error('Identificador inválido.');return v;};
 export async function createTypedLot(store,auth,{gerenciaId,remisionId,typeId,declared,catalogRevision,reason='Generación de lote documental'}){
@@ -25,7 +25,8 @@ export async function createTypedLot(store,auth,{gerenciaId,remisionId,typeId,de
   ]);
   if(!cs.exists()||cs.data().active===false)throw Error('CAC deshabilitado.');
   const frozen=frozenSnap.data();
-  if(!frozen?.types[typeId]?.enabled)throw Error('Tipo fuera de la configuración histórica de esta remisión.');
+  const policy=lotTypePolicy(current,frozen,typeId);
+  if(!policy.allowed)throw Error(policy.reason);
   if(existing.exists())return {status:'existing',id:existing.data().recordId,remisionId:rid,typeId};
   if(!control.exists())throw Error('Un Administrador debe inicializar el control de esta remisión.');
   if(!reqSnap.exists()&&control.data().lots>0)throw Error('Lotes históricos sin clasificación: requiere revisión administrativa; no se crearán duplicados.');
@@ -33,7 +34,7 @@ export async function createTypedLot(store,auth,{gerenciaId,remisionId,typeId,de
   const cacCode=cs.data().name.split(' - ')[0].trim();
   if(!/^[A-Za-z0-9_-]{1,40}$/.test(cacCode))throw Error('El CAC necesita un código inicial válido antes de generar.');
   const code=`LOT_${String(sequence).padStart(2,'0')}_${type.code}_${cacCode}_${r.year}_${r.half}`;
-  const after={id:lotId,remisionId:rid,code,declared,revision:1,updatedAt:serverTimestamp(),uniqueKey:key,typeId,typeCode:type.code,typeRequired:frozen.types[typeId].required,catalogVersion:version,sequence,cacCode};
+  const after={id:lotId,remisionId:rid,code,declared,revision:1,updatedAt:serverTimestamp(),uniqueKey:key,typeId,typeCode:type.code,typeRequired:policy.required,...(policy.supplemental?{typeCatalogVersion:policy.typeCatalogVersion}:{}),catalogVersion:version,sequence,cacCode};
   // Reuse snapshots read by this same transaction, never a cross-transaction cache.
   const fence=await lifecycleFence({get:ref=>ref.path===remRef.path?Promise.resolve(rs):ref.path===controlRef.path?Promise.resolve(control):tx.get(ref)},store,g,'lotes',after,null);
   if(!reqSnap.exists())tx.set(reqRef,{id:rid,catalogVersion:version,actor:auth.currentUser.uid,at:serverTimestamp()});
