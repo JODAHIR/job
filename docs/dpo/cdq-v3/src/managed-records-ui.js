@@ -16,7 +16,7 @@ export function managedCollection({db,s,page,query,esc,table,period,canManage,pr
  const typeOf=lot=>types.find(t=>t.id===lot?.typeId||t.code===lot?.typeCode)?.description||lot?.typeCode||'Sin descripción';
  const selected=rows.filter(row=>{const lot=lots?row:db.lotes.find(l=>l.id===row.loteId),rem=remOf(row),cac=db.cacs.find(c=>c.id===rem?.cacId);return [row.code,row.number,typeOf(lot),cac?.name,period(rem||{})].join(' ').toLocaleLowerCase('es').includes(query.toLocaleLowerCase('es'));});
  const groups=new Map();for(const row of selected){const rem=remOf(row);if(!groups.has(rem?.cacId))groups.set(rem?.cacId,[]);groups.get(rem?.cacId).push(row);}
- const headers=lots?['Seleccionar','Lote','Tipo de documento','Período','Declarados','Registrados / Individualizados','Estado','Acciones']:['Seleccionar','Documento','Lote','Tipo de documento','Estado','Observaciones','Fecha','Estado Obs.','Responsable','Acciones'];
+ const headers=lots?['Seleccionar','Lote','Tipo de documento','Período','Declarados','Registrados / Individualizados','Estado','Acciones']:['Seleccionar','Documento','Lote','Tipo de documento','Estado','Observaciones','Descripción de la observación','Fecha','Estado Obs.','Responsable','Acciones'];
  const markup=[...groups].sort(([a],[b])=>(db.cacs.find(c=>c.id===a)?.name||'').localeCompare(db.cacs.find(c=>c.id===b)?.name||'','es',{numeric:true})).map(([cacId,items])=>{
   items.sort((a,b)=>(a.code||db.lotes.find(l=>l.id===a.loteId)?.code||'').localeCompare(b.code||db.lotes.find(l=>l.id===b.loteId)?.code||'','es',{numeric:true})||String(a.number||'').localeCompare(String(b.number||''),'es',{numeric:true}));
   const rendered=items.map(row=>{
@@ -30,9 +30,10 @@ export function managedCollection({db,s,page,query,esc,table,period,canManage,pr
    const badge=`<span class="badge ${state==='Conciliado'?'remision-green':state==='Pendiente'?'remision-red':'remision-yellow'}">${esc(state)}</span>`;
    if(lots)return [checkbox,`<strong>${esc(row.code)}</strong>`,esc(typeOf(lot)),esc(period(rem)),row.declared,`${lotReconciliation(db,row).registered} · <button class="link" data-related="lotes" data-id="${esc(row.id)}">${childCount} ${childCount===1?'documento individualizado':'documentos individualizados'} →</button>`,badge,`<div class="remision-actions">${actions}</div>`];
    const obs=db.observaciones.filter(o=>o.documentId===row.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),last=obs[0];
-   return [checkbox,esc(row.number),esc(lot?.code),esc(typeOf(lot)||row.type),badge,obs.length,esc(last?.date||'—'),esc(last?.status||'Sin observaciones'),esc(last?.owner||'—'),`<div class="remision-actions">${actions}</div>`];
+   return [checkbox,esc(row.number),esc(lot?.code),esc(typeOf(lot)||row.type),badge,obs.length,obs.length?obs.map(o=>`<div style="white-space:pre-wrap;min-width:180px;max-width:360px;overflow-wrap:anywhere;margin-bottom:8px">${esc(o.description||'Sin descripción')}</div>`).join(''):'Sin observaciones',esc(last?.date||'—'),esc(last?.status||'Sin observaciones'),esc(last?.owner||'—'),`<div class="remision-actions">${actions}</div>`];
   });
   if(lots&&selectedCac)return table(headers,rendered);
+  if(!lots&&groups.size===1)return `<h3>${esc(db.cacs.find(c=>c.id===cacId)?.name||'CAC')} · ${items.length} ${items.length===1?'documento':'documentos'}</h3>${table(headers,rendered)}`;
   const stateCounts = new Map();
   if(lots)for(const row of items){const state=managedState(db,page,row);stateCounts.set(state,(stateCounts.get(state)||0)+1);}
   const stateSummary = [...stateCounts].map(([state,count])=>`<span class="badge ${state==='Conciliado'?'remision-green':state==='Pendiente'?'remision-red':'remision-yellow'}">${count} ${esc(state)}</span>`).join(' ');
@@ -62,6 +63,7 @@ export function bindManagedRecords({db,cloud,esc,load}){
   };
  };
 }
+
 
 
 

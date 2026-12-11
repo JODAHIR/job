@@ -1,10 +1,11 @@
+import {showLotDocuments} from './lot-documents-dialog.js?v=20261211';
 import {showBulkLotPanel} from './lot-bulk-ui.js?csv-verificacion-20261211';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?resumen-cac-20261130';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?cac-order-20261128';
-import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?seleccion-unica-20261130';
+import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?documentos-descripcion-20261211';
 import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?resumen-cac-20261130';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
 import {observationCatalog,observationKey} from './observation-catalog.js';
@@ -270,6 +271,7 @@ function contextLink(entity,id){const child=childEntity[entity];return child&&(!
 function openRelated(entity,id){
  const row=find(entity,id);if(!row)return;
  const child=childEntity[entity];if(cloudMode()&&!visibleModule(cloud.profile,child))return;
+ if(entity==='lotes'&&page==='lotes'){showLotDocuments({db,lotId:id,modal:$('#modal'),esc,period});return;}
  const gerenciaId=gerenciaFor(entity,row);f.gerencia=gerenciaId;
  if(entity==='gerencias')f.cac='';
  else if(entity==='cacs')f.cac=id;
