@@ -30,11 +30,12 @@ export function bindRemisionReports({db,cloud}){
     const {downloadMissingDocuments}=await import('./faltantes.bundle.js?v=resumen-cac-20261130');downloadMissingDocuments(data);status.textContent='Informe de faltantes PDF generado. Puede imprimirlo desde su visor de PDF.';return;
    }
    if(!data.closure.eligible){status.style.color='#b91c1c';status.textContent='documentaciones con observaciones';return;}
-   const {downloadClosure}=await import('./providencia.bundle.js');
+   const {downloadClosure}=await import('./providencia.bundle.js?enfasis-20261214');
    downloadClosure(data);status.textContent='Informe PDF generado.';
   }catch(error){status.textContent='No se pudo generar el informe: '+error.message;}
   finally{button.disabled=false;}
  });
 }
+
 
 

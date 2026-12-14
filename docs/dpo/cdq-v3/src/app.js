@@ -2,7 +2,7 @@ import {showLotDocuments} from './lot-documents-dialog.js?v=20261211';
 import {showBulkLotPanel} from './lot-bulk-ui.js?csv-verificacion-20261211';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
-import {reportButton} from './remision-report-ui.js?resumen-cac-20261130';
+import {reportButton} from './remision-report-ui.js?enfasis-20261214';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?cac-order-20261128';
 import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?documentos-descripcion-20261211';

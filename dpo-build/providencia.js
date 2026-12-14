@@ -23,7 +23,7 @@ export function closurePdf({closure,management,period,now,logo,issuer,issuerRole
     'Cabe destacar que el análisis y registro de datos en las documentaciones de otorgamiento de préstamos, fueron realizados por integrantes del Comité de Crédito, según facultades y atribuciones que se les otorga al mismo; conforme al Capítulo 8, Punto 4 del Manual de Créditos vigente, aprobado por Res. del Consejo Directivo N° 18, Acta N° 20 de fecha 12/09/2017.',
     'Por lo expuesto se da por finalizado el proceso de verificación documental, para proseguir con los trámites.'
   ];
-  for(const p of paragraphs){const lines=pdf.splitTextToSize(p,width);for(const [index,line] of lines.entries()){if(y>265){pdf.addPage();y=30;}const words=line.trim().split(/\s+/);if(index<lines.length-1&&words.length>1){const gap=(width-words.reduce((sum,word)=>sum+pdf.getTextWidth(word),0))/(words.length-1);let x=left;for(const word of words){pdf.text(word,x,y);x+=pdf.getTextWidth(word)+gap;}}else{pdf.text(line,left,y);}y+=5.82;}y+=7;}
+  for(const p of paragraphs){pdf.setFont('helvetica',p.startsWith('Cabe destacar que ')?'bolditalic':'normal');const lines=pdf.splitTextToSize(p,width);for(const [index,line] of lines.entries()){if(y>265){pdf.addPage();y=30;}const words=line.trim().split(/\s+/);if(index<lines.length-1&&words.length>1){const gap=(width-words.reduce((sum,word)=>sum+pdf.getTextWidth(word),0))/(words.length-1);let x=left;for(const word of words){pdf.text(word,x,y);x+=pdf.getTextWidth(word)+gap;}}else{pdf.text(line,left,y);}y+=5.82;}y+=7;}
   const signature=pdf.splitTextToSize(names.join(' / '),width);
   if(y+signature.length*5+27>270) pdf.addPage(),y=35;
   y+=14;pdf.setFont('helvetica','bold');pdf.text(signature,105,y,{align:'center'});y+=signature.length*5+2;
@@ -40,4 +40,3 @@ export function closureFilename({management,period}) {
   const quincena=period.half===1?'Primera_quincena':'Segunda_quincena';
   return `Verificación_doc_GDSZ_${gerencia}_${quincena}_${String(period.month).padStart(2,'0')}-${period.year}.pdf`;
 }
-
