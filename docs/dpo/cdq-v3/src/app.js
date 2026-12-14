@@ -180,6 +180,26 @@ function prepareVisibleManagement(){
  const target=db;preparedManagement.add(target);
  cloud.prepareManagement(target).catch(error=>{preparedManagement.delete(target);if(db===target)updateNotice('No se pudieron preparar los controles de lotes: '+error.message,true);});
 }
+function operationalSelection(){
+ const match=location.hash.match(/^#\/operativo\/(remisiones|lotes|documentos|observaciones)\/(list)$/);
+ const target=routeReady?page:match?.[1],fn=routeReady?functionId:match?.[2];
+ if(!['remisiones','lotes','documentos','observaciones'].includes(target)||fn!=='list')return null;
+ return {gerencia:f.gerencia||'',cac:f.cac||'',year:f.year||'',month:f.month||'',half:f.half||''};
+}
+async function completeInventory(){
+ if(!cloud?.spark||!db?.readSelection)return true;
+ const token=epoch,route=location.hash;
+ syncPending=true;applySyncState();showSyncStatus();
+ try{
+  const complete=await cloud.load({includeAdministration:false});
+  if(token!==epoch||route!==location.hash)return false;
+  db=complete;return true;
+ }catch(error){updateNotice('No se pudo preparar el formulario: '+error.message,true);return false;}
+ finally{if(token===epoch){syncPending=false;applySyncState();$('#sync-status')?.remove();if(route!==location.hash)render();}}
+}
+async function openLotGenerator(options){
+ if(await completeInventory())showLotGenerator(cloudContext(),options);
+}
 async function load({full=false}={}) {
   const token=++epoch;
   if(cloudMode()){
@@ -189,17 +209,17 @@ async function load({full=false}={}) {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?tipos-adicionales-20261211');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?lecturas-20261214');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
-      const result=await cloud.load({includeAdministration:false,afterWrite:!full,onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{
+      const result=await cloud.load({includeAdministration:false,afterWrite:!full,force:full,selection:operationalSelection(),onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{
         if(refreshing||token!==epoch||!cloudMode()||!cloud.auth.currentUser)return;
         db=cached;readOnlyPreview=true;render();$('#app').inert=false;applySyncState();showSyncStatus();const status=$('#sync-status');if(status)status.textContent='Mostrando datos recientes · Sincronizando…';
       }});if(token!==epoch||!cloudMode())return;db=result;connectionFailed=false;
       if(stopProfile)stopProfile();const signature=JSON.stringify(cloud.profile);stopProfile=cloud.watchProfile(cloud.auth.currentUser.uid,p=>{if(cloudMode()&&JSON.stringify(p)!==signature){epoch++;db=null;$('#modal').close();load()}});
       if(!visibleModule(cloud.profile,page))page='dashboard';
       syncPending=false;readOnlyPreview=false;
-      $('#app').inert=false;$('#sync-status')?.remove();$('#app').removeAttribute('aria-busy');render();const pending=pendingSyncNavigation;pendingSyncNavigation=null;if(pending&&pending.page===page&&pending.functionId===functionId)activateNavigationFunction(pending.fn);if(refreshing)updateNotice(result.syncInfo?.reusedCollections?'Gerencia actualizada. Se conservaron datos recientes de las otras gerencias (menos de un minuto).':'Actualización realizada');return;
+      $('#app').inert=false;$('#sync-status')?.remove();$('#app').removeAttribute('aria-busy');render();const pending=pendingSyncNavigation;pendingSyncNavigation=null;if(pending&&pending.page===page&&pending.functionId===functionId)activateNavigationFunction(pending.fn);if(refreshing)updateNotice(result.syncInfo?.reusedCollections?'Actualización realizada. Se reutilizaron remisiones sin cambios confirmadas por el servidor.':'Actualización realizada');return;
     }catch(error){if(token===epoch){syncPending=false;readOnlyPreview=!!db;applySyncState();if(['unavailable','deadline-exceeded'].includes(error.code?.replace('firestore/','')))connectionFailed=true;updateConnectionChip();
       $('#app').inert=false;$('#sync-status')?.remove();$('#app').removeAttribute('aria-busy');
       if(refreshing && cloud?.auth.currentUser && ['unavailable','deadline-exceeded'].includes(error.code?.replace('firestore/',''))){
@@ -609,6 +629,7 @@ function render() {
     }
     return;
   }
+  if(cloud?.spark&&db&&!syncPending&&JSON.stringify(db.readSelection||null)!==JSON.stringify(operationalSelection())){load().catch(fatal);return;}
   if(pendingNavigationFunction){const pending=pendingNavigationFunction;pendingNavigationFunction=null;if(pending.page===page&&pending.functionId===functionId)setTimeout(()=>activateNavigationFunction(pending.fn),0);}
   filterSession.save(f);
   const current = pages.find((p) => p[0] === page);
@@ -626,7 +647,7 @@ function bind() {
   if(page==='dashboard')bindIntelligence({db,f,render,setLevel:value=>intelligenceLevel=value,openRecord:showIntelligenceRecord,cloud,mode});
   document.querySelectorAll('[data-verify-lot]').forEach(b=>b.onclick=()=>showLotVerification(cloudContext(),b.dataset.verifyLot));
   if(page==='catalog')bindCatalog(cloudContext());
-  if($('#generate-lots'))$('#generate-lots').onclick=()=>showLotGenerator(cloudContext());
+  if($('#generate-lots'))$('#generate-lots').onclick=()=>openLotGenerator();
   if(page==='observaciones')bindObservationSelection();
   unifyCollectionToolbar();
   if(cloud?.spark&&['lotes','documentos'].includes(page))bindManagedRecords(cloudContext());
@@ -682,7 +703,7 @@ function bind() {
   document
     .querySelectorAll("[data-new]")
     .forEach((b) => (b.onclick = () => form(b.dataset.new)));
-  document.querySelectorAll('[data-add-single-lot]').forEach(b=>b.onclick=()=>{if(canManage('lotes'))showLotGenerator(cloudContext(),{individual:true});});
+  document.querySelectorAll('[data-add-single-lot]').forEach(b=>b.onclick=()=>{if(canManage('lotes'))openLotGenerator({individual:true});});
   document.querySelectorAll('[data-add-document-observation]').forEach(b=>b.onclick=()=>form('observaciones',null,{documentId:b.dataset.addDocumentObservation}));
   document
     .querySelectorAll("[data-edit]")
@@ -734,7 +755,8 @@ function generateRemisiones() {
  };
  $('#modal').showModal();
 }
-function form(c, id, defaults = {}) {
+async function form(c, id, defaults = {}) {
+  if(!id&&!(await completeInventory()))return;
   if(id&&cloud?.spark&&['lotes','documentos'].includes(c)&&managedState(db,c,find(c,id))!=='Pendiente')return;
   if(c==='remisiones'&&((!id&&cloudMode()&&!canCreateRemision(cloud.profile))||(id&&remisionState(db,find(c,id))==='Conciliada')))return;
   if(!(c==='observaciones'&&id?canEditObservation(find(c,id)):canManage(c))||id&&recordAnnulled(c,id))return;
