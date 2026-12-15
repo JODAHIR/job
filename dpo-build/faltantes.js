@@ -23,15 +23,15 @@ export function missingDocumentsPdf({missingReport,management,period,issuer,now=
  }
  paragraph('Corresponde al expediente N.º '+files,{bold:true,align:'left'});
  paragraph('Asunción, '+date,{align:'right'});
- paragraph(`A la Dirección de Operaciones, se informa que, como resultado del control documental realizado hasta la fecha, se han identificado documentos individualizados pendientes correspondientes a la ${half} quincena de ${month} de ${period.year}, remitidos por la Gerencia Departamental de Servicios Zona ${zone}.`);
+ paragraph(`A la Dirección de Operaciones, se informa que, como resultado del control documental realizado hasta la fecha, se han identificado documentos pendientes de presentación o con observaciones pendientes de regularización correspondientes a la ${half} quincena de ${month} de ${period.year}, remitidos por la Gerencia Departamental de Servicios Zona ${zone}.`);
  paragraph('Las documentaciones corresponden a operaciones de Altas de clientes | Desembolsos | Cobranzas, reflejadas en el sistema de cartera de préstamos de los distintos CAC que componen esta Gerencia.');
- paragraph('Se deja constancia de los documentos faltantes identificados en los registros individualizados, cuyas cantidades agrupadas por CAC se incorporan en el anexo de esta providencia, a efectos de gestionar su presentación y regularización.');
+ paragraph('Se deja constancia de los pendientes identificados en los registros individualizados: documentos en estado Pendiente y documentos con observaciones en estado Pendiente o En proceso. Cada documento se contabiliza una sola vez. Las cantidades agrupadas por CAC se incorporan en el anexo de esta providencia, a efectos de gestionar su presentación y regularización.');
  paragraph('La revisión se enmarca en el “Manual de Procedimientos de Rendición de Documentos que respaldan las Operaciones de Desembolsos de Préstamos”, aprobado por la Resolución del Consejo Directivo N.º 26, Acta N.º 34 de fecha 23/10/2025.');
  paragraph('Cabe destacar que el análisis y registro de datos en las documentaciones de otorgamiento de préstamos fueron realizados por integrantes del Comité de Crédito, según las facultades y atribuciones previstas en el Capítulo 8, Punto 4 del Manual de Créditos vigente, aprobado por Res. del Consejo Directivo N.º 18, Acta N.º 20 de fecha 12/09/2017.',{bold:true,italic:true});
  paragraph('El presente informe expone los pendientes identificados a la fecha de emisión. No requiere la conciliación de todos los lotes ni acredita el cierre de la verificación documental.');
  paragraph('Es mi informe.');
  if(y>224)page();y+=10;paragraph(issuer.trim(),{bold:true,align:'center'});paragraph('Responsable de la verificación\nUnidad de Operaciones',{align:'center'});
- page();paragraph('ANEXO · RESUMEN DE FALTANTES POR CAC',{bold:true,align:'left',size:12});
+ page();paragraph('ANEXO · RESUMEN DE PENDIENTES POR CAC',{bold:true,align:'left',size:12});
  paragraph(`Gerencia: ${management.name} · ${month} ${period.year} · ${half} quincena\nFecha de corte: ${date}`,{align:'left'});
  paragraph(`${missingReport.documentCount} documentos individualizados pendientes · ${missingReport.cacCount} CAC`,{bold:true,align:'left'});
  const summary=summarizeMissingByCac(missingReport.rows);

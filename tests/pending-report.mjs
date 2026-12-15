@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {evaluateMissingDocuments} from '../dpo-build/faltantes-domain.js';
+import {missingDocumentsPdf,summarizeMissingByCac} from '../dpo-build/faltantes.js';
+const period={year:2026,month:10,half:1};
+const db={completeInventory:true,cacs:[{id:'c',name:'0701 - CORONEL BOGADO',gerenciaId:'g'},{id:'c2',name:'0703 - SAN PEDRO DEL PARANA',gerenciaId:'g'},{id:'other',name:'Otro ámbito',gerenciaId:'other'}],remisiones:[{id:'r',cacId:'c',expediente:'DEMO-001',...period},{id:'r2',cacId:'c2',expediente:'DEMO-001',...period},{id:'other',cacId:'other',...period},{id:'month',cacId:'c',...period,month:11},{id:'annulled',cacId:'c',...period,annulment:{}}],lotes:[{id:'l',remisionId:'r',state:'Conciliado'},{id:'l2',remisionId:'r2',state:'Pendiente'},{id:'other',remisionId:'other'},{id:'month',remisionId:'month'},{id:'annulled',remisionId:'annulled'},{id:'deleted',remisionId:'r',deletion:{}}],documentos:[],observaciones:[]};
+function add(id,{state='Verificado con observación',lot='l',statuses=[],...extra}={}){
+ db.documentos.push({id,number:id,loteId:lot,state,...extra});
+ for(const [i,status] of statuses.entries())db.observaciones.push({id:`${id}-${i}`,documentId:id,status,description:`Observación ${i}`});
+}
+add('pending',{state:'Pendiente',statuses:['Pendiente','En proceso']});
+add('open',{statuses:['Pendiente','Pendiente','Regularizada']});
+add('progress',{lot:'l2',statuses:['En proceso']});
+add('regularized',{statuses:['Regularizada']});
+add('no-observations');
+add('verified-open',{state:'Verificado',statuses:['Pendiente']});
+add('deleted',{deletion:{},statuses:['Pendiente']});
+add('annulled-doc',{annulment:{},statuses:['Pendiente']});
+for(const lot of ['other','month','annulled','deleted','unknown'])add('excluded-'+lot,{lot,state:'Pendiente',statuses:['Pendiente']});
+add('deleted-observation');db.observaciones.push({documentId:'deleted-observation',status:'Pendiente',deletion:{}});
+add('annulled-observation');db.observaciones.push({documentId:'annulled-observation',status:'En proceso',annulment:{}});
+add('blank-description',{statuses:['Pendiente']});db.observaciones.at(-1).description='';
+const report=evaluateMissingDocuments(db,'g',period);
+assert.deepEqual(report.rows.map(r=>r.id).sort(),['blank-description','open','pending','progress','verified-open'].sort());
+assert.equal(report.documentCount,5);assert.equal(report.cacCount,2);assert.equal(report.lotCount,2);
+assert.deepEqual(summarizeMissingByCac(report.rows).map(r=>r.count),[4,1]);
+assert.equal(report.rows.find(r=>r.id==='open').detail,'Observación 0; Observación 1');
+assert.throws(()=>evaluateMissingDocuments({...db,completeInventory:false},'g',period));
+assert.throws(()=>evaluateMissingDocuments(db,'g',{...period,half:3}));
+const onlyClosed=structuredClone(db);onlyClosed.documentos=onlyClosed.documentos.filter(d=>['regularized','no-observations','deleted-observation','annulled-observation'].includes(d.id));
+assert.equal(evaluateMissingDocuments(onlyClosed,'g',period).documentCount,0);
+const data={missingReport:report,management:{name:'Gerencia Sur Este'},period,issuer:'Responsable de demostración',now:new Date('2026-12-15T15:00:00Z'),demo:true};
+mkdirSync(new URL('../tmp/pdfs/',import.meta.url),{recursive:true});
+const pdf=missingDocumentsPdf(data);assert.equal(pdf.getNumberOfPages(),2);
+writeFileSync(new URL('../tmp/pdfs/pendientes.pdf',import.meta.url),Buffer.from(pdf.output('arraybuffer')));
+assert.throws(()=>missingDocumentsPdf({...data,missingReport:{rows:[]}}),/No hay/);
+assert.throws(()=>missingDocumentsPdf({...data,issuer:''}),/usuario/);
+console.log('PASS: pendientes y observaciones abiertas, sin duplicación, resumen CAC, conciliación independiente, exclusiones, ámbito/período, inventario completo y PDF.');
