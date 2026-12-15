@@ -34,8 +34,8 @@ export function missingDocumentsPdf({missingReport,management,period,issuer,now=
  page();paragraph('ANEXO · RESUMEN DE PENDIENTES POR CAC',{bold:true,align:'left',size:12});
  paragraph(`Gerencia: ${management.name} · ${month} ${period.year} · ${half} quincena\nFecha de corte: ${date}`,{align:'left'});
  paragraph(`${missingReport.documentCount} documentos individualizados pendientes · ${missingReport.cacCount} CAC`,{bold:true,align:'left'});
- const summary=summarizeMissingByCac(missingReport.rows);
- autoTable(pdf,{startY:y,margin:{left:30,right:30,top:48,bottom:26},head:[['CAC','Documentos pendientes']],body:summary.map(r=>[r.cac,r.count]),foot:[['TOTAL GENERAL',summary.reduce((n,r)=>n+r.count,0)]],showFoot:'lastPage',styles:{font:'helvetica',fontSize:10,cellPadding:3,overflow:'linebreak',valign:'top'},headStyles:{fillColor:[234,240,243],textColor:[25,45,58]},footStyles:{fillColor:[234,240,243],textColor:[25,45,58],fontStyle:'bold'},columnStyles:{0:{cellWidth:110},1:{cellWidth:40,halign:'right'}},rowPageBreak:'avoid',willDrawPage:()=>{if(pdf.getCurrentPageInfo().pageNumber>2)header();}});
+ const summary=summarizeMissingDetails(missingReport.rows);
+ autoTable(pdf,{startY:y,margin:{left:30,right:30,top:48,bottom:26},head:[['CAC','Cantidad','Tipo de documento','Observación']],body:summary.map(r=>[r.cac,r.count,r.type,r.detail]),foot:[['TOTAL GENERAL',summary.reduce((n,r)=>n+r.count,0),'','']],showFoot:'lastPage',styles:{font:'helvetica',fontSize:9,cellPadding:2.5,overflow:'linebreak',valign:'top'},headStyles:{fillColor:[234,240,243],textColor:[25,45,58]},footStyles:{fillColor:[234,240,243],textColor:[25,45,58],fontStyle:'bold'},columnStyles:{0:{cellWidth:35},1:{cellWidth:20,halign:'right'},2:{cellWidth:35},3:{cellWidth:60}},rowPageBreak:'avoid',willDrawPage:()=>{if(pdf.getCurrentPageInfo().pageNumber>2)header();}});
  const pages=pdf.getNumberOfPages();for(let n=1;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(170);pdf.line(30,278,180,278);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(70);pdf.text(`${n} / ${pages}`,180,289,{align:'right'});if(demo){pdf.setTextColor(139,87,17);pdf.text('DEMOSTRACIÓN · DATOS FICTICIOS · SIN VALIDEZ INSTITUCIONAL',105,284,{align:'center'});}}
  return pdf;
 }
@@ -46,4 +46,17 @@ export function summarizeMissingByCac(rows){
  const groups=new Map();
  for(const row of rows){const key=row.cacId;const group=groups.get(key)||{cac:row.cac,count:0};group.count++;groups.set(key,group);}
  return [...groups.values()].sort((a,b)=>a.cac.localeCompare(b.cac,'es',{numeric:true}));
+}
+
+// Group by CAC, document type and the full observation text, never by each observation.
+export function summarizeMissingDetails(rows){
+ const groups=new Map();
+ for(const row of rows){
+  const type=String(row.type||'Sin tipo documentado').trim()||'Sin tipo documentado';
+  const detail=String(row.detail||'Documento individualizado pendiente').trim()||'Documento individualizado pendiente';
+  const key=JSON.stringify([row.cacId,type,detail]);
+  const group=groups.get(key)||{cac:row.cac,type,detail,count:0};
+  group.count++;groups.set(key,group);
+ }
+ return [...groups.values()].sort((a,b)=>a.cac.localeCompare(b.cac,'es',{numeric:true})||a.type.localeCompare(b.type,'es',{numeric:true})||a.detail.localeCompare(b.detail,'es',{numeric:true}));
 }
