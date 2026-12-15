@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseHTML} from '/tmp/cdq-bulk-dom-ready/node_modules/linkedom/esm/index.js';
+import {showLotDocuments} from '../docs/dpo/cdq-v3/src/lot-documents-dialog.js';
+const {document,window}=parseHTML('<html><body><button id="origin">Ver documentos</button><dialog id="modal"></dialog></body></html>');
+globalThis.document=document;
+const modal=document.querySelector('#modal');let opened=0;
+modal.showModal=()=>{modal.open=true;opened++;};modal.close=()=>{modal.open=false;modal.dispatchEvent(new window.Event('close'));};
+const db={lotes:[{id:'l1',code:'LOT_01',remisionId:'r1',typeId:'SCA'},{id:'l2',code:'LOT_02',remisionId:'r1'}],remisiones:[{id:'r1',cacId:'c1'}],cacs:[{id:'c1',name:'0203 - GUAJAIBI'}],catalog:{types:{SCA:{id:'SCA',description:'Plan de Negocios'}}},documentos:[{id:'d1',loteId:'l1',number:'20',state:'Pendiente'},{id:'d2',loteId:'l1',number:'3',state:'Verificado con observación'},{id:'d3',loteId:'other',number:'EXCLUIR'},{id:'d4',loteId:'l1',number:'ELIMINADO',deletion:{}},{id:'d5',loteId:'l1',number:'<img src=x onerror=alert(1)>',state:'Pendiente'}]};
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const args={db,lotId:'l1',modal,esc,period:()=> 'Octubre 2026 · Segunda quincena'};
+const before=JSON.stringify(db);showLotDocuments(args);
+assert.equal(opened,1);assert(modal.textContent.includes('0203 - GUAJAIBI'));assert(modal.textContent.includes('3 de 3 documentos'));
+assert(!modal.textContent.includes('EXCLUIR'));assert(!modal.textContent.includes('ELIMINADO'));assert.equal(modal.querySelector('img'),null);
+const search=modal.querySelector('[data-lot-doc-search]');search.value='observacion';search.oninput();assert(modal.textContent.includes('1 de 3 documentos'));assert.equal(modal.querySelector('[data-lot-doc-rows] tr td').textContent,'3');
+search.value='no existe';search.oninput();assert(modal.textContent.includes('No hay documentos que coincidan'));
+modal.querySelector('[data-lot-doc-close]').dispatchEvent(new window.Event('click',{bubbles:true}));assert.equal(modal.open,false);assert(!modal.classList.contains('lot-documents-dialog'));assert.equal(modal.getAttribute('aria-label'),null);
+showLotDocuments({...args,lotId:'l2'});assert(modal.textContent.includes('Este lote no tiene documentos individualizados'));modal.close();
+showLotDocuments({...args,lotId:'fuera'});assert.equal(opened,2);assert.equal(JSON.stringify(db),before);
+// The lot branch must return before changing filters or navigating; permissions run first.
+const app=readFileSync(new URL('../docs/dpo/cdq-v3/src/app.js',import.meta.url),'utf8');
+const code=app.split('function openRelated(entity,id){')[1].split('\nfunction lotRows')[0].replace(/}\s*$/,'');
+let shown=0;let allowed=true;const f={gerencia:'g',cac:'c',year:2026};const original=JSON.stringify(f);
+const open=new Function('find','childEntity','cloudMode','visibleModule','cloud','page','showLotDocuments','db','$','esc','period','gerenciaFor','f','navigate','routeFor',`return (entity,id)=>{${code}}`)(()=>db.lotes[0],{lotes:'documentos'},()=>true,()=>allowed,{profile:{}},'lotes',()=>shown++,db,()=>modal,esc,()=>'',()=>{throw Error('No debe cambiar filtros');},f,()=>{throw Error('No debe navegar');},()=> '');
+open('lotes','l1');assert.equal(shown,1);allowed=false;open('lotes','l1');assert.equal(shown,1);assert.equal(JSON.stringify(f),original);
+console.log('PASS: documentos solo del lote, exclusión de eliminados, búsqueda, vacío, escape HTML, cierre, datos sin cambios y permisos antes de abrir sin navegar ni cambiar filtros.');

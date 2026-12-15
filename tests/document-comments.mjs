@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {saveDocumentComment} from '../docs/dpo/cdq-v3/src/document-comments.js';
+const fixture=()=>({lotes:[{id:'l',remisionId:'r'}],remisiones:[{id:'r',cacId:'c'}],cacs:[{id:'c',gerenciaId:'g'}],documentos:[{id:'d',loteId:'l',state:'Pendiente'}],observaciones:[{id:'old',documentId:'d',description:'Falta firma',date:'2026-12-15',owner:'Ana',status:'Pendiente',revision:1}]});
+let db=fixture(),calls=[];
+const cloud={spark:true,call:async(name,args)=>{calls.push({name,args});return {saved:{...args.row,revision:args.expectedRevision+1},related:{id:'d',loteId:'l',state:'Verificado con observación'},control:{id:'r',gerenciaId:'g',version:2}};}};
+const ctx={db,cloud,lotId:'l',canAdd:()=>true,canEdit:()=>true};
+const draft={id:'new',documentId:'d',description:'Falta sello',date:'2026-12-15',owner:'Javier',status:'Pendiente',expectedRevision:0};
+await saveDocumentComment(ctx,draft);assert.equal(calls.length,1);assert.equal(calls[0].args.gerenciaId,'g');assert.equal(db.observaciones.length,2);assert.equal(db.observaciones[0].description,'Falta firma');assert.equal(db.documentos[0].state,'Verificado con observación');assert.equal(db.remisionControls[0].version,2);
+await saveDocumentComment(ctx,{...draft,id:'old',description:'Firma incompleta',expectedRevision:1});assert.equal(db.observaciones.length,2);assert.equal(db.observaciones[0].revision,2);assert.equal(calls[1].args.expectedRevision,1);
+for(const bad of [{description:''},{description:'x'.repeat(2001)},{date:'2026-02-30'},{owner:''},{status:'Otro'},{documentId:'ajeno'},{description:'  FALTA   SELLO '}])await assert.rejects(saveDocumentComment(ctx,{...draft,id:'other',...bad}));
+await assert.rejects(saveDocumentComment(ctx,{...draft,id:'old',expectedRevision:1}),/cambió/);
+await assert.rejects(saveDocumentComment({...ctx,canAdd:()=>false},{...draft,id:'denied'}),/permiso/);
+await assert.rejects(saveDocumentComment({...ctx,canEdit:()=>false},{...draft,id:'old',expectedRevision:2}),/permiso/);
+assert.equal(calls.length,2);
+const before=JSON.stringify(db);await assert.rejects(saveDocumentComment({...ctx,cloud:{spark:true,call:async()=>{throw Error('Sin conexión');}}},{...draft,id:'fail',description:'Otro'}),/Sin conexión/);assert.equal(JSON.stringify(db),before);
+db.remisiones[0].annulment={};await assert.rejects(saveDocumentComment(ctx,{...draft,id:'annulled'}),/no está disponible/);
+console.log('PASS: alta y edición preservan otros comentarios, actualizan documento/control, revisiones, duplicados, límites/fecha/estado, permisos, ámbito, remisión anulada y fallo sin modificar datos.');

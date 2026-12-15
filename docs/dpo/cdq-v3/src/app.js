@@ -1,4 +1,5 @@
-import {showLotDocuments} from './lot-documents-dialog.js?v=20261211';
+import {showLotDocuments} from './lot-documents-dialog.js?v=comentarios-20261215';
+import {saveDocumentComment} from './document-comments.js?v=20261215';
 import {showBulkLotPanel} from './lot-bulk-ui.js?csv-verificacion-20261211';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
@@ -291,7 +292,11 @@ function contextLink(entity,id){const child=childEntity[entity];return child&&(!
 function openRelated(entity,id){
  const row=find(entity,id);if(!row)return;
  const child=childEntity[entity];if(cloudMode()&&!visibleModule(cloud.profile,child))return;
- if(entity==='lotes'&&page==='lotes'){showLotDocuments({db,lotId:id,modal:$('#modal'),esc,period});return;}
+ if(entity==='lotes'&&page==='lotes'){
+  const canAdd=doc=>cloudMode()&&cloud?.spark&&canManage('observaciones')&&!recordAnnulled('documentos',doc.id);
+  const canEdit=obs=>cloudMode()&&cloud?.spark&&canEditObservation(obs);
+  showLotDocuments({db,lotId:id,modal:$('#modal'),esc,period,canAdd,canEdit,owner:cloud?.profile?.description?.trim()||'',saveComment:cloudMode()&&cloud?.spark?draft=>saveDocumentComment({db,cloud,lotId:id,canAdd,canEdit},draft):null,onChanged:()=>render()});return;
+ }
  const gerenciaId=gerenciaFor(entity,row);f.gerencia=gerenciaId;
  if(entity==='gerencias')f.cac='';
  else if(entity==='cacs')f.cac=id;
