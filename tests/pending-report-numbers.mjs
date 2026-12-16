@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {summarizeMissingDetails,missingDocumentsPdf} from '../dpo-build/faltantes.js';
+const base={cacId:'c',cac:'0101 - HORQUETA',type:'RES',detail:'Falta firma; Falta sello',expediente:'PRUEBA'};
+const rows=[{...base,id:'a',number:'0012345'},{...base,id:'b',number:'7654321'},{...base,id:'c',type:'SCA',number:'0012345'},{...base,id:'d',number:' '},{...base,id:'e',number:0}];
+const summary=summarizeMissingDetails(rows);
+assert.equal(summary.reduce((n,r)=>n+r.count,0),5);
+assert.deepEqual(summary.find(r=>r.type==='RES').numbers,['0012345','7654321','Sin número','0']);
+assert.deepEqual(summary.find(r=>r.type==='SCA').numbers,['0012345']);
+const pdf=missingDocumentsPdf({missingReport:{rows,documentCount:5,cacCount:1},management:{name:'Gerencia Norte'},period:{year:2026,month:10,half:2},issuer:'Responsable de prueba',now:new Date('2026-12-16T15:00:00Z')});
+const table=pdf.lastAutoTable;
+assert.deepEqual(Object.values(table.head[0].cells).map(c=>c.text.join(' ')),['CAC','Cantidad','N.º de documento','Tipo de documento','Observación']);
+assert.equal(table.settings.margin.left,15);assert.equal(table.settings.margin.right,15);
+for(const row of table.body)for(const cell of Object.values(row.cells))assert.equal(cell.styles.fontSize,9);
+mkdirSync(new URL('../tmp/pdfs/',import.meta.url),{recursive:true});
+writeFileSync(new URL('../tmp/pdfs/numeros-publicacion.pdf',import.meta.url),Buffer.from(pdf.output('arraybuffer')));
+console.log('PASS: números de origen, ceros iniciales, ausencia, mismo número en tipos diferentes, total, encabezados, márgenes 15 mm y fuente 9.');
