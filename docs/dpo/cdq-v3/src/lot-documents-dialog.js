@@ -1,3 +1,5 @@
+import {observationCatalog} from './observation-catalog.js';
+
 export function showLotDocuments({db,lotId,modal,esc,period,canAdd=()=>false,canEdit=()=>false,saveComment,onChanged=()=>{},owner=''}){
  const lot=db.lotes.find(r=>r.id===lotId&&!r.deletion);if(!lot||modal.open)return;
  const rem=db.remisiones.find(r=>r.id===lot.remisionId),cac=db.cacs.find(c=>c.id===rem?.cacId);
@@ -40,10 +42,12 @@ export function showLotDocuments({db,lotId,modal,esc,period,canAdd=()=>false,can
   const row=rows().find(d=>d.id===documentId),old=id?(db.observaciones||[]).find(o=>o.id===id&&o.documentId===documentId):null;
   if(!row||!editable()||(id?!old||!canEdit(old):!canAdd(row)))return;
   draft={id:old?.id||crypto.randomUUID(),documentId,expectedRevision:old?.revision??0};
+  const choices=observationCatalog(db.observaciones,db.observationCatalog).filter(entry=>entry.active);
+  const historical=old&&!choices.some(entry=>entry.description===old.description);
+  const options='<option value="">Seleccione una observación</option>'+choices.map(entry=>`<option value="${esc(entry.description)}" ${entry.description===old?.description?'selected':''}>${esc(entry.description)}</option>`).join('')+(historical?`<option selected value="${esc(old.description)}">${esc(old.description)} · Texto histórico</option>`:'');
   editor.hidden=false;message.textContent='';
-  editor.innerHTML=`<form data-lot-doc-form><h3>${old?'Editar':'Agregar'} comentario · Documento ${esc(row.number)}</h3><label>Comentario / observación<textarea name="description" required maxlength="2000"></textarea></label><div class="lot-doc-fields"><label>Fecha<input name="date" type="date" required value="${esc(old?.date||new Intl.DateTimeFormat('en-CA',{timeZone:'America/Asuncion'}).format(new Date()))}"></label><label>Responsable de la observación<input name="owner" required maxlength="150" value="${esc(old?.owner||owner)}"></label><label>Estado<select name="status">${['Pendiente','En proceso','Regularizada'].map(s=>`<option ${s===(old?.status||'Pendiente')?'selected':''}>${s}</option>`).join('')}</select></label></div><p data-lot-doc-error role="alert"></p><div class="form-actions"><button type="submit" class="primary">Guardar comentario</button><button type="button" class="secondary" data-lot-doc-cancel>Cancelar</button></div></form>`;
-  editor.querySelector('textarea').value=old?.description||'';
-  baseline=JSON.stringify(values());editor.querySelector('textarea').focus({preventScroll:true});editor.scrollIntoView?.({block:'nearest'});
+  editor.innerHTML=`<form data-lot-doc-form><h3>${old?'Editar':'Agregar'} comentario · Documento ${esc(row.number)}</h3><label>Comentario / observación<select name="description" required>${options}</select></label><div class="lot-doc-fields"><label>Fecha<input name="date" type="date" required value="${esc(old?.date||new Intl.DateTimeFormat('en-CA',{timeZone:'America/Asuncion'}).format(new Date()))}"></label><label>Responsable de la observación<input name="owner" required maxlength="150" value="${esc(old?.owner||owner)}"></label><label>Estado<select name="status">${['Pendiente','En proceso','Regularizada'].map(s=>`<option ${s===(old?.status||'Pendiente')?'selected':''}>${s}</option>`).join('')}</select></label></div><p data-lot-doc-error role="alert"></p><div class="form-actions"><button type="submit" class="primary">Guardar comentario</button><button type="button" class="secondary" data-lot-doc-cancel>Cancelar</button></div></form>`;
+  baseline=JSON.stringify(values());editor.querySelector('[name=description]').focus({preventScroll:true});editor.scrollIntoView?.({block:'nearest'});
   editor.querySelector('form').onsubmit=async event=>{
    event.preventDefault();if(busy)return;
    const payload={...draft,...values()};busy=true;modal.querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=true);

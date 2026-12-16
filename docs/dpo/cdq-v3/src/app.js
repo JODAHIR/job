@@ -1,4 +1,4 @@
-import {showLotDocuments} from './lot-documents-dialog.js?v=comentarios-20261215';
+import {showLotDocuments} from './lot-documents-dialog.js?v=catalogo-20261216';
 import {saveDocumentComment} from './document-comments.js?v=20261215';
 import {showBulkLotPanel} from './lot-bulk-ui.js?csv-verificacion-20261211';
 import {orderedCacs} from './cac-order.js';
