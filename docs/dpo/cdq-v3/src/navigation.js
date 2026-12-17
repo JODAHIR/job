@@ -1,4 +1,4 @@
-import {visibleModule,manageRecord} from './permissions.js?archivo-operativo-20261109';
+import {visibleModule,manageRecord,canViewReport} from './permissions.js?reportes-20261217';
 const list={id:'list',label:'Consultar',action:'view'};
 const records=(id,label)=>({id,label,functions:[list,{id:'new',label:'Registrar',action:'new',write:id}]});
 export const groups=[
@@ -13,7 +13,7 @@ export const groups=[
 export const modules=groups.flatMap(g=>g.modules.map(m=>({...m,group:g.id,groupLabel:g.label})));
 export const pages=[['dashboard','◫','Inicio'],...modules.map(m=>[m.id,'▤',m.label]),['migration','⇧','Migración local']];
 export const allowed=(page,ctx)=>ctx.mode==='cloud'?visibleModule(ctx.profile,page):!['access','deadlines','migration','catalog','observationCatalog','archivo'].includes(page);
-export function functionsFor(module,ctx){return module.functions.filter(fn=>!(module.id==='remisiones'&&fn.id==='generate')&&!(fn.write==='remisiones'&&ctx.profile?.role==='asistente')&&(!fn.admin||ctx.profile?.role==='technical')&&(!fn.write||ctx.mode!=='cloud'||manageRecord(ctx.profile,fn.write))&&(!fn.cloudOnly||ctx.mode==='cloud')&&(!fn.sparkOnly||ctx.spark)&&(!fn.page||allowed(fn.page,ctx)));}
+export function functionsFor(module,ctx){return module.functions.filter(fn=>(!fn.report||ctx.mode!=='cloud'||canViewReport(ctx.profile,fn.report))&&!(module.id==='remisiones'&&fn.id==='generate')&&!(fn.write==='remisiones'&&ctx.profile?.role==='asistente')&&(!fn.admin||ctx.profile?.role==='technical')&&(!fn.write||ctx.mode!=='cloud'||manageRecord(ctx.profile,fn.write))&&(!fn.cloudOnly||ctx.mode==='cloud')&&(!fn.sparkOnly||ctx.spark)&&(!fn.page||allowed(fn.page,ctx)));}
 export function resolveRoute(hash,ctx){
  const home=ctx.mode==='cloud'&&ctx.profile?.role==='gerente'?'remisiones':'dashboard';
  const parts=hash.replace(/^#\/?/,'').split('/');

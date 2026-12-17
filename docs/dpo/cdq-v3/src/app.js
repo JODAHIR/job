@@ -19,12 +19,12 @@ import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} 
 import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?tipos-adicionales-20261211';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
-import {pages,resolveRoute,routeFor} from './navigation.js?carga-masiva-20261130';
-import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?carga-masiva-20261130';
+import {pages,resolveRoute,routeFor} from './navigation.js?reportes-20261217';
+import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?reportes-20261217';
 import {installTables} from './tables.js?v=visual-20261104';
 import {validateResponsables,validateContact,assignedUsers,userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
-import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?archivo-independiente-20261110';
-import {phase3Panel,bindPhase3} from './phase3-ui.js?comentarios-pdf-20261117';
+import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?reportes-20261217';
+import {phase3Panel,bindPhase3} from './phase3-ui.js?reportes-20261217';
 import { metrics, scope, deadlineStatus, mutate, states, integer } from "./domain.js?cac-order-20261128";
 import { LocalRepository } from "./repository.js?v=cah-lotes-20261019";
 import { demo } from "./seed.js?v=cah-lotes-20261019";

@@ -1,3 +1,4 @@
+import {canViewReport} from './permissions.js?reportes-20261217';
 import {commentsReport,loadCommentsReport} from './remision-comments-report.js';
 const reportTypes={...baseReportTypes,comentarios:'Comentarios generales de remisiones'};
 import {managementFilters} from './management-summary.js?faltantes-20261105';
@@ -21,6 +22,9 @@ const opts = (items, value, esc) =>
 export function phase3Panel(page, c) {
   const { db, esc, table, f, cloud, mode } = c;
   if (page === "reports") {
+    const available=Object.entries(reportTypes).filter(([type])=>mode!=='cloud'||canViewReport(cloud?.profile,type));
+    if(!available.length)return '<section class="panel">No tiene permiso para consultar estos reportes.</section>';
+    if(!available.some(([type])=>type===settings.type))settings.type=available[0][0];
     const r = settings.type==='comentarios'?commentsReport(db,f):makeReport(db, settings.type==='gerencias'?managementFilters(f,cloud?.profile,db.gerencias):f, {
       ...settings,
       source:
@@ -30,7 +34,7 @@ export function phase3Panel(page, c) {
             ? "Vista de datos autorizados · actualizar al exportar"
             : "Registros locales",
     });
-    return `<section class="panel"><h2>Reportes y comparativos</h2><div class="report-controls"><label>Informe<select id="report-type">${opts(Object.entries(reportTypes), settings.type, esc)}</select></label><label>Estado documental<select id="report-state" ${!["documentos", "observados", "pendientes"].includes(settings.type) ? "disabled" : ""}>${opts([["", "Todos"], ...states.map((s) => [s, s])], settings.state, esc)}</select></label><label>Comparar<select id="report-comparison" ${settings.type !== "comparativo" ? "disabled" : ""}>${opts(
+    return `<section class="panel"><h2>Reportes y comparativos</h2><div class="report-controls"><label>Informe<select id="report-type">${opts(available, settings.type, esc)}</select></label><label>Estado documental<select id="report-state" ${!["documentos", "observados", "pendientes"].includes(settings.type) ? "disabled" : ""}>${opts([["", "Todos"], ...states.map((s) => [s, s])], settings.state, esc)}</select></label><label>Comparar<select id="report-comparison" ${settings.type !== "comparativo" ? "disabled" : ""}>${opts(
       ["quincena", "mes", "año"].map((s) => [s, s]),
       settings.comparison,
       esc,
@@ -73,6 +77,7 @@ export function bindPhase3(page, c) {
   if (page === "reports") {
     for (const key of ["type", "state", "comparison", "horizon"])
       $("#report-" + key).onchange = (e) => {
+        if(key==='type'&&mode==='cloud'&&!canViewReport(cloud?.profile,e.target.value)){render();return;}
         settings[key] =
           key === "horizon"
             ? Math.max(0, Math.min(30, Number(e.target.value) || 0))
@@ -104,6 +109,7 @@ export function bindPhase3(page, c) {
         (b.onclick = async () => {
           b.disabled = true;
           try {
+            if(mode==='cloud'&&!canViewReport(cloud?.profile,settings.type))throw Error('No tiene permiso para exportar este reporte.');
             const module = await import("./exporters.bundle.js?reportes-20261106");
             const report = settings.type==='comentarios'?loadedComments:
               mode === "cloud"
