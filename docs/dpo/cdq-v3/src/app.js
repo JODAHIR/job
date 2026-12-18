@@ -1,3 +1,4 @@
+import {directDocumentContext} from './direct-document.js?v=20261217';
 import {showLotDocuments} from './lot-documents-dialog.js?v=catalogo-20261216';
 import {saveDocumentComment} from './document-comments.js?v=20261215';
 import {showBulkLotPanel} from './lot-bulk-ui.js?csv-verificacion-20261211';
@@ -6,7 +7,7 @@ import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?numeros-20261216';
 import {canConciliate as observationPermission} from './conciliation-permission.js?verificadores-20261127';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?cac-order-20261128';
-import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?documentos-descripcion-20261211';
+import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?individualizar-20261217';
 import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?numeros-20261216';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
 import {observationCatalog,observationKey} from './observation-catalog.js';
@@ -660,6 +661,7 @@ function bind() {
   bindNavigation(hash=>{contextFilter=null;navigate(hash)});
   formBaseline=formSnapshot();
   if($('#clear-context'))$('#clear-context').onclick=()=>{contextFilter=null;render()};
+  document.querySelectorAll('[data-individualize-lot]').forEach(b=>b.onclick=()=>form('documentos',null,{loteId:b.dataset.individualizeLot},{fixedLot:true}));
   document.querySelectorAll('[data-related]').forEach(b=>b.onclick=()=>openRelated(b.dataset.related,b.dataset.id));
   if($("#open-institutional"))$("#open-institutional").onclick=()=>{mode="cloud";sessionStorage.setItem("cdq:workspace",mode);page="dashboard";load().catch(fatal)};
   if($('#clear-filters'))$('#clear-filters').onclick=()=>{contextFilter=null;f=initialFilters();if(cloudMode()&&cloud.profile.role==='gerente')f.gerencia=cloud.profile.gerenciaId;query='';render();};
@@ -760,11 +762,16 @@ function generateRemisiones() {
  };
  $('#modal').showModal();
 }
-async function form(c, id, defaults = {}) {
+async function form(c, id, defaults = {}, formOptions = {}) {
   if(!id&&!(await completeInventory()))return;
   if(id&&cloud?.spark&&['lotes','documentos'].includes(c)&&managedState(db,c,find(c,id))!=='Pendiente')return;
   if(c==='remisiones'&&((!id&&cloudMode()&&!canCreateRemision(cloud.profile))||(id&&remisionState(db,find(c,id))==='Conciliada')))return;
   if(!(c==='observaciones'&&id?canEditObservation(find(c,id)):canManage(c))||id&&recordAnnulled(c,id))return;
+  let fixedDocument=null;
+  if(c==='documentos'&&!id&&formOptions.fixedLot){
+    try{fixedDocument=directDocumentContext(db,defaults.loteId);defaults={...defaults,loteId:fixedDocument.loteId,type:fixedDocument.type};}
+    catch(error){updateNotice(error.message);return;}
+  }
   if(c==='lotes'&&!id&&cloud?.spark){showLotGenerator(cloudContext());return;}
   if(!id){
     defaults={year:+f.year,month:+f.month,half:f.half?+f.half:'',gerenciaId:f.gerencia||'',cacId:f.cac||'',...defaults};
@@ -877,7 +884,7 @@ async function form(c, id, defaults = {}) {
         row.status ?? "Pendiente",
       );
   $("#modal").innerHTML =
-    `<form id="record-form"><div class="section-line"><h2>${id ? "Editar" : "Nuevo"} registro</h2><button type="button" id="close" aria-label="Cerrar">✕</button></div>${["remisiones","observaciones"].includes(c)?"":`<p>${pages.find((p) => p[0] === c)[2]} · ${cloudMode()?"Firebase institucional":mode === "demo" ? "Demostración" : "Mis registros locales"}</p>`}<div class="form-fields">${fields}${cloudMode()?(c==="remisiones"?`<p>Usuario que generó el registro: ${esc(remisionCreator(db,row,cloud.profile,!id))}</p>`:c==="observaciones"?"":"<p>Responsable: identidad de la sesión autenticada.</p>"):field("actor", "Responsable de este registro")}</div><p id="form-error" role="alert"></p><div class="form-actions"><button type="button" id="cancel" class="secondary">Cancelar</button><button class="primary" type="submit">Guardar registro</button></div></form>`;
+    `<form id="record-form"><div class="section-line"><h2>${fixedDocument?"Individualizar documento":id ? "Editar registro" : "Nuevo registro"}</h2><button type="button" id="close" aria-label="Cerrar">✕</button></div>${["remisiones","observaciones"].includes(c)?"":`<p>${pages.find((p) => p[0] === c)[2]} · ${cloudMode()?"Firebase institucional":mode === "demo" ? "Demostración" : "Mis registros locales"}</p>`}<div class="form-fields">${fixedDocument?`<p><strong>${esc(fixedDocument.lot)}</strong><br>${esc(fixedDocument.cac)} · ${esc(period(fixedDocument.rem))}</p>`:''}${fields}${cloudMode()?(c==="remisiones"?`<p>Usuario que generó el registro: ${esc(remisionCreator(db,row,cloud.profile,!id))}</p>`:c==="observaciones"?"":"<p>Responsable: identidad de la sesión autenticada.</p>"):field("actor", "Responsable de este registro")}</div><p id="form-error" role="alert"></p><div class="form-actions"><button type="button" id="cancel" class="secondary">Cancelar</button><button class="primary" type="submit">Guardar registro</button></div></form>`;
   if(c==='lotes'&&row.typeId){$('#record-form').elements.code.readOnly=true;$('#record-form').elements.remisionId.disabled=true;}
   if(c==='documentos'){
     const form=$('#record-form'),lotSelect=form.elements.loteId,typeSelect=form.elements.type;
@@ -891,8 +898,9 @@ async function form(c, id, defaults = {}) {
     const initial=find('lotes',lotSelect.value);
     if(initial?.typeCode)typeSelect.value=initial.typeCode;
     if(initial?.typeId){const t=sortedTypes(db.catalog).find(t=>t.id===initial.typeId);if(t)typeSelect.value=t.code;}
-    if(id){lotSelect.disabled=true;typeSelect.disabled=true;}else{typeSelect.addEventListener('change',syncLot);syncLot();}
+    if(id||fixedDocument){lotSelect.disabled=true;typeSelect.disabled=true;}else{typeSelect.addEventListener('change',syncLot);syncLot();}
   }
+  if(fixedDocument){$('#record-form').elements.state.disabled=true;$('#record-form').elements.number.focus();}
   $("#close").onclick = $("#cancel").onclick = () => $("#modal").close();
   if(c==='cacs'){
     const select=$('#record-form').elements.gerenciaId;
@@ -911,7 +919,8 @@ async function form(c, id, defaults = {}) {
       const actor = cloudMode()?cloud.auth.currentUser.uid:data.actor.trim();
       delete data.actor;
       if(c==='lotes'&&row.typeId)data.remisionId=row.remisionId;
-      if(c==='documentos'&&id){data.loteId=row.loteId;data.type=row.type;}
+      if(c==='documentos'&&(id||fixedDocument)){data.loteId=row.loteId;data.type=row.type;}
+      if(fixedDocument){const current=directDocumentContext(db,fixedDocument.loteId);if(current.type!==fixedDocument.type)throw Error('El tipo del lote cambió. Cierre y vuelva a abrir el formulario.');data.state='Pendiente';}
       for (const k in data) data[k] = data[k].trim();
       if(c==='observaciones'&&db.observaciones.some(o=>o.id!==id&&o.documentId===data.documentId&&observationKey(o.description)===observationKey(data.description)))throw Error('Este documento ya tiene esa observación.');
       if(c==='cacs'){
