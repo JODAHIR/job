@@ -22,21 +22,37 @@ export function bindBulkConciliation({db,cloud,esc,load}){
   update();if(open.disabled)return;
   const ids=selected().map(b=>b.dataset.conciliateSelect);if(!ids.length||ids.length>50)return;
   const modal=document.querySelector('#modal');let busy=true,closed=false,wrote=false;
-  modal.innerHTML=`<form><h2>Conciliar ${ids.length} lotes</h2><p>Las cantidades propuestas corresponden a lo declarado. Revise cada cantidad recibida antes de confirmar.</p><div data-bulk-rows></div><p role="status" data-bulk-status>Consultando lotes…</p><label><input type="checkbox" data-bulk-confirm required> Confirmo que verifiqué las cantidades recibidas y que los lotes habilitados están completos.</label><div class="form-actions"><button type="submit" class="primary" disabled>Confirmar conciliación</button><button type="button" class="secondary" data-bulk-close disabled>Cerrar</button></div></form>`;
+  modal.innerHTML=`<form class="bulk-conciliation-form"><h2>Conciliar ${ids.length} ${ids.length===1?'lote':'lotes'}</h2><p>Las cantidades propuestas corresponden a lo declarado. Revise cada cantidad recibida antes de confirmar.</p><div data-bulk-rows></div><progress data-bulk-progress max="${ids.length}" value="0" aria-label="Consulta de lotes"></progress><p role="status" data-bulk-status>Consultando 0 de ${ids.length} lotes…</p><label class="bulk-confirm"><input type="checkbox" data-bulk-confirm required> Confirmo que verifiqué las cantidades recibidas y que los lotes habilitados están completos.</label><div class="form-actions"><button type="submit" class="primary" disabled>Confirmar conciliación</button><button type="button" class="secondary" data-bulk-close disabled>Cerrar</button></div></form>`;
   const form=modal.querySelector('form'),host=form.querySelector('[data-bulk-rows]'),status=form.querySelector('[data-bulk-status]'),submit=form.querySelector('[type=submit]'),close=form.querySelector('[data-bulk-close]');const entries=[];
   const cancel=e=>{if(busy)e.preventDefault();};modal.addEventListener('cancel',cancel);modal.addEventListener('close',()=>{closed=true;modal.removeEventListener('cancel',cancel);if(wrote)load();},{once:true});close.onclick=()=>modal.close();modal.showModal();
-  try{for(const id of ids){
-   const lot=db.lotes.find(l=>l.id===id);const entry={lot,operationId:crypto.randomUUID()};entries.push(entry);
-   try{if(!lot||!bulkEligible(db,cloud.profile,cloud.auth?.currentUser,lot))throw Error('No disponible o sin permiso.');const rem=db.remisiones.find(r=>r.id===lot.remisionId),g=db.cacs.find(c=>c.id===rem.cacId)?.gerenciaId;entry.review=await cloud.call('reviewLot',{gerenciaId:g,lotId:id});}catch(e){entry.error=e.message;}
-   const section=document.createElement('section');section.className='panel';entry.el=section;
-   section.innerHTML=`<h3>${esc(lot?.code||id)}</h3>${entry.review?`<p>Declarados: ${entry.review.lot.declared} · Individualizados: ${entry.review.summary.registered} · Observaciones abiertas: ${entry.review.summary.openObservations}</p><label>Cantidad recibida<input type="number" min="0" max="1000000" step="1" data-quantity value="${entry.review.lot.declared}"></label><label>Comentario ${entry.review.summary.registered?'(obligatorio)':'(opcional)'}<textarea data-comment maxlength="2000"></textarea></label>`:''}<p role="status" data-result>${esc(entry.error||'')}</p>`;host.append(section);
-  }}finally{busy=false;close.disabled=false;}
+  const progress=form.querySelector('[data-bulk-progress]');
+  for(const id of ids){
+   const lot=db.lotes.find(l=>l.id===id),el=document.createElement(ids.length>1?'details':'section');
+   el.className='bulk-conciliation-lot';
+   const heading=ids.length>1?'summary':'h3';
+   el.innerHTML=`<${heading}>${esc(lot?.code||id)} <span data-entry-status>Consultando…</span></${heading}><div data-entry-body></div>`;
+   host.append(el);entries.push({lot,id,el,operationId:crypto.randomUUID()});
+  }
+  let next=0,finished=0;
+  const worker=async()=>{while(next<entries.length){
+   const entry=entries[next++],{lot,id}=entry;
+   try{
+    if(!lot||!bulkEligible(db,cloud.profile,cloud.auth?.currentUser,lot))throw Error('No disponible o sin permiso.');
+    const rem=db.remisiones.find(r=>r.id===lot.remisionId),g=db.cacs.find(c=>c.id===rem.cacId)?.gerenciaId;
+    entry.review=await cloud.call('reviewLot',{gerenciaId:g,lotId:id});
+   }catch(e){entry.error=e.message;}
+   entry.el.querySelector('[data-entry-body]').innerHTML=`${entry.review?`<p>Declarados: ${entry.review.lot.declared} · Individualizados: ${entry.review.summary.registered} · Observaciones abiertas: ${entry.review.summary.openObservations}</p><div class="bulk-lot-fields"><label>Cantidad recibida<input type="number" min="0" max="1000000" step="1" data-quantity value="${entry.review.lot.declared}"></label><label>Comentario ${entry.review.summary.registered?'(obligatorio)':'(opcional)'}<textarea data-comment maxlength="2000"></textarea></label></div>`:''}<p role="status" data-result>${esc(entry.error||'')}</p>`;
+   entry.el.querySelector('[data-entry-status]').textContent=entry.error||'Consultado';
+   progress.value=++finished;status.textContent=`Consultando ${finished} de ${ids.length} lotes…`;
+  }};
+  try{await Promise.all(Array.from({length:Math.min(3,entries.length)},()=>worker()));}
+  finally{busy=false;close.disabled=false;progress.hidden=true;}
   if(closed)return;
-  const validate=()=>{let ready=0;for(const e of entries){if(!e.review)continue;const error=bulkValidation(e.review,e.el.querySelector('[data-quantity]').value,e.el.querySelector('[data-comment]').value);e.el.querySelector('[data-result]').textContent=error||'Listo para conciliar';if(!error)ready++;}status.textContent=`${ready} lotes habilitados de ${entries.length}. Los demás se omitirán.`;submit.disabled=busy||!ready;return ready;};form.oninput=validate;validate();
+  const validate=()=>{let ready=0;for(const e of entries){if(!e.review)continue;const error=bulkValidation(e.review,e.el.querySelector('[data-quantity]').value,e.el.querySelector('[data-comment]').value);e.el.querySelector('[data-result]').textContent=error||'Listo para conciliar';e.el.querySelector('[data-entry-status]').textContent=error?'Requiere revisión':'Listo para conciliar';if(!error)ready++;}status.textContent=`${ready} lotes habilitados de ${entries.length}. Los demás se omitirán.`;submit.disabled=busy||!ready;return ready;};form.oninput=validate;validate();
   form.onsubmit=async event=>{event.preventDefault();if(busy||!form.reportValidity()||!validate())return;busy=true;submit.disabled=true;close.disabled=true;form.querySelectorAll('input,textarea').forEach(e=>e.disabled=true);let done=0,skipped=0,failed=0;
    try{for(const e of entries){if(!e.review){skipped++;continue;}const registered=Number(e.el.querySelector('[data-quantity]').value),comments=e.el.querySelector('[data-comment]').value,error=bulkValidation(e.review,registered,comments);if(error){skipped++;e.el.querySelector('[data-result]').textContent='Omitido: '+error;continue;}
     e.el.querySelector('[data-result]').textContent='Conciliando…';wrote=true;
-    try{await cloud.call('verifyLot',{review:e.review,registered,comments,confirmed:true,pendingOnly:true,operationId:e.operationId});done++;e.el.querySelector('[data-result]').textContent='Conciliado';}catch(err){failed++;e.el.querySelector('[data-result]').textContent='No completado: '+err.message;}
+    try{await cloud.call('verifyLot',{review:e.review,registered,comments,confirmed:true,pendingOnly:true,operationId:e.operationId});done++;e.el.querySelector('[data-result]').textContent='Conciliado';e.el.querySelector('[data-entry-status]').textContent='Conciliado';}catch(err){failed++;e.el.querySelector('[data-result]').textContent='No completado: '+err.message;e.el.querySelector('[data-entry-status]').textContent='No completado';}
     status.textContent=`${done} conciliados · ${skipped} omitidos · ${failed} no completados`;
    }}finally{busy=false;submit.hidden=true;close.disabled=false;close.textContent='Cerrar y actualizar';form.oninput=null;status.textContent=`Resultado: ${done} conciliados · ${skipped} omitidos · ${failed} no completados. Puede revisar los lotes no completados después de actualizar.`;}
   };
