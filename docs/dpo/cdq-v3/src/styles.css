@@ -850,3 +850,5 @@ dialog:has(.bulk-conciliation-form){width:1000px;box-sizing:border-box;max-heigh
 .bulk-conciliation-form .bulk-confirm{display:flex;align-items:flex-start;gap:8px}
 .bulk-conciliation-form .bulk-confirm input{width:18px;min-width:18px;height:18px;margin:0;flex-shrink:0}
 @media(max-width:600px){dialog:has(.bulk-conciliation-form){padding:16px}.bulk-lot-fields{grid-template-columns:1fr}.bulk-conciliation-lot{padding:12px}}
+
+.bulk-conciliation-lot summary [data-entry-status]{display:block;margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}
