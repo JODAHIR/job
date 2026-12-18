@@ -1,5 +1,5 @@
-import {bulkEligible,bulkToolbar,bindBulkConciliation} from './bulk-conciliation-ui.js?responsive-20261218';
-import {bindLotSelection} from './lot-selection-ui.js';
+import {bulkEligible,bulkToolbar,bindBulkConciliation} from './bulk-conciliation-ui.js?todos-20261218';
+import {bindLotSelection} from './lot-selection-ui.js?todos-20261218';
 import {isLotReconciled} from './lot-verification.js?conciliacion-20261116';
 import {lotReconciliation} from './lot-verification-ui.js?historial-20261030';
 import {sortedTypes} from './lot-catalog.js?abm-documental-20261028';
@@ -51,6 +51,7 @@ export function bindManagedRecords({db,cloud,esc,load}){
  const unified=c==='lotes';
  const update=()=>{if(unified){selected.clear();panel.querySelectorAll('[data-managed-select]:checked').forEach(b=>selected.add(b.dataset.managedSelect));}const incompatible=unified&&panel.querySelectorAll('[data-lot-select]:checked').length!==selected.size;button.disabled=!selected.size||incompatible;button.title=incompatible?'La selección incluye lotes que no se pueden eliminar.':'';button.textContent=`Eliminar seleccionados (${selected.size})`;const visible=boxes();if(!all)return;all.disabled=visible.length===0;all.title=visible.length?'Seleccionar registros pendientes disponibles':'No hay registros pendientes habilitados para eliminar';all.checked=visible.length>0&&visible.every(b=>b.checked);all.indeterminate=visible.some(b=>b.checked)&&!all.checked;};
  panel.addEventListener('change',e=>{if(e.target.matches(unified?'[data-lot-select]':'[data-managed-select]')){e.target.checked?selected.add(e.target.dataset.managedSelect):selected.delete(e.target.dataset.managedSelect);update();}});
+ panel.addEventListener('lot-selection-change',update);
  if(all)all.onchange=()=>{for(const b of boxes()){b.checked=all.checked;all.checked?selected.add(b.dataset.managedSelect):selected.delete(b.dataset.managedSelect);}update();};
  update();
  button.onclick=()=>{
