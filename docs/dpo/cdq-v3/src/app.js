@@ -763,7 +763,7 @@ function generateRemisiones() {
  $('#modal').showModal();
 }
 async function form(c, id, defaults = {}, formOptions = {}) {
-  if(!id&&!(await completeInventory()))return;
+  if(!id&&!(c==='documentos'&&formOptions.fixedLot)&&!(await completeInventory()))return;
   if(id&&cloud?.spark&&['lotes','documentos'].includes(c)&&managedState(db,c,find(c,id))!=='Pendiente')return;
   if(c==='remisiones'&&((!id&&cloudMode()&&!canCreateRemision(cloud.profile))||(id&&remisionState(db,find(c,id))==='Conciliada')))return;
   if(!(c==='observaciones'&&id?canEditObservation(find(c,id)):canManage(c))||id&&recordAnnulled(c,id))return;
@@ -846,7 +846,7 @@ async function form(c, id, defaults = {}, formOptions = {}) {
   if (c === "documentos")
     fields +=
       (cloud?.spark&&db.catalog?pick("type", "Tipo de documento",sortedTypes(db.catalog).filter(t=>t.enabled||t.code===row.type).map(t=>({id:t.code,name:t.code+' · '+t.description})).concat(row.type&&!sortedTypes(db.catalog).some(t=>t.code===row.type)?[{id:row.type,name:row.type+' · Histórico'}]:[]),t=>t.name):field("type", "Tipo de documento")) +
-      pick("loteId", "Lote · CAC y período", db.lotes.filter(l=>!recordAnnulled('lotes',l.id)&&(id||l.id===row.loteId||metrics(db,f).lots.some(x=>x.id===l.id))), (l) => {
+      pick("loteId", "Lote · CAC y período", db.lotes.filter(l=>fixedDocument?l.id===fixedDocument.loteId:!recordAnnulled('lotes',l.id)&&(id||l.id===row.loteId||metrics(db,f).lots.some(x=>x.id===l.id))), (l) => {
         const r = find("remisiones", l.remisionId);
         return `${l.code} · ${name("cacs", r.cacId)} · ${period(r)}`;
       }) +
@@ -884,7 +884,7 @@ async function form(c, id, defaults = {}, formOptions = {}) {
         row.status ?? "Pendiente",
       );
   $("#modal").innerHTML =
-    `<form id="record-form"><div class="section-line"><h2>${fixedDocument?"Individualizar documento":id ? "Editar registro" : "Nuevo registro"}</h2><button type="button" id="close" aria-label="Cerrar">✕</button></div>${["remisiones","observaciones"].includes(c)?"":`<p>${pages.find((p) => p[0] === c)[2]} · ${cloudMode()?"Firebase institucional":mode === "demo" ? "Demostración" : "Mis registros locales"}</p>`}<div class="form-fields">${fixedDocument?`<p><strong>${esc(fixedDocument.lot)}</strong><br>${esc(fixedDocument.cac)} · ${esc(period(fixedDocument.rem))}</p>`:''}${fields}${cloudMode()?(c==="remisiones"?`<p>Usuario que generó el registro: ${esc(remisionCreator(db,row,cloud.profile,!id))}</p>`:c==="observaciones"?"":"<p>Responsable: identidad de la sesión autenticada.</p>"):field("actor", "Responsable de este registro")}</div><p id="form-error" role="alert"></p><div class="form-actions"><button type="button" id="cancel" class="secondary">Cancelar</button><button class="primary" type="submit">Guardar registro</button></div></form>`;
+    `<form id="record-form" class="${fixedDocument?'direct-document-form':''}"><div class="section-line"><h2>${fixedDocument?"Individualizar documento":id ? "Editar registro" : "Nuevo registro"}</h2><button type="button" id="close" aria-label="Cerrar">✕</button></div><div class="form-fields">${fields}${cloudMode()?(c==="remisiones"?`<p>Usuario que generó el registro: ${esc(remisionCreator(db,row,cloud.profile,!id))}</p>`:c==="observaciones"||fixedDocument?"":"<p>Responsable: identidad de la sesión autenticada.</p>"):field("actor", "Responsable de este registro")}</div><p id="form-error" role="alert"></p><div class="form-actions"><button type="button" id="cancel" class="secondary">Cancelar</button><button class="primary" type="submit">Guardar registro</button></div></form>`;
   if(c==='lotes'&&row.typeId){$('#record-form').elements.code.readOnly=true;$('#record-form').elements.remisionId.disabled=true;}
   if(c==='documentos'){
     const form=$('#record-form'),lotSelect=form.elements.loteId,typeSelect=form.elements.type;
@@ -900,7 +900,7 @@ async function form(c, id, defaults = {}, formOptions = {}) {
     if(initial?.typeId){const t=sortedTypes(db.catalog).find(t=>t.id===initial.typeId);if(t)typeSelect.value=t.code;}
     if(id||fixedDocument){lotSelect.disabled=true;typeSelect.disabled=true;}else{typeSelect.addEventListener('change',syncLot);syncLot();}
   }
-  if(fixedDocument){$('#record-form').elements.state.disabled=true;$('#record-form').elements.number.focus();}
+  if(fixedDocument)$('#record-form').elements.state.disabled=true;
   $("#close").onclick = $("#cancel").onclick = () => $("#modal").close();
   if(c==='cacs'){
     const select=$('#record-form').elements.gerenciaId;
@@ -975,6 +975,7 @@ async function form(c, id, defaults = {}, formOptions = {}) {
     }
   };
   $("#modal").showModal();
+  if(fixedDocument)$('#record-form').elements.number.focus();
 }
 function fatal(e) {
   $("#app").innerHTML =

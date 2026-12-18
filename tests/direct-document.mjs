@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {parseHTML} from '/tmp/cdq-bulk-dom-ready/node_modules/linkedom/esm/index.js';
 import {directDocumentContext} from '../docs/dpo/cdq-v3/src/direct-document.js';
 import {managedCollection} from '../docs/dpo/cdq-v3/src/managed-records-ui.js';
@@ -21,14 +21,15 @@ Object.defineProperty(window.HTMLElement.prototype,'elements',{get(){return Obje
 const modal=document.querySelector('#modal');modal.showModal=()=>modal.open=true;modal.close=()=>modal.open=false;
 const source=readFileSync(new URL('../docs/dpo/cdq-v3/src/app.js',import.meta.url),'utf8');
 const formSource=source.slice(source.indexOf('async function form('),source.indexOf('\nfunction fatal('));
-let calls=[],loads=0,fail=false,permission=true;
+let calls=[],loads=0,inventoryLoads=0,fail=false,permission=true;
 const cloud={spark:true,profile:{description:'Verificador'},auth:{currentUser:{uid:'u'}},call:async(name,payload)=>{calls.push({name,payload:structuredClone(payload)});if(fail)throw Error('Fallo de prueba');}};
-const env={db,cloud,directDocumentContext,completeInventory:async()=>true,canManage:()=>permission,cloudMode:()=>true,recordAnnulled:()=>false,f:{year:2026,month:10,half:'2',cac:'c',gerencia:'g'},esc,find:(c,id)=>db[c].find(x=>x.id===id),name:()=>db.cacs[0].name,period:()=> 'Octubre 2026 · Segunda',pages:[['documentos','','Documentos']],sortedTypes:c=>Object.values(c.types),metrics:()=>({lots:db.lotes}),states:['Pendiente','Verificado'],observationCatalog:()=>[{active:true,description:'Falta firma'}],options:(rows,key,label,selected)=>rows.map(r=>`<option value="${key(r)}" ${key(r)===selected?'selected':''}>${label(r)}</option>`).join(''),$:s=>document.querySelector(s),gerenciaFor:()=> 'g',load:async()=>loads++,updateNotice:()=>{},FormData:class {constructor(form){this.rows=[...form.querySelectorAll('[name]')].filter(e=>!e.disabled).map(e=>[e.name,e.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}}};
+const env={db,cloud,directDocumentContext,completeInventory:async()=>{inventoryLoads++;return false;},canManage:()=>permission,cloudMode:()=>true,recordAnnulled:()=>false,f:{year:2026,month:10,half:'2',cac:'c',gerencia:'g'},esc,find:(c,id)=>db[c].find(x=>x.id===id),name:()=>db.cacs[0].name,period:()=> 'Octubre 2026 · Segunda',pages:[['documentos','','Documentos']],sortedTypes:c=>Object.values(c.types),metrics:()=>({lots:db.lotes}),states:['Pendiente','Verificado'],observationCatalog:()=>[{active:true,description:'Falta firma'}],options:(rows,key,label,selected)=>rows.map(r=>`<option value="${key(r)}" ${key(r)===selected?'selected':''}>${label(r)}</option>`).join(''),$:s=>document.querySelector(s),gerenciaFor:()=> 'g',load:async()=>loads++,updateNotice:()=>{},FormData:class {constructor(form){this.rows=[...form.querySelectorAll('[name]')].filter(e=>!e.disabled).map(e=>[e.name,e.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}}};
 const form=new Function(...Object.keys(env),`${formSource};return form;`)(...Object.values(env));
 await form('documentos',null,{loteId:'l'},{fixedLot:true});
-assert(modal.open);const fields=document.querySelector('form').elements;
+assert.equal(inventoryLoads,0);assert(!modal.textContent.includes('Firebase institucional'));assert(!modal.textContent.includes('identidad de la sesión'));assert.equal(document.querySelectorAll('.form-fields > p').length,0);assert(document.querySelector('.direct-document-form'));assert(modal.open);const fields=document.querySelector('form').elements;
 assert.equal(fields.type.value,'All');assert.equal(fields.loteId.value,'l');assert(fields.type.disabled&&fields.loteId.disabled&&fields.state.disabled);
 assert(modal.textContent.includes('1139 - ASUNCION'));assert(fields.inlineDescription.textContent.includes('Falta firma'));
+if(process.env.FORM_PREVIEW)writeFileSync(process.env.FORM_PREVIEW,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+readFileSync(new URL('../docs/dpo/cdq-v3/src/styles.css',import.meta.url),'utf8')+'</style>'+modal.outerHTML+'<script>document.querySelector("dialog").showModal()</script>');
 fields.number.value='0012345';fields.inlineDescription.value='Falta firma';fields.inlineStatus.value='Pendiente';
 const submit=()=>document.querySelector('form').onsubmit({preventDefault(){},target:document.querySelector('form'),submitter:document.querySelector('[type=submit]')});
 fail=true;await submit();assert(modal.open);assert.equal(loads,0);assert(document.querySelector('#form-error').textContent.includes('Fallo'),document.querySelector('#form-error').textContent);
@@ -36,3 +37,5 @@ fail=false;await submit();assert(!modal.open);assert.equal(loads,1);assert.equal
 assert.deepEqual(calls[0],calls[1]);assert.equal(calls[1].name,'registerDocument');assert.equal(calls[1].payload.row.type,'All');assert.equal(calls[1].payload.row.loteId,'l');assert.equal(calls[1].payload.row.number,'0012345');assert.equal(calls[1].payload.observation.description,'Falta firma');
 permission=false;await form('documentos',null,{loteId:'l'},{fixedLot:true});assert(!modal.open);
 console.log('PASS: columna/permisos, lote fijo, tipo histórico All, contexto, observación, reintento sin duplicar y cierre/actualización.');
+
+permission=true;await form('documentos',null,{});assert.equal(inventoryLoads,1);assert(!modal.open);
