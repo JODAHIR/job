@@ -1,4 +1,4 @@
-import {bulkEligible,bulkToolbar,bindBulkConciliation} from './bulk-conciliation-ui.js?motivos-20261218';
+import {bulkEligible,bulkToolbar,bindBulkConciliation} from './bulk-conciliation-ui.js?comentario-20261219';
 import {bindLotSelection} from './lot-selection-ui.js?todos-20261218';
 import {isLotReconciled} from './lot-verification.js?conciliacion-20261116';
 import {lotReconciliation} from './lot-verification-ui.js?historial-20261030';
