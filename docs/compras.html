@@ -44,12 +44,15 @@ button[aria-pressed=true],button[aria-current=page]{background:linear-gradient(#
 button.bad{color:#8c1d17!important}button:disabled{opacity:.55}
 nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
 @media(min-width:800px){nav{top:120px;bottom:auto;right:auto;flex-direction:column;width:170px;margin-left:12px;border:0;border-radius:14px}main{padding-left:200px;max-width:1000px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#msg{bottom:20px}}
+[hidden]{display:none!important}#authGate{max-width:520px;margin:auto;padding:24px 16px}#sessionActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#sessionActions button{min-height:36px;padding:6px 12px;font-size:.85rem}#authGate button{width:100%;margin-top:12px}#who{overflow-wrap:anywhere}
+@media(min-width:800px){nav{top:160px}}
 </style>
 </head>
 <body>
-<header><b>Registro de compras</b><span id="who">Cargando tus datos…</span></header>
-<nav aria-label="Menú"><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button></nav>
-<main>
+<header><b>Registro de compras</b><span id="who" role="status">Conectando con Firebase…</span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
+<main id="authGate" aria-label="Acceso"><div class="box"><h2>Acceso a tus compras</h2><p id="authStatus" role="status">Conectando con Firebase…</p><button id="login" type="button" hidden>Iniciar sesión con Google</button><button id="retry" type="button" hidden>Volver a intentar</button></div></main>
+<nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button></nav>
+<main id="appMain" hidden>
 <section id="res">
 <label for="mes">Mes</label><input type="month" id="mes">
 <div class="cards" id="cards" style="margin-top:12px"></div>
@@ -102,7 +105,7 @@ const $=id=>document.getElementById(id);
 const PAGOS=['Efectivo','Débito','Crédito','QR','Transferencia','Billetera'];
 const TODOS=['Itaú','Continental','Sudameris','ueno bank','Familiar','GNB','Atlas','Basa','BNF','Interfisa','Río','Cooperativa','Otra'];
 const BANCOS=TODOS.filter(b=>b!=='ueno bank');
-let data=[],col=null,edit=null,pago='',page=0,timer;
+let data=[],edit=null,pago='',page=0,timer;
 const gs=n=>'Gs. '+Math.round(n).toLocaleString('es-PY');
 const num=id=>Number($(id).value.replace(/\D/g,''))||0;
 const dia=(k=0)=>{const d=new Date();d.setDate(d.getDate()-k);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -112,14 +115,13 @@ function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;
 function btn(x,fn,c){const b=el('button',x,c);b.type='button';b.onclick=fn;return b}
 function msg(x,c='ok'){const m=$('msg');m.textContent=x;m.className=c;m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,4000)}
 function go(v){for(const s of ['res','new','his','loc'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
-let logos={},lcol=null,loading=false,target='';
+let logos={},loading=false,target='';
 function face(b){const s=logos[b];if(s&&s.startsWith('data:image/')){const i=el('img');i.src=s;i.alt='';return i}const t=el('i',b?b.slice(0,2).toUpperCase():'?');t.setAttribute('aria-hidden','true');return t}
 function showBank(){const b=$('banco').value;$('bbtn').replaceChildren(face(b),el('span',b||'Elegir entidad'))}
 function grid(){$('bt').textContent=loading?'Tocá la entidad y elegí la imagen de su logo.':'Elegí la entidad bancaria';$('bmode').textContent=loading?'Terminar de cargar':'Cargar logos';
  $('bg').replaceChildren(...['',...BANCOS].map(b=>{const x=btn('',()=>{if(loading&&b){target=b;$('bfile').value='';$('bfile').click()}else{$('banco').value=b;$('otro').hidden=b!=='Otra';showBank();$('bdlg').close()}},'bk');x.append(face(b),el('span',b||'Sin entidad'));x.setAttribute('aria-pressed',!loading&&$('banco').value===b);return x}))}
-async function saveLogo(file){try{const im=await createImageBitmap(file),c=document.createElement('canvas'),k=96/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const src=c.toDataURL('image/png');
- if(lcol)await lcol.doc('b'+TODOS.indexOf(target)).set({banco:target,src});else localStorage.setItem('logos',JSON.stringify({...logos,[target]:src}));
- logos[target]=src;grid();showBank()}catch(e){$('bt').textContent='No se pudo guardar el logo. Probá con otra imagen.'}}
+async function saveLogo(file){const banco=target,owner=uid;try{const im=await createImageBitmap(file),c=document.createElement('canvas'),k=96/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const src=c.toDataURL('image/png');
+ if(uid!==owner)throw new Error('Sesión cambiada');await saveCloud('logos','b'+TODOS.indexOf(banco),{banco,src});grid();showBank()}catch(e){$('bt').textContent='No se pudo guardar el logo. Probá con otra imagen.'}}
 function setPago(p){pago=p;[...$('pago').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===p))}
 const pct=id=>Number($(id).value.replace(',','.'))||0;
 const ver=v=>v.toLocaleString('es-PY',{maximumFractionDigits:2})+'%';
@@ -128,19 +130,13 @@ function montos(){const m=num('monto'),d=Math.round(m*pct('desc')/100);return[d,
 function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':''}
 function reset(){edit=null;$('f').reset();$('fecha').value=dia();$('otro').hidden=true;setPago('');$('ft').textContent='Nueva compra';showBank();calc()}
 
-async function persist(id,c){
- if(col){const d=col.doc(id);c?await d.set(c):await d.delete()}
- else{const next=data.filter(x=>x.id!==id);if(c)next.push({...c,id});localStorage.setItem('compras',JSON.stringify(next))}
- data=data.filter(x=>x.id!==id);if(c)data.push({...c,id});render()}
+async function persist(id,c){await saveCloud('compras',id,c)}
 
-let locales=[],ccol=null,led=null;
+let locales=[],led=null;
 const CATS=['Supermercado','Proveedor','Carnicería','Panadería','Verdulería','Bebidas','Combustible','Farmacia','Otros','Sin categoría'];
 const key=s=>s.trim().toLowerCase();
 function todos(){const m=new Map();locales.forEach(l=>m.set(key(l.nombre),l));data.forEach(c=>{if(!m.has(key(c.local)))m.set(key(c.local),{nombre:c.local,cat:'Sin categoría'})});return[...m.values()]}
-async function putLocal(id,v){
- if(ccol){const d=ccol.doc(id);v?await d.set(v):await d.delete()}
- else{const n=locales.filter(x=>x.id!==id);if(v)n.push({...v,id});localStorage.setItem('locales',JSON.stringify(n))}
- locales=locales.filter(x=>x.id!==id);if(v)locales.push({...v,id});render()}
+async function putLocal(id,v){await saveCloud('locales',id,v)}
 function lreset(){led=null;$('lf').reset();$('lt').textContent='Nuevo local'}
 function locView(){
  $('mes2').value=$('mes').value;
@@ -195,11 +191,11 @@ function ask(c){$('dq').textContent=`¿Eliminar la compra en ${c.local} del ${fm
 
 $('f').onsubmit=async e=>{e.preventDefault();
  const c={fecha:$('fecha').value,local:$('local').value.trim(),monto:num('monto'),pago,banco:$('banco').value==='Otra'?($('otro').value.trim()||'Otra'):$('banco').value,desc:montos()[0],rein:montos()[1],dp:pct('desc'),rp:pct('rein'),est:$('est').value};
- const err=!c.fecha?'Elegí la fecha':!c.local?'Escribí el local':!c.monto?'Cargá el monto':!pago?'Elegí el modo de pago':pct('desc')>100||pct('rein')>100?'El porcentaje no puede pasar de 100':'';
+ const err=!c.fecha?'Elegí la fecha':!c.local?'Escribí el local':!c.monto?'Cargá el monto':!pago?'Elegí el modo de pago':!validPurchase(c)?'Revisá los importes, porcentajes y nombre del comercio':'';
  if(err)return msg(err,'bad');
  $('save').disabled=true;$('save').textContent='Guardando…';
- try{await persist(edit||'c'+Date.now()+Math.random().toString(36).slice(2,6),c);reset();msg('Compra guardada')}catch(x){msg('No se pudo guardar. Revisá la conexión y probá de nuevo.','bad')}
- $('save').disabled=false;$('save').textContent='Guardar compra'};
+ try{await persist(edit||'c'+crypto.randomUUID(),c);reset();msg('Compra guardada')}catch(x){msg('No se pudo guardar. Revisá la conexión y probá de nuevo.','bad')}
+ $('save').disabled=!cloudReady;$('save').textContent='Guardar compra'};
 
 PAGOS.forEach(p=>$('pago').append(btn(p,()=>setPago(p))));
 for(const [id,first,arr] of [['banco','Sin entidad',BANCOS],['fp','Todo pago',PAGOS],['fb','Toda entidad',BANCOS]]){$(id).add(new Option(first,''));arr.forEach(x=>$(id).add(new Option(x,x)))}
@@ -219,25 +215,150 @@ CATS.forEach(x=>$('lcat').add(new Option(x,x)));$('fc').add(new Option('Todas la
 $('fc').onchange=locView;$('mes2').oninput=()=>{$('mes').value=$('mes2').value;render()};$('lclean').onclick=lreset;
 $('lf').onsubmit=async e=>{e.preventDefault();
  const nombre=$('lname').value.trim(),old=led&&key(led.nombre);
- if(!nombre)return msg('Escribí el nombre del local','bad');
+ if(!nombre||nombre.length>200)return msg('Escribí un nombre de local de hasta 200 caracteres','bad');
  if(todos().some(l=>key(l.nombre)===key(nombre)&&key(l.nombre)!==old))return msg('Ese local ya existe','bad');
  $('lsave').disabled=true;
- try{await putLocal(led&&led.id||'l'+Date.now(),{nombre,cat:$('lcat').value});
-  if(led&&led.nombre!==nombre)for(const c of data.filter(c=>key(c.local)===old)){const{id,...x}=c;await persist(id,{...x,local:nombre})}
-  lreset();msg('Local guardado')}catch(x){msg('No se pudo guardar. Probá de nuevo.','bad')}
- $('lsave').disabled=false};
-function ready(){$('save').disabled=false;render()}
+ try{await saveLocalWithRename(led&&led.id||'l'+crypto.randomUUID(),{nombre,cat:$('lcat').value},led&&led.nombre);
+  lreset();msg('Local guardado')}catch(x){msg(x.message==='Demasiadas compras para renombrar de una vez'?'Este local tiene demasiadas compras para renombrarlo en una sola operación.':'No se pudo guardar. Probá de nuevo.','bad')}
+ $('lsave').disabled=!cloudReady};
+// Firebase: un espacio privado por UID; no se guarda localmente ante un fallo.
+const firebaseConfig={
+ apiKey:"AIzaSyDrDNNklwbQ58s_xcp813n5yWF6MrOVTeE",
+ authDomain:"compras-38693.firebaseapp.com",projectId:"compras-38693",
+ storageBucket:"compras-38693.firebasestorage.app",
+ messagingSenderId:"513799595892",appId:"1:513799595892:web:46a949b7898395cdceae21"
+};
+const collections=['compras','locales','logos'];
+let auth,db,F,A,uid=null,epoch=0,unsubs=[],cloudReady=false,importing=false;
+const allowedID=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id);
+const short=(v,max,min=0)=>typeof v==='string'&&v.length>=min&&v.length<=max;
+const validDate=v=>{if(!short(v,10,10)||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v};
+const money=v=>Number.isSafeInteger(v)&&v>=0&&v<=1000000000000;
+const percent=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
+function validPurchase(c){return validDate(c.fecha)&&short(c.local,200,1)&&money(c.monto)&&c.monto>0&&PAGOS.includes(c.pago)&&short(c.banco,100)&&money(c.desc)&&c.desc<=c.monto&&money(c.rein)&&c.rein<=c.monto-c.desc&&percent(c.dp)&&percent(c.rp)&&['p','a'].includes(c.est)}
+function validLocal(c){return short(c.nombre,200,1)&&CATS.includes(c.cat)}
+function validLogo(c){return TODOS.includes(c.banco)&&short(c.src,100000,23)&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.src)}
+function clean(type,c){
+ if(type==='compras'){
+  const {fecha,local,monto,pago,banco,desc,rein,est}=c;
+  return {fecha,local,monto,pago,banco,desc,rein,dp:c.dp??deriva(desc,monto),rp:c.rp??deriva(rein,monto-desc),est};
+ }
+ if(type==='locales')return {nombre:c.nombre,cat:c.cat};
+ return {banco:c.banco,src:c.src};
+}
+function valid(type,c){return type==='compras'?validPurchase(c):type==='locales'?validLocal(c):validLogo(c)}
+function ref(type,id,owner=uid){if(!owner||!collections.includes(type)||!allowedID(id))throw new Error('Registro inválido');return F.doc(db,'usuarios',owner,type,id)}
+function requireCloud(){if(!cloudReady||!uid||!auth.currentUser||auth.currentUser.uid!==uid||!navigator.onLine)throw new Error('Conexión no disponible');return uid}
+function changes(type,v,snap){const c=clean(type,v);if(!valid(type,c))throw new Error('Datos inválidos');return {...c,creadoEn:snap.exists()?snap.data().creadoEn:F.serverTimestamp(),actualizadoEn:F.serverTimestamp()}}
+async function saveCloud(type,id,value,onlyNew=false){
+ const owner=requireCloud(),r=ref(type,id,owner);
+ return F.runTransaction(db,async t=>{
+  if(auth.currentUser?.uid!==owner)throw new Error('Sesión cambiada');
+  const snap=await t.get(r);
+  if(onlyNew&&snap.exists())return false;
+  if(value===null){if(snap.exists())t.delete(r);return true}
+  t.set(r,changes(type,value,snap));return true
+ });
+}
+async function saveLocalWithRename(id,value,oldName){
+ const owner=requireCloud(),r=ref('locales',id,owner);
+ if(!oldName||oldName===value.nombre)return saveCloud('locales',id,value);
+ const snap=await F.getDocsFromServer(F.collection(db,'usuarios',owner,'compras'));
+ const target=snap.docs.filter(d=>key(d.data().local)===key(oldName));
+ if(target.length>498)throw new Error('Demasiadas compras para renombrar de una vez');
+ await F.runTransaction(db,async t=>{
+  if(auth.currentUser?.uid!==owner)throw new Error('Sesión cambiada');
+  const localSnap=await t.get(r),purchases=await Promise.all(target.map(d=>t.get(d.ref)));
+  t.set(r,changes('locales',value,localSnap));
+  for(const p of purchases)if(p.exists()&&key(p.data().local)===key(oldName))t.set(p.ref,changes('compras',{...p.data(),local:value.nombre},p));
+ });
+}
+function localPayload(){
+ const read=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
+ const purchases=read('compras',[]),shops=read('locales',[]),images=read('logos',{});
+ const rows=[];
+ if(Array.isArray(purchases))for(const item of purchases)if(item&&typeof item==='object')rows.push(['compras',item.id,item]);
+ if(Array.isArray(shops))for(const item of shops)if(item&&typeof item==='object')rows.push(['locales',item.id,item]);
+ if(images&&typeof images==='object')for(const [banco,src] of Object.entries(images))rows.push(['logos','b'+TODOS.indexOf(banco),{banco,src}]);
+ return rows;
+}
+const migrationKey=owner=>'compras-38693:importado:'+owner;
+function migrationDone(owner){try{return localStorage.getItem(migrationKey(owner))==='1'}catch(e){return false}}
+function showImport(){ $('importLocal').hidden=!cloudReady||!uid||migrationDone(uid)||!localPayload().length }
+$('importLocal').onclick=async()=>{
+ if(importing)return;
+ const owner=uid,rows=localPayload();
+ if(!rows.length||!confirm('Importar '+rows.length+' registros guardados en este navegador a tu cuenta actual? Los registros existentes no se sobrescribirán y los originales se conservarán.'))return;
+ importing=true;$('importLocal').disabled=true;
+ let saved=0,skipped=0,invalid=0;
+ try{
+  for(const [type,id,item] of rows){
+   if(uid!==owner)throw new Error('Sesión cambiada');
+   const c=clean(type,item);
+   if(!allowedID(id)||!valid(type,c)){invalid++;continue}
+   if(await saveCloud(type,id,c,true))saved++;else skipped++;
+  }
+  if(!invalid){try{localStorage.setItem(migrationKey(owner),'1')}catch(e){}}
+  msg('Importados: '+saved+' · Existentes: '+skipped+' · Inválidos: '+invalid,invalid?'warn':'ok');
+ }catch(e){msg('Importación interrumpida. '+saved+' guardados. Podés reintentar sin sobrescribir.','bad')}
+ finally{importing=false;$('importLocal').disabled=false;showImport()}
+};
+function displayGate(message,login=false,retry=false){
+ cloudReady=false;$('authGate').hidden=false;$('appMain').hidden=true;$('appNav').hidden=true;
+ $('authStatus').textContent=message;$('login').hidden=!login;$('retry').hidden=!retry;$('save').disabled=true;$('lsave').disabled=true;
+ $('who').textContent=message;$('sessionActions').hidden=!uid;$('importLocal').hidden=true;
+}
+function clearSession(){
+ epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;data=[];locales=[];logos={};page=0;target='';loading=false;
+ if($('dlg').open)$('dlg').close();if($('bdlg').open)$('bdlg').close();
+ $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
+ reset();lreset();render();$('sessionActions').hidden=true;
+}
+async function openSession(user){
+ clearSession();if(!user){displayGate('Iniciá sesión para acceder a tus compras.',true);return;}
+ const token=epoch;uid=user.uid;displayGate('Cargando tus compras…');
+ try{
+  const parent=F.doc(db,'usuarios',uid);
+  await F.runTransaction(db,async t=>{const doc=await t.get(parent);if(!doc.exists())t.set(parent,{creadoEn:F.serverTimestamp()})});
+  if(token!==epoch)return;
+  const seen=new Set(),online=new Set();let failed=false;
+  for(const type of collections){
+   const c=F.collection(db,'usuarios',user.uid,type);
+   unsubs.push(F.onSnapshot(c,{includeMetadataChanges:true},s=>{
+    if(epoch!==token||failed)return;
+    if(type==='compras')data=s.docs.map(d=>({...d.data(),id:d.id}));
+    if(type==='locales')locales=s.docs.map(d=>({...d.data(),id:d.id}));
+    if(type==='logos'){logos={};s.docs.forEach(d=>{logos[d.data().banco]=d.data().src});showBank();if($('bdlg').open)grid()}
+    if(!s.metadata.fromCache){seen.add(type);online.add(type)}else online.delete(type);
+    if(seen.size===3){
+      cloudReady=online.size===3&&navigator.onLine;
+      $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('sessionActions').hidden=false;
+      $('who').textContent=(user.email||'Sesión iniciada')+' · '+(cloudReady?'Sincronizado':'Sin conexión, solo lectura');
+      $('save').disabled=!cloudReady;$('lsave').disabled=!cloudReady;showImport();render();
+    }
+   },e=>{if(epoch===token){failed=true;displayGate('No se pudieron leer tus datos. Revisá la conexión o los permisos.',false,true);console.error(e.code)}}));
+  }
+ }catch(e){if(epoch===token){displayGate('No se pudo conectar con tus datos. Volvé a intentar.',false,true);console.error(e.code)}}
+}
+$('login').onclick=async()=>{
+ $('login').disabled=true;
+ try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}
+ catch(e){displayGate('No se pudo iniciar sesión ('+(e.code||'error')+'). Volvé a intentar.',true)}
+ finally{$('login').disabled=false}
+};
+$('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
+$('retry').onclick=()=>{if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate('Iniciá sesión para acceder a tus compras.',true);else location.reload()};
+window.addEventListener('offline',()=>{cloudReady=false;$('save').disabled=true;$('lsave').disabled=true;showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
+window.addEventListener('online',()=>{if(uid&&!$('authGate').hidden)openSession(auth.currentUser)});
 (async()=>{
  $('mes').value=dia().slice(0,7);reset();go('new');
- let db=null,user=null;
- if(window.claude){try{db=await claude.use('db');user=await claude.use('user')}catch(e){}}
- const id=user&&await user.id();
- if(db&&id){col=db.collection('data/users/'+id);
-  lcol=db.collection('data/users/'+id+'/lists/logos');lcol.onSnapshot(s=>{logos={};s.docs.forEach(d=>logos[d.data().banco]=d.data().src);showBank();if($('bdlg').open)grid()},()=>{});
-  ccol=db.collection('data/users/'+id+'/lists/locales');ccol.onSnapshot(s=>{locales=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>msg('No se pudieron leer los locales','bad'));
-  col.onSnapshot(s=>{data=s.docs.map(d=>({...d.data(),id:d.id}));$('who').textContent='';ready()},()=>{$('who').textContent='No se pudieron leer tus datos. Cerrá y volvé a abrir.';msg('Error al leer los datos','bad')})}
- else{try{data=JSON.parse(localStorage.getItem('compras'))||[];logos=JSON.parse(localStorage.getItem('logos'))||{};locales=JSON.parse(localStorage.getItem('locales'))||[];showBank()}catch(e){}
-  $('who').textContent='';ready()}
+ try{
+  const base='https://www.gstatic.com/firebasejs/13.5.1/';
+  const [appSDK,authSDK,firestoreSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  A=authSDK;F=firestoreSDK;
+  const app=appSDK.initializeApp(firebaseConfig);auth=A.getAuth(app);db=F.getFirestore(app);
+  A.onAuthStateChanged(auth,openSession,e=>displayGate('No se pudo verificar la sesión.',false,true));
+ }catch(e){displayGate('No se pudo cargar Firebase. Revisá tu conexión y volvé a intentar.',false,true);console.error(e)}
 })();
 </script>
 </body>
