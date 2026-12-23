@@ -113,6 +113,16 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 #bankForm label{margin-top:10px}#bankLogoPreview{margin:6px 0;display:flex;align-items:center;gap:8px}#bankLogoPreview img{width:44px;height:44px;object-fit:contain;background:white;border-radius:8px}
 #bankAdminPanel{margin-top:8px}.dialog-status{margin:8px 0}
 @media(max-width:380px){#accountAccordion>summary{font-size:.9rem;flex-wrap:wrap}#accountSummary{margin-left:0}}
+
+/* Dos selectores de compra: iguales alturas, sin salirse de la pantalla. */
+.payment-bank-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.payment-bank-row>div{min-width:0}.payment-bank-row .picker-button{min-height:62px;gap:6px;min-width:0;padding-inline:10px}
+.payment-bank-row .picker-button>span:not(.picker-chevron):not(.payment-icon){flex:1;min-width:0;overflow-wrap:anywhere}
+.payment-bank-row .picker-button .picker-chevron{flex:none}.payment-bank-row #bbtn img,.payment-bank-row #bbtn i{flex:none;width:36px;height:36px}
+.payment-bank-row .payment-icon{min-width:34px;flex:none}
+@media(max-width:430px){.payment-bank-row{gap:6px}.payment-bank-row .picker-button{font-size:.82rem;gap:4px;padding-inline:6px}.payment-bank-row .payment-icon{min-width:22px;font-size:1.15rem}.payment-bank-row #bbtn img,.payment-bank-row #bbtn i{width:26px;height:26px}.payment-bank-row .picker-chevron{font-size:.75rem}}
+#directSharePanel{margin-top:12px}#directShareHint{margin:5px 0}#directLinkManage{min-height:36px;padding:6px 10px;font-size:.85rem;margin-top:5px}
+#myProfile{overflow-wrap:anywhere}#myNameStatus{margin:5px 0}
 </style>
 </head>
 <body>
@@ -158,13 +168,18 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 <label for="local">Local</label><div class="local-field"><span class="local-category-icon" id="localIcon" aria-hidden="true">🏪</span><input id="local" autocomplete="off" placeholder="Nombre del comercio" aria-describedby="localCategoryDesc localCatalogHint"><button type="button" id="localPicker" aria-label="Mostrar locales registrados" aria-haspopup="dialog" aria-controls="localPickerDialog">▾</button><span id="localCategoryDesc" class="local-sr">Sin categoría</span></div><p class="mu" id="localCatalogHint" role="status"></p>
 <div class="chips" id="rec" style="margin-top:8px"></div>
 <label for="monto">Monto (Gs.)</label><input id="monto" inputmode="numeric" placeholder="0">
-<label for="pagoBtn">Modo de pago</label><button type="button" id="pagoBtn" class="picker-button" aria-haspopup="dialog" aria-controls="pdg"></button>
-<label for="bbtn">Entidad bancaria</label><button type="button" id="bbtn" class="bk" aria-haspopup="dialog" style="width:100%"></button><select id="banco" hidden></select>
-<input id="otro" placeholder="Nombre de la entidad" aria-label="Nombre de la entidad" hidden style="margin-top:8px">
+<div class="payment-bank-row"><div><label for="pagoBtn">Modo de pago</label><button type="button" id="pagoBtn" class="picker-button" aria-haspopup="dialog" aria-controls="pdg"></button></div>
+<div><label for="bbtn">Entidad bancaria</label><button type="button" id="bbtn" class="bk" aria-haspopup="dialog" style="width:100%"></button><select id="banco" hidden></select>
+<input id="otro" placeholder="Nombre de la entidad" aria-label="Nombre de la entidad" hidden style="margin-top:8px"></div></div>
 <div class="two"><div><label for="desc">Descuento (%)</label><input id="desc" inputmode="decimal" placeholder="0"><div class="mu" id="dg"></div></div>
 <div><label for="rein">Reintegro (%)</label><input id="rein" inputmode="decimal" placeholder="0"><div class="mu" id="rg"></div></div></div>
 <div id="reinState" hidden><label for="est">Estado del reintegro</label><select id="est"><option value="p">Pendiente</option><option value="a">Acreditado</option></select></div>
 <div class="box" style="margin-top:14px">Costo final<strong id="neto">Gs. 0</strong></div>
+<div id="directSharePanel" class="box"><label for="directShareLink">Vincular compra con</label><select id="directShareLink"><option value="">Compra personal (sin compartir)</option></select>
+<p id="directShareHint" class="mu" role="status"></p><button type="button" id="directLinkManage">Administrar vinculaciones</button>
+<div id="directShareFields" hidden><label for="directShareKind">Qué compartir</label><select id="directShareKind"><option value="solo">Solo datos de la compra</option><option value="cobrar">Me debe reembolsar (por cobrar)</option><option value="pagar">Debo reembolsarle (por pagar)</option></select>
+<div id="directShareAmountFields" hidden><div class="two"><div><label for="directShareAmount">Importe acordado (Gs.)</label><input id="directShareAmount" type="number" min="1" max="1000000000000" step="1"></div><div><label for="directShareDue">Vencimiento</label><input id="directShareDue" type="date"></div></div><p class="mu">La otra persona debe aceptar la cuenta. No se generará una deuda privada duplicada.</p></div>
+<p class="mu">Solo se comparte local, fecha, monto y costo final; nunca tu entidad bancaria. Para agregar cuentas privadas a esta compra, dejá este selector en Compra personal y compartila después desde Historial.</p></div></div>
 <details id="accountAccordion"><summary><span>Cuentas asociadas a la compra</span><span id="accountSummary"></span></summary><div class="account-body"><div id="linkedAccounts"></div>
 <label for="accountMode">Nuevas cuentas</label><select id="accountMode"><option value="propia">Sin nuevas cuentas</option><option value="cobrar">Por cobrar (me deben reembolsar)</option><option value="pagar">Por pagar (debo reembolsar o pagar)</option></select>
 <div id="accountDrafts"></div><datalist id="personOptions"></datalist>
@@ -192,12 +207,13 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 <p id="catalogStatus" class="mu" role="status">Conectando catálogo compartido…</p><button id="catalogRetry" type="button" hidden>Reintentar catálogo</button><label for="mes2">Comprado en el mes</label><input type="month" id="mes2">
 <select id="fc" aria-label="Filtrar por categoría" style="margin:8px 0"></select><div id="llist"></div>
 </section>
-<section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Las compras y cuentas de otros usuarios solo se pueden consultar. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
+<section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden><div id="myProfile" class="box"><h2>Mi perfil</h2><b id="myName">Nombre no registrado</b><p id="myNameStatus" class="mu" role="status"></p><button type="button" id="editMyName" disabled>Editar mi nombre</button></div><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Las compras y cuentas de otros usuarios solo se pueden consultar. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
 <section id="vinculados" hidden><h2>Usuarios vinculados</h2><p class="mu">Solo se comparte lo que autorices de forma individual. Tu historial privado no se comparte.</p><p id="shareConnection" class="mu"></p>
 <form id="inviteForm" class="box"><h2>Invitar usuario</h2><label for="inviteEmail">Correo de Google del otro usuario</label><input id="inviteEmail" type="email" maxlength="254" required autocomplete="off"><div class="acts"><button id="inviteSave">Enviar solicitud</button></div><p class="mu">La invitación aparecerá en Usuarios vinculados del destinatario al iniciar sesión con ese correo.</p></form>
 <h2 class="fin-title">Solicitudes recibidas</h2><div id="inviteReceived"></div><h2 class="fin-title">Mis solicitudes</h2><div id="inviteSent"></div><h2 class="fin-title">Vinculaciones</h2><div id="linksList"></div></section>
 <section id="compartidas" hidden><h2>Compras compartidas</h2><p id="shareConnection2" class="mu"></p><div class="acts"><button id="shareNew" type="button">+ Compartir una compra</button></div><p class="mu">Las compras compartidas son copias de los datos básicos en el momento de compartir. Las cuentas y movimientos acordados se sincronizan entre los dos usuarios.</p><h2 class="fin-title">Solicitudes y cuentas compartidas</h2><div id="sharedAccountList"></div><h2 class="fin-title">Compras visibles para ambos</h2><div id="sharedPurchaseList"></div></section>
 </main>
+<dialog id="nameDialog" class="fin-dialog" aria-labelledby="nameDialogTitle"><h2 id="nameDialogTitle">Editar nombre</h2><p id="nameDialogEmail" class="mu"></p><form id="nameForm"><label for="customName">Nombre de presentación</label><input id="customName" maxlength="150" required autocomplete="name"><p id="nameError" class="bad" role="alert" hidden></p><div class="acts"><button type="button" id="nameCancel">Cancelar</button><button id="nameSave" type="submit">Guardar nombre</button></div></form></dialog>
 <dialog id="adminInspect" class="fin-dialog"><h2 id="adminInspectTitle">Compras y cuentas del usuario</h2><p id="adminInspectStatus" class="mu" role="status"></p><div id="adminInspectBody"></div><div class="acts"><button id="adminInspectClose" type="button">Cerrar</button></div></dialog>
 <dialog id="shareDialog" class="fin-dialog"><h2>Compartir compra</h2><form id="shareForm"><p id="shareError" class="bad" role="alert" hidden></p><label for="sharePurchase">Elegir mi compra</label><select id="sharePurchase" required></select><label for="shareLink">Usuario vinculado</label><select id="shareLink" required></select><label for="shareKind">Qué compartir</label><select id="shareKind"><option value="solo">Solo datos básicos de compra</option><option value="cobrar">Compra y cuenta por cobrar</option><option value="pagar">Compra y cuenta por pagar</option></select><div id="shareAmountFields" hidden><label for="shareAmount">Importe acordado (Gs.)</label><input id="shareAmount" type="number" min="1" max="1000000000000" step="1"><label for="shareDue">Vencimiento</label><input id="shareDue" type="date"><p class="mu">La otra persona deberá aceptar esta cuenta. No se crea ni modifica ninguna cuenta privada existente.</p></div><p class="mu">Se compartirán el comercio, fecha, monto y costo final; no tu entidad bancaria ni otras compras.</p><div class="acts"><button id="shareClose" type="button">Cancelar</button><button id="shareSave">Compartir</button></div></form></dialog>
 <dialog id="sharedMoveDialog" class="fin-dialog"><h2>Proponer cobro o pago</h2><p id="sharedMoveDetail" class="mu"></p><form id="sharedMoveForm"><p id="sharedMoveError" class="bad" role="alert" hidden></p><label for="sharedMoveAmount">Importe (Gs.)</label><input id="sharedMoveAmount" type="number" min="1" step="1" required><label for="sharedMoveDate">Fecha</label><input id="sharedMoveDate" type="date" required><label for="sharedMoveMethod">Medio</label><select id="sharedMoveMethod"></select><label for="sharedMoveNote">Observación</label><textarea id="sharedMoveNote" maxlength="400" rows="2"></textarea><p class="mu">El saldo se actualizará únicamente cuando la otra persona confirme este movimiento.</p><div class="acts"><button id="sharedMoveClose" type="button">Cancelar</button><button id="sharedMoveSave">Proponer movimiento</button></div></form></dialog>
@@ -321,7 +337,7 @@ const ver=v=>v.toLocaleString('es-PY',{maximumFractionDigits:2})+'%';
 const deriva=(v,b)=>b?+(v*100/b).toFixed(4):0;
 function montos(){const m=num('monto'),d=Math.round(m*pct('desc')/100);return[d,Math.round((m-d)*pct('rein')/100)]}
 function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':'';$('reinState').hidden=!(r>0)}
-function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions('');setPago('');$('ft').textContent='Nueva compra';calc();showLocalIcon();resetDrafts()}
+function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions('');setPago('');$('ft').textContent='Nueva compra';calc();showLocalIcon();resetDrafts();resetDirectShare()}
 
 async function persist(id,c){await saveCloud('compras',id,c)}
 
@@ -437,17 +453,21 @@ function list(){
 function load(c){reset();edit=c.id;$('ft').textContent='Editar compra';
  $('fecha').value=c.fecha;$('local').value=c.local;showLocalIcon();$('monto').value=c.monto.toLocaleString('es-PY');
  $('desc').value=String((c.dp??deriva(c.desc,c.monto))||'').replace('.',',');$('rein').value=String((c.rp??deriva(c.rein,c.monto-c.desc))||'').replace('.',',');$('est').value=c.est;setPago(c.pago);
- setBankSelection(c.banco);calc();showLinked();$('accountAccordion').open=accounts.some(x=>x.compraId===c.id);go('new')}
+ setBankSelection(c.banco);calc();showLinked();$('accountAccordion').open=accounts.some(x=>x.compraId===c.id);renderDirectShare();go('new')}
 function ask(c){if(c.tieneCuentas||accounts.some(x=>x.compraId===c.id))return msg('La compra tiene cuentas asociadas y no puede eliminarse.','warn');$('dq').textContent=`¿Eliminar la compra en ${c.local} del ${fmt(c.fecha)} por ${gs(c.monto)}?`;
  $('si').onclick=async()=>{$('dlg').close();try{await persist(c.id,null);if(edit===c.id)reset();msg('Compra eliminada')}catch(e){msg('No se pudo eliminar. Probá de nuevo.','bad')}};$('dlg').showModal()}
 
-$('f').onsubmit=async e=>{e.preventDefault();if($('save').disabled)return;
+let purchaseSaving=false;
+$('f').onsubmit=async e=>{e.preventDefault();if($('save').disabled||purchaseSaving)return;
  const c={fecha:$('fecha').value,local:$('local').value.trim(),monto:num('monto'),pago,banco:$('banco').value==='Otra'?($('otro').value.trim()||'Otra'):$('banco').value,desc:montos()[0],rein:montos()[1],dp:pct('desc'),rp:pct('rein'),est:$('est').value};
  const err=!c.fecha?'Elegí la fecha':!c.local?'Escribí el local':!c.monto?'Cargá el monto':!pago?'Elegí el modo de pago':!validPurchase(c)?'Revisá los importes, porcentajes y nombre del comercio':'';
  if(err)return msg(err,'bad');
- $('save').disabled=true;$('save').textContent='Guardando…';
- try{const drafts=readDrafts();await savePurchaseAccounts(edit||'c'+crypto.randomUUID(),c,drafts);reset();msg('Compra guardada'+(drafts.length?' con sus cuentas':''))}catch(x){if(enabledKinds().length)$('accountAccordion').open=true;msg(finError(x),'bad')}
- $('save').disabled=!cloudReady;$('save').textContent='Compra'};
+ const token=epoch;purchaseSaving=true;$('save').disabled=true;$('limpiar').disabled=true;$('save').textContent='Guardando…';
+ try{const share=readDirectShare();if(share&&enabledKinds().length)failure('Elegí compartir directamente o registrar cuentas privadas, no ambas en el mismo guardado.');const drafts=readDrafts(),id=edit||'c'+crypto.randomUUID();
+  if(share)await saveNewPurchaseShared(id,c,share);else await savePurchaseAccounts(id,c,drafts);
+  if(epoch!==token)return;reset();msg(share?(share.kind==='solo'?'Compra guardada y compartida':'Compra guardada y cuenta compartida pendiente de aceptación'):'Compra guardada'+(drafts.length?' con sus cuentas':''));
+ }catch(x){if(epoch===token){if(enabledKinds().length)$('accountAccordion').open=true;msg(finError(x),'bad')}}
+ finally{if(epoch===token){purchaseSaving=false;$('limpiar').disabled=false;$('save').disabled=!cloudReady;$('save').textContent='Compra'}}};
 
 PAGOS.forEach(p=>{const b=btn('',()=>{setPago(p);$('pdg').close()});b.dataset.pago=p;const icon=el('span',PAYMENT_ICONS[p],'payment-icon');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',p));$('pago').append(b)});
 $('fp').add(new Option('Todo pago',''));PAGOS.forEach(p=>$('fp').add(new Option(p,p)));syncBankOptions('');
@@ -716,7 +736,7 @@ $('authCopyLink').onclick=async()=>{
  status.hidden=false;
 };
 function clearSession(){
- clearAdmin();epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
+ clearAdmin();purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog'])if($(id).open)$(id).close();
  $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
@@ -733,7 +753,7 @@ async function openSession(user){
   const parent=F.doc(db,'usuarios',uid);
   await F.runTransaction(db,async t=>{const doc=await t.get(parent);if(!doc.exists())t.set(parent,{creadoEn:F.serverTimestamp()})});
   if(token!==epoch)return;
-  registerAdminProfile(user,token);startAdmin(user,token);
+  registerAdminProfile(user,token);startAdmin(user,token);startMyName(user,token);
   startSharing(user,token);startCatalog(user.uid,token);startBankCatalog(user.uid,token);
   const seen=new Set(),online=new Set();let failed=false;
   for(const type of collections){
@@ -751,7 +771,7 @@ async function openSession(user){
       cloudReady=online.size===collections.length&&navigator.onLine;
       $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('menuToggle').hidden=false;$('sessionActions').hidden=false;
       $('who').textContent=(user.email||'Sesión iniciada')+(isAdminUser(user)?' · Administrador':'')+' · '+(cloudReady?'Sincronizado':'Sin conexión, solo lectura');
-      $('save').disabled=!cloudReady;refreshCatalogStatus();showImport();render();maybeMigrateCatalog(token);seedBanks(user.uid,token);if($('bdlg').open)grid();
+      $('save').disabled=!cloudReady||purchaseSaving;refreshCatalogStatus();showImport();render();maybeMigrateCatalog(token);seedBanks(user.uid,token);if($('bdlg').open)grid();
     }
    },e=>{if(epoch===token){failed=true;displayGate('No se pudieron leer tus datos. Revisá la conexión o los permisos.',false,true);console.error(e.code)}}));
   }
@@ -777,7 +797,7 @@ $('login').onclick=async()=>{
 };
 $('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
 $('retry').onclick=()=>{if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate('Iniciá sesión para acceder a tus compras.',true);else location.reload()};
-window.addEventListener('offline',()=>{cloudReady=false;shareReady=false;shareStatus='Sin conexión, solo lectura';renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
+window.addEventListener('offline',()=>{cloudReady=false;shareReady=false;shareStatus='Sin conexión, solo lectura';myNameReady=false;adminNamesReady=false;renderMyName();renderAdmin();renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
 window.addEventListener('online',()=>{if(uid&&!$('authGate').hidden)openSession(auth.currentUser)});
 
 let people=[],accounts=[],movements=[],personEdit=null,financeTarget=null,draftRows=[];
@@ -935,6 +955,44 @@ function participants(d,owner){return d.ownerUid===owner||d.peerUid===owner}
 function linkPeer(l,owner=uid){return l.emisorUid===owner?l.receptorUid:l.emisorUid}
 function linkLabel(l,owner=uid){return !l?'Usuario vinculado':l.emisorUid===owner?l.destinoEmail:l.emisorEmail}
 function activeLinks(){return links.filter(l=>l.estado==='aceptada'&&linkPeer(l))}
+function directLinkLabel(l){const email=linkLabel(l),person=people.find(p=>p.vinculoId===l.id)?.nombre,adminAlias=isAdminUser()?adminNames.get(linkPeer(l))||adminProfiles.find(p=>p.id===linkPeer(l))?.nombre:'';const name=person||adminAlias;return name?name+' · '+email:email}
+function renderDirectShare(){
+ const panel=$('directSharePanel'),sel=$('directShareLink'),value=sel.value;
+ panel.hidden=!!edit;
+ const linked=shareReady?activeLinks():[],options=linked.map(l=>new Option(directLinkLabel(l),l.id));
+ if(value&&!options.some(o=>o.value===value))options.push(new Option('Vinculación no disponible (elegí otra opción)',value));
+ sel.replaceChildren(new Option('Compra personal (sin compartir)',''),...options);sel.value=value||'';
+ const selected=!edit&&!!sel.value,hasAccount=selected&&$('directShareKind').value!=='solo';
+ $('directShareFields').hidden=!selected;$('directShareAmountFields').hidden=!hasAccount;$('directShareAmount').required=hasAccount;$('directShareDue').required=hasAccount;
+ $('directLinkManage').hidden=linked.length>0;$('directShareHint').textContent=selected&&!linked.some(l=>l.id===value)?'La vinculación seleccionada no está disponible. Elegí otra o Compra personal.':!shareReady?'Sincronizando vinculaciones…':linked.length?'Elegí la persona antes de guardar.':'No hay vinculaciones activas. Enviá una solicitud y esperá su aceptación.';
+}
+function resetDirectShare(){$('directShareLink').value='';$('directShareKind').value='solo';$('directShareAmount').value='';$('directShareDue').value=dia();renderDirectShare()}
+$('directShareLink').onchange=renderDirectShare;$('directShareKind').onchange=renderDirectShare;$('directLinkManage').onclick=()=>go('vinculados');
+function readDirectShare(){
+ const linkId=$('directShareLink').value;if(edit||!linkId)return null;
+ if(!shareReady||!activeLinks().some(l=>l.id===linkId))failure('La vinculación no está activa. Elegí otra o Compra personal.');
+ const kind=$('directShareKind').value,importe=Number($('directShareAmount').value),vencimiento=$('directShareDue').value;
+ if(!['solo','cobrar','pagar'].includes(kind)||kind!=='solo'&&(!money(importe)||importe<=0||!validDate(vencimiento)))failure('Completá importe entero positivo y vencimiento de la cuenta compartida.');
+ return {linkId,kind,importe,vencimiento};
+}
+async function saveNewPurchaseShared(id,c,share){
+ const owner=requireSharing(),{linkId,kind,importe,vencimiento}=share;
+ if(!validPurchase(c)||!['solo','cobrar','pagar'].includes(kind)||kind!=='solo'&&(!money(importe)||importe<=0||!validDate(vencimiento)))failure('Datos de compra o cuenta inválidos.');
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([owner,id,linkId])));
+ const sid='s'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join(''),aid='a'+crypto.randomUUID();
+ const pr=ref('compras',id,owner),lr=sRef('vinculaciones',linkId),sr=sRef('comprasCompartidas',sid);
+ return F.runTransaction(db,async t=>{
+  if(auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
+  const [p,l]=await Promise.all([t.get(pr),t.get(lr)]);
+  if(p.exists())failure('La compra ya existe; no se volverá a registrar.');
+  if(!l.exists())failure('La vinculación ya no existe.');
+  const link=l.data(),peer=linkPeer(link,owner);
+  if(link.estado!=='aceptada'||!(link.emisorUid===owner||link.receptorUid===owner)||!peer||peer===owner)failure('La vinculación ya no está activa.');
+  t.set(pr,changes('compras',{...c,tieneCuentas:true},p));
+  t.set(sr,{vinculoId:linkId,ownerUid:owner,peerUid:peer,compraId:id,fecha:c.fecha,local:c.local,monto:c.monto,costoFinal:neto(c),creadoEn:F.serverTimestamp()});
+  if(kind!=='solo')t.set(sRef('cuentasCompartidas',aid),{compartidaId:sid,vinculoId:linkId,ownerUid:owner,peerUid:peer,acreedorUid:kind==='cobrar'?owner:peer,deudorUid:kind==='pagar'?owner:peer,importe,vencimiento,pagado:0,ultimoMovimientoId:'',estado:'pendiente',...sTime()});
+ });
+}
 function sharedPeer(c){const name=people.find(p=>p.vinculoId===c.vinculoId)?.nombre,email=linkLabel(links.find(l=>l.id===c.vinculoId));return name?name+' · '+email:email}
 function sharedShop(c){return sharedPurchases.find(p=>p.id===c.compartidaId)?.local||'Compra compartida'}
 const sharedKind=c=>c.acreedorUid===uid?'cobrar':'pagar';
@@ -1064,7 +1122,7 @@ function renderSharing(){
  }):[blank('Todavía no hay vinculaciones.')]));
  const count=sharedAccounts.filter(c=>c.estado==='pendiente'&&c.peerUid===uid).length+sharedMoves.filter(m=>m.estado==='pendiente'&&m.propuestoPor!==uid).length;
  const nav=document.querySelector('nav button[data-v="vinculados"]'),sharedNav=document.querySelector('nav button[data-v="compartidas"]');if(nav)nav.textContent=incoming.length?'Vinculados ('+incoming.length+')':'Vinculados';if(sharedNav)sharedNav.textContent=count?'Compartidas ('+count+')':'Compartidas';setMenuBadge(incoming.length+count);
- setPersonLinkOptions();
+ setPersonLinkOptions();renderDirectShare();
  $('sharedAccountList').replaceChildren(...(sharedAccounts.length?sharedAccounts.map(sharedAccountCard):[blank('Sin cuentas compartidas.')]));
  $('sharedPurchaseList').replaceChildren(...(sharedPurchases.length?sharedPurchases.map(p=>{
   const b=el('div',null,'box shared-card'),r=el('div',null,'row');r.append(el('b',p.local),el('b',gs(p.monto)));b.append(r,el('div',fmt(p.fecha)+' · '+(p.ownerUid===uid?'Compartida por mí':'Compartida conmigo'),'mu'),el('div','Usuario: '+linkLabel(links.find(l=>l.id===p.vinculoId)),'mu'),el('div','Costo final '+gs(p.costoFinal)));
@@ -1116,9 +1174,46 @@ $('sharedMoveForm').onsubmit=async e=>{e.preventDefault();if(!sharedMoveId||$('s
 
 const ADMIN_UID='hiktciotcATp4M6cfDBQpDaGzdC2';
 let adminProfiles=[],adminBlocks=new Map(),adminOnline=false,adminBusy=false,adminDetailSeq=0;
+let adminNames=new Map(),adminNamesReady=false,myCustomName='',myNameReady=false,nameTarget=null,nameBusy=false;
+const customNamesCollection='nombresPersonalizados';
+function displayProfileName(p){return adminNames.get(p.id)||p.nombre||''}
+function renderMyName(){
+ $('myName').textContent=myCustomName||auth?.currentUser?.displayName||'Nombre no registrado';
+ $('myNameStatus').textContent=myNameReady?(auth?.currentUser?.email||''):'Cargando perfil o sin conexión.';
+ $('editMyName').disabled=!myNameReady||!uid||!navigator.onLine||nameBusy;
+}
+function startMyName(user,token){
+ unsubs.push(F.onSnapshot(F.doc(db,customNamesCollection,user.uid),{includeMetadataChanges:true},s=>{
+  if(epoch!==token||uid!==user.uid)return;myCustomName=s.exists()?s.data().nombre:'';myNameReady=!s.metadata.fromCache&&navigator.onLine;renderMyName();
+ },e=>{if(epoch===token){myNameReady=false;renderMyName();$('myNameStatus').textContent='No se pudo cargar tu nombre. Recargá para reintentar.';console.error(e.code)}}));
+}
+function openNameEditor(p=null){
+ const own=!p||p.id===uid;
+ if(!uid||!navigator.onLine||nameBusy||(!own&&(!isAdminUser()||!adminOnline||!adminNamesReady))||(own&&!myNameReady&&!adminNamesReady))return msg('Esperá la sincronización del perfil.','warn');
+ nameTarget=p?.id||uid;$('nameDialogTitle').textContent=own?'Editar mi nombre':'Editar nombre';
+ $('nameDialogEmail').textContent=p?.email||auth.currentUser.email||'';
+ $('customName').value=p?displayProfileName(p):myCustomName||auth.currentUser.displayName||'';
+ $('nameError').hidden=true;$('nameSave').disabled=false;$('nameCancel').disabled=false;$('nameDialog').showModal();
+}
+async function writeCustomName(target,nombre){
+ const owner=requireCloud();if(!short(nombre,150,1)||nombre!==nombre.trim())failure('Ingresá un nombre válido de hasta 150 caracteres.');
+ if(target!==owner&&(!isAdminUser()||!adminOnline||!adminNamesReady||!adminProfiles.some(p=>p.id===target)))failure('No tenés permiso para editar ese usuario.');
+ await F.setDoc(F.doc(db,customNamesCollection,target),{nombre,actualizadoEn:F.serverTimestamp()});
+}
+$('editMyName').onclick=()=>openNameEditor();
+$('nameCancel').onclick=()=>{if(!nameBusy)$('nameDialog').close()};
+$('nameDialog').oncancel=e=>{if(nameBusy)e.preventDefault()};
+$('nameDialog').onclose=()=>{nameTarget=null;$('customName').value='';$('nameError').hidden=true};
+$('nameForm').onsubmit=async e=>{
+ e.preventDefault();if(nameBusy||!nameTarget||$('nameSave').disabled)return;
+ const token=epoch,target=nameTarget,nombre=$('customName').value.trim();nameBusy=true;$('nameSave').disabled=true;$('nameCancel').disabled=true;
+ try{await writeCustomName(target,nombre);if(epoch===token){$('nameDialog').close();msg('Nombre guardado')}}
+ catch(e){if(epoch===token){$('nameError').textContent=finError(e);$('nameError').hidden=false}}
+ finally{if(epoch===token){nameBusy=false;$('nameSave').disabled=false;$('nameCancel').disabled=false;renderMyName();renderAdmin()}}
+};
 function isAdminUser(user=auth?.currentUser){return !!user&&user.uid===ADMIN_UID&&user.emailVerified===true}
 function clearAdmin(){
- adminProfiles=[];adminBlocks=new Map();adminOnline=false;adminBusy=false;adminDetailSeq++;
+ adminProfiles=[];adminBlocks=new Map();adminOnline=false;adminBusy=false;adminDetailSeq++;adminNames=new Map();adminNamesReady=false;myCustomName='';myNameReady=false;nameBusy=false;nameTarget=null;if($('nameDialog').open)$('nameDialog').close();$('myName').textContent='Nombre no registrado';$('myNameStatus').textContent='';$('editMyName').disabled=true;
  $('adminDirectory').hidden=true;$('adminSearch').value='';$('adminUsers').replaceChildren();$('adminStatus').textContent='';
  $('adminInspectBody').replaceChildren();$('adminInspectStatus').textContent='';if($('adminInspect').open)$('adminInspect').close();
 }
@@ -1141,6 +1236,9 @@ async function registerAdminProfile(user,token){
 }
 function startAdmin(user,token){
  if(!isAdminUser(user))return;
+ unsubs.push(F.onSnapshot(F.collection(db,customNamesCollection),{includeMetadataChanges:true},s=>{
+  if(epoch!==token||!isAdminUser())return;adminNames=new Map(s.docs.map(d=>[d.id,d.data().nombre]));adminNamesReady=!s.metadata.fromCache&&navigator.onLine;renderAdmin();renderDirectShare();
+ },e=>{if(epoch===token){adminNamesReady=false;renderAdmin();console.error(e.code)}}));
  $('adminDirectory').hidden=false;$('adminStatus').textContent='Cargando directorio…';
  const seen=new Set();let failed=false;
  const specs=['perfilesAdministracion','bloqueosUsuarios'];
@@ -1150,21 +1248,21 @@ function startAdmin(user,token){
   if(type==='perfilesAdministracion')adminProfiles=s.docs.map(d=>({...d.data(),id:d.id}));
   else adminBlocks=new Map(s.docs.map(d=>[d.id,d.data().bloqueado===true]));
   adminOnline=!failed&&seen.size===2&&navigator.onLine;
-  renderAdmin();
+  renderAdmin();renderDirectShare();
  },e=>{if(epoch===token){failed=true;adminOnline=false;renderAdmin();$('adminStatus').textContent='No se pudo consultar el directorio. Recargá para reintentar.';console.error(e.code)}}));
 }
-function adminName(p){return p?.nombre||p?.email||'Usuario sin nombre'}
+function adminName(p){return p?displayProfileName(p)||p.email||'Usuario sin nombre':'Usuario sin nombre'}
 function renderAdmin(){
  if(!uid||!isAdminUser()){$('adminDirectory').hidden=true;return}
  $('adminDirectory').hidden=false;
- const q=key($('adminSearch').value),rows=adminProfiles.filter(p=>key((p.nombre||'')+' '+(p.email||'')).includes(q)).sort((a,b)=>adminName(a).localeCompare(adminName(b)));
+ const q=key($('adminSearch').value),rows=adminProfiles.filter(p=>key(displayProfileName(p)+' '+(p.email||'')).includes(q)).sort((a,b)=>adminName(a).localeCompare(adminName(b)));
  $('adminStatus').textContent=(adminOnline?adminProfiles.length+' usuarios registrados en el directorio · '+rows.length+' encontrados':'Cargando directorio o sin conexión; acciones deshabilitadas.');
  $('adminUsers').replaceChildren(...(rows.length?rows.map(p=>{
   const blocked=adminBlocks.get(p.id)===true,own=p.id===ADMIN_UID,box=el('div',null,'box'),r=el('div',null,'row');
   box.style.background='white';r.append(el('b',adminName(p)),el('span',own?'Administrador':blocked?'Bloqueado':'Activo',blocked?'bad':'mu'));box.append(r);
-  if(p.nombre&&p.email)box.append(el('div',p.email,'mu'));
-  if(!p.nombre)box.append(el('div','Nombre pendiente de sincronización','mu'));
-  const acts=el('div',null,'acts'),view=btn('Ver compras y cuentas',()=>inspectAdmin(p));view.disabled=!adminOnline||adminBusy;acts.append(view);
+  if(displayProfileName(p)&&p.email)box.append(el('div',p.email,'mu'));
+  if(!displayProfileName(p))box.append(el('div',adminNamesReady?'Nombre no registrado':'Nombre no registrado en Google · comprobando perfil','mu'));
+  const acts=el('div',null,'acts'),view=btn('Ver compras y cuentas',()=>inspectAdmin(p));view.disabled=!adminOnline||adminBusy;acts.append(view);const editName=btn('Editar nombre',()=>openNameEditor(p));editName.disabled=!adminOnline||!adminNamesReady||nameBusy;acts.append(editName);
   if(!own){const toggle=btn(blocked?'Habilitar acceso':'Bloquear acceso',()=>changeAdminBlock(p,!blocked),blocked?'':'bad');toggle.disabled=!adminOnline||adminBusy;acts.append(toggle)}
   box.append(acts);return box;
  }):[el('p',adminOnline?'No hay usuarios con esta búsqueda.':'Esperando datos del servidor…','mu')]));
