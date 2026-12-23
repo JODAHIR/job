@@ -143,11 +143,11 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 <input id="otro" placeholder="Nombre de la entidad" aria-label="Nombre de la entidad" hidden style="margin-top:8px">
 <div class="two"><div><label for="desc">Descuento (%)</label><input id="desc" inputmode="decimal" placeholder="0"><div class="mu" id="dg"></div></div>
 <div><label for="rein">Reintegro (%)</label><input id="rein" inputmode="decimal" placeholder="0"><div class="mu" id="rg"></div></div></div>
-<label for="est">Estado del reintegro</label><select id="est"><option value="p">Pendiente</option><option value="a">Acreditado</option></select>
+<div id="reinState" hidden><label for="est">Estado del reintegro</label><select id="est"><option value="p">Pendiente</option><option value="a">Acreditado</option></select></div>
 <div class="box" style="margin-top:14px">Costo final<strong id="neto">Gs. 0</strong></div>
 <h2 class="fin-title">Cuentas asociadas a la compra</h2>
 <div id="linkedAccounts"></div>
-<label for="accountMode">Nuevas cuentas</label><select id="accountMode"><option value="propia">Sin nuevas cuentas</option><option value="cobrar">Por cobrar (me deben reembolsar)</option><option value="pagar">Por pagar (debo reembolsar o pagar)</option><option value="ambas">Ambas</option></select>
+<label for="accountMode">Nuevas cuentas</label><select id="accountMode"><option value="propia">Sin nuevas cuentas</option><option value="cobrar">Por cobrar (me deben reembolsar)</option><option value="pagar">Por pagar (debo reembolsar o pagar)</option></select>
 <div id="accountDrafts"></div><datalist id="personOptions"></datalist>
 <div class="acts"><button type="button" id="addCobrar" hidden>+ Otro cobro</button><button type="button" id="addPagar" hidden>+ Otro pago</button></div>
 <p id="accountHelp" class="mu" hidden>Ingresá el importe acordado con cada persona. Podés registrar hasta 5 cuentas nuevas por guardado.</p>
@@ -167,10 +167,10 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 <textarea id="txt" hidden rows="6" style="width:100%" aria-label="Datos para copiar"></textarea>
 </section>
 <section id="loc" hidden>
-<form id="lf" class="box" novalidate><h2 id="lt">Nuevo local</h2>
+<form id="lf" class="box" novalidate><h2 id="lt">Nuevo local</h2><p class="mu" id="catalogNotice">Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.</p>
 <label for="lname">Nombre</label><input id="lname" autocomplete="off"><label for="lcat">Categoría</label><select id="lcat"></select>
 <div class="acts"><button type="button" id="lclean">Limpiar</button><button id="lsave">Guardar local</button></div></form>
-<label for="mes2">Comprado en el mes</label><input type="month" id="mes2">
+<p id="catalogStatus" class="mu" role="status">Conectando catálogo compartido…</p><button id="catalogRetry" type="button" hidden>Reintentar catálogo</button><label for="mes2">Comprado en el mes</label><input type="month" id="mes2">
 <select id="fc" aria-label="Filtrar por categoría" style="margin:8px 0"></select><div id="llist"></div>
 </section>
 <section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
@@ -226,21 +226,26 @@ const pct=id=>Number($(id).value.replace(',','.'))||0;
 const ver=v=>v.toLocaleString('es-PY',{maximumFractionDigits:2})+'%';
 const deriva=(v,b)=>b?+(v*100/b).toFixed(4):0;
 function montos(){const m=num('monto'),d=Math.round(m*pct('desc')/100);return[d,Math.round((m-d)*pct('rein')/100)]}
-function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':''}
+function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':'';$('reinState').hidden=!(r>0)}
 function reset(){edit=null;$('f').reset();$('fecha').value=dia();$('otro').hidden=true;setPago('');$('ft').textContent='Nueva compra';showBank();calc();showLocalIcon();resetDrafts()}
 
 async function persist(id,c){await saveCloud('compras',id,c)}
 
-let locales=[],led=null;
+let locales=[],led=null,catalog=[],catalogMine=new Set(),catalogUnsubs=[],catalogReady=false,catalogRun=0,catalogMigrating=false,catalogMigrationFailed=false,catalogLoadError=false,catalogMigratedNames=new Set();
 const CATS=['Supermercado','Proveedor','Carnicería','Panadería','Verdulería','Bebidas','Combustible','Farmacia','Otros','Sin categoría'];
 const key=s=>s.trim().toLowerCase();
 const LOCAL_ICONS={'Supermercado':'🛒','Proveedor':'📦','Carnicería':'🥩','Panadería':'🥖','Verdulería':'🥦','Bebidas':'🥤','Combustible':'⛽','Farmacia':'💊','Otros':'🏬','Sin categoría':'🏪'};
-function localCategory(name){return locales.find(l=>key(l.nombre)===key(name))?.cat||'Sin categoría'}
+function localCategory(name){const k=key(name),shared=catalog.find(l=>key(l.nombre)===k);return shared?(shared.activo?shared.cat:'Sin categoría'):(locales.find(l=>key(l.nombre)===k)?.cat||'Sin categoría')}
 function showLocalIcon(){const cat=localCategory($('local').value);$('localIcon').textContent=LOCAL_ICONS[cat]||LOCAL_ICONS['Sin categoría'];$('localCategoryDesc').textContent='Categoría: '+cat}
 $('local').addEventListener('input',showLocalIcon);$('local').addEventListener('change',showLocalIcon);
-function todos(){const m=new Map();locales.forEach(l=>m.set(key(l.nombre),l));data.forEach(c=>{if(!m.has(key(c.local)))m.set(key(c.local),{nombre:c.local,cat:'Sin categoría'})});return[...m.values()]}
-async function putLocal(id,v){await saveCloud('locales',id,v)}
-function lreset(){led=null;$('lf').reset();$('lt').textContent='Nuevo local'}
+function todos(){
+ const m=new Map(),registered=new Set(catalog.map(l=>key(l.nombre)));
+ for(const l of catalog)if(l.activo)m.set(key(l.nombre),{...l,shared:true});
+ for(const l of locales)if(!registered.has(key(l.nombre)))m.set(key(l.nombre),{...l,legacy:true});
+ for(const c of data)if(!m.has(key(c.local)))m.set(key(c.local),{nombre:c.local,cat:'Sin categoría',historical:true});
+ return [...m.values()];
+}
+function lreset(){led=null;$('lf').reset();$('lt').textContent='Nuevo local';$('catalogNotice').textContent='Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.'}
 const localOpenCats=new Set();
 let lastLocalFilter='';
 function resetLocalAccordion(){
@@ -273,8 +278,13 @@ function locView(){
   const body=el('div',null,'local-category-body');
   for(const r of items){
    const d=el('div',null,'box'),h=el('div',null,'row'),a=el('div',null,'acts');h.append(el('b',r.l.nombre),el('b',gs(r.t)));
-   a.append(btn('Editar',()=>{led=r.l;$('lt').textContent='Editar local';$('lname').value=r.l.nombre;$('lcat').value=r.l.cat;$('lf').scrollIntoView()}));
-   if(r.l.id)a.append(btn('Eliminar',()=>{$('dq').textContent=`¿Eliminar el local ${r.l.nombre}? Sus compras no se borran y, si tiene, seguirá en la lista sin categoría.`;$('si').onclick=async()=>{$('dlg').close();try{await putLocal(r.l.id,null);lreset();msg('Local eliminado')}catch(e){msg('No se pudo eliminar','bad')}};$('dlg').showModal()},'bad'));
+   const mine=r.l.shared&&catalogMine.has(r.l.id);
+   if(mine||!r.l.shared&&!r.l.legacy&&!catalog.some(l=>key(l.nombre)===key(r.l.nombre))){
+    const editButton=btn(mine?'Editar':'Agregar al catálogo',()=>{led=r.l;$('lt').textContent=mine?'Editar local compartido':'Nuevo local compartido';$('lname').value=r.l.nombre;$('lcat').value=r.l.cat;$('catalogNotice').textContent=mine?'Los cambios se reflejan para todos. Renombrar no cambia las compras históricas de ningún usuario.':'Se compartirá únicamente el nombre y la categoría.';$('lf').scrollIntoView()});editButton.disabled=!cloudReady||!catalogReady;a.append(editButton);
+   }
+   if(mine){const delButton=btn('Eliminar',()=>{$('dq').textContent=`¿Retirar ${r.l.nombre} del catálogo común? Dejará de ofrecerse a todos los usuarios, sin borrar ni modificar las compras registradas.`;$('si').onclick=async()=>{$('dlg').close();try{await retireCatalogLocal(r.l);lreset();msg('Local retirado del catálogo')}catch(e){msg(catalogError(e),'bad')}};$('dlg').showModal()},'bad');delButton.disabled=!cloudReady||!catalogReady;a.append(delButton)}
+   if(r.l.shared&&!mine)a.append(el('span','Catálogo compartido','mu'));
+   if(r.l.legacy)a.append(el('span','Local anterior · pendiente de sincronizar','mu'));
    d.append(h,el('div',`${r.n} ${r.n===1?'compra':'compras'} en el mes`,'mu'),a);
    body.append(d);
   }
@@ -352,13 +362,15 @@ $('copiar').onclick=async()=>{const t=['Fecha\tLocal\tMonto\tPago\tEntidad\tDesc
 CATS.forEach(x=>$('lcat').add(new Option(x,x)));$('fc').add(new Option('Todas las categorías',''));CATS.forEach(x=>$('fc').add(new Option(x,x)));
 $('fc').onchange=locView;$('mes2').oninput=()=>{$('mes').value=$('mes2').value;render()};$('lclean').onclick=lreset;
 $('lf').onsubmit=async e=>{e.preventDefault();
- const nombre=$('lname').value.trim(),old=led&&key(led.nombre);
- if(!nombre||nombre.length>200)return msg('Escribí un nombre de local de hasta 200 caracteres','bad');
- if(todos().some(l=>key(l.nombre)===key(nombre)&&key(l.nombre)!==old))return msg('Ese local ya existe','bad');
+ if($('lsave').disabled)return;
+ const nombre=$('lname').value.trim(),cat=$('lcat').value;
+ if(!validLocal({nombre,cat}))return msg('Escribí un nombre de local de hasta 200 caracteres y elegí la categoría.','bad');
+ const target=led&&led.shared?led:null,old=target&&key(target.nombre);
+ if(catalog.some(l=>l.activo&&key(l.nombre)===key(nombre)&&key(l.nombre)!==old))return msg('Ese local ya existe en el catálogo común.','bad');
  $('lsave').disabled=true;
- try{await saveLocalWithRename(led&&led.id||'l'+crypto.randomUUID(),{nombre,cat:$('lcat').value},led&&led.nombre);
-  lreset();msg('Local guardado')}catch(x){msg(x.message==='Demasiadas compras para renombrar de una vez'?'Este local tiene demasiadas compras para renombrarlo en una sola operación.':'No se pudo guardar. Probá de nuevo.','bad')}
- $('lsave').disabled=!cloudReady};
+ try{await saveCatalogLocal({nombre,cat},target);lreset();msg('Local guardado en el catálogo común')}catch(e){msg(catalogError(e),'bad')}
+ refreshCatalogStatus();
+};
 // Firebase: un espacio privado por UID; no se guarda localmente ante un fallo.
 const firebaseConfig={
  apiKey:"AIzaSyDrDNNklwbQ58s_xcp813n5yWF6MrOVTeE",
@@ -400,19 +412,109 @@ async function saveCloud(type,id,value,onlyNew=false){
   t.set(r,changes(type,value,snap));return true
  });
 }
-async function saveLocalWithRename(id,value,oldName){
- const owner=requireCloud(),r=ref('locales',id,owner);
- if(!oldName||oldName===value.nombre)return saveCloud('locales',id,value);
- const snap=await F.getDocsFromServer(F.collection(db,'usuarios',owner,'compras'));
- const target=snap.docs.filter(d=>key(d.data().local)===key(oldName));
- if(target.length>498)throw new Error('Demasiadas compras para renombrar de una vez');
- await F.runTransaction(db,async t=>{
-  if(auth.currentUser?.uid!==owner)throw new Error('Sesión cambiada');
-  const localSnap=await t.get(r),purchases=await Promise.all(target.map(d=>t.get(d.ref)));
-  t.set(r,changes('locales',value,localSnap));
-  for(const p of purchases)if(p.exists()&&key(p.data().local)===key(oldName))t.set(p.ref,changes('compras',{...p.data(),local:value.nombre},p));
+// Catálogo común: solo nombre, categoría y estado técnico. La titularidad se guarda en una ruta privada.
+const catalogCollection='localesCompartidos',catalogOwnerCollection='localesCatalogoPropios';
+function catalogError(e){return e?.message?.startsWith('CAT:')?e.message.slice(4):'No se pudo sincronizar el catálogo. Revisá la conexión y los permisos.'}
+function catalogFail(message){throw new Error('CAT:'+message)}
+function requireCatalog(){const owner=requireCloud();if(!catalogReady)catalogFail('Esperá la sincronización del catálogo compartido.');return owner}
+async function catalogId(nombre){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key(nombre)));return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function catalogRef(id){return F.doc(db,catalogCollection,id)}
+function catalogOwnerRef(owner,id){return F.doc(db,'usuarios',owner,catalogOwnerCollection,id)}
+function catalogValue(v,activo=true){return {nombre:v.nombre.trim(),cat:v.cat,activo}}
+function checkCatalogOwner(owner){if(uid!==owner||auth.currentUser?.uid!==owner)catalogFail('La sesión cambió. Volvé a intentar.')}
+function putCatalogPair(t,owner,id,v){t.set(catalogRef(id),catalogValue(v));t.set(catalogOwnerRef(owner,id),{creadoEn:F.serverTimestamp()})}
+async function copyLegacyCatalogLocal(owner,v){
+ const value=catalogValue(v);if(!validLocal(value))return false;
+ const id=await catalogId(value.nombre);checkCatalogOwner(owner);
+ return F.runTransaction(db,async t=>{
+  checkCatalogOwner(owner);
+  const current=await t.get(catalogRef(id));
+  // No sobrescribe, no recupera retirados y no modifica el original privado.
+  if(current.exists())return false;
+  checkCatalogOwner(owner);putCatalogPair(t,owner,id,value);return true
  });
 }
+async function saveCatalogLocal(value,editing=null){
+ const owner=requireCatalog(),v=catalogValue(value);
+ if(!validLocal(v))catalogFail('Datos del local inválidos.');
+ const id=await catalogId(v.nombre);checkCatalogOwner(owner);
+ if(editing&&!catalogMine.has(editing.id))catalogFail('Solo el creador puede editar este local.');
+ return F.runTransaction(db,async t=>{
+  checkCatalogOwner(owner);
+  const nextRef=catalogRef(id),next=await t.get(nextRef),oldRef=editing?catalogRef(editing.id):null;
+  const previous=editing?(editing.id===id?next:await t.get(oldRef)):null;
+  const nextOwner=next.exists()?await t.get(catalogOwnerRef(owner,id)):null;
+  const oldOwner=editing?(editing.id===id?nextOwner:await t.get(catalogOwnerRef(owner,editing.id))):null;
+  checkCatalogOwner(owner);
+  if(editing&&(!previous?.exists()||!previous.data().activo||!oldOwner?.exists()))catalogFail('Este local ya no está disponible o no lo creaste vos.');
+  if(next.exists()&&!(editing&&editing.id===id)){
+   if(next.data().activo)catalogFail('Ese local ya existe en el catálogo común.');
+   if(!nextOwner?.exists())catalogFail('Ese nombre fue retirado por su creador; no se puede recuperar desde otra cuenta.');
+  }
+  if(next.exists())t.set(nextRef,v);else putCatalogPair(t,owner,id,v);
+  if(editing&&editing.id!==id)t.set(oldRef,catalogValue(previous.data(),false));
+  // Los nombres de las compras de todos los usuarios se conservan exactamente.
+ });
+}
+async function retireCatalogLocal(local){
+ const owner=requireCatalog();
+ if(!catalogMine.has(local.id))catalogFail('Solo el creador puede retirar este local.');
+ return F.runTransaction(db,async t=>{
+  checkCatalogOwner(owner);
+  const r=catalogRef(local.id),current=await t.get(r),ownership=await t.get(catalogOwnerRef(owner,local.id));
+  checkCatalogOwner(owner);
+  if(!current.exists()||!current.data().activo||!ownership.exists())catalogFail('El local no está disponible o no lo creaste vos.');
+  t.set(r,catalogValue(current.data(),false))
+ });
+}
+function refreshCatalogStatus(){
+ $('lsave').disabled=!(cloudReady&&catalogReady&&uid);
+ let text='Conectando catálogo compartido…';
+ if(catalogLoadError)text='Catálogo compartido no disponible. Tus compras y datos privados siguen protegidos.';
+ else if(catalogMigrationFailed)text='Algunos locales anteriores aún no se copiaron al catálogo. Podés reintentar.';
+ else if(catalogMigrating)text='Copiando los locales existentes al catálogo común…';
+ else if(catalogReady)text='Catálogo compartido sincronizado · '+catalog.filter(x=>x.activo).length+' locales';
+ else if(uid&&!navigator.onLine)text='Sin conexión al catálogo compartido.';
+ $('catalogStatus').textContent=text;$('catalogRetry').hidden=!(catalogLoadError||catalogMigrationFailed);
+}
+function clearCatalog(){
+ catalogRun++;for(const off of catalogUnsubs)off();catalogUnsubs=[];catalog=[];catalogMine=new Set();catalogReady=false;catalogMigrating=false;catalogMigrationFailed=false;catalogLoadError=false;catalogMigratedNames=new Set();refreshCatalogStatus();
+}
+async function maybeMigrateCatalog(token){
+ if(token!==epoch||!uid||!cloudReady||!catalogReady||catalogMigrating||catalogMigrationFailed)return;
+ const owner=uid,rows=locales.filter(l=>validLocal(l)&&!catalogMigratedNames.has(key(l.nombre)));
+ if(!rows.length)return;
+ catalogMigrating=true;refreshCatalogStatus();
+ try{
+  for(const l of rows){
+   if(token!==epoch||uid!==owner)return;
+   if(!catalogReady||!cloudReady)catalogFail('Esperá la conexión.');
+   await copyLegacyCatalogLocal(owner,l);
+   if(token!==epoch||uid!==owner)return;
+   catalogMigratedNames.add(key(l.nombre));
+  }
+ }catch(e){if(token===epoch){catalogMigrationFailed=true;console.warn('Catálogo: migración pendiente',e.code||'error')}}
+ finally{
+  if(token===epoch){catalogMigrating=false;refreshCatalogStatus();if(!catalogMigrationFailed)maybeMigrateCatalog(token)}
+ }
+}
+function startCatalog(owner,token){
+ for(const off of catalogUnsubs)off();catalogUnsubs=[];
+ const run=++catalogRun,seen=new Set(),online=new Set();catalogReady=false;catalogLoadError=false;catalogMigrationFailed=false;
+ const current=()=>token===epoch&&run===catalogRun&&uid===owner;
+ const paths=[[catalogCollection,F.collection(db,catalogCollection)],[catalogOwnerCollection,F.collection(db,'usuarios',owner,catalogOwnerCollection)]];
+ for(const [type,path] of paths)catalogUnsubs.push(F.onSnapshot(path,{includeMetadataChanges:true},snap=>{
+  if(!current()||catalogLoadError)return;
+  if(type===catalogCollection)catalog=snap.docs.map(d=>({...d.data(),id:d.id})).filter(v=>validLocal(v)&&typeof v.activo==='boolean');
+  else catalogMine=new Set(snap.docs.map(d=>d.id));
+  if(!snap.metadata.fromCache){seen.add(type);online.add(type)}else online.delete(type);
+  catalogReady=seen.size===paths.length&&online.size===paths.length&&navigator.onLine;
+  refreshCatalogStatus();
+  if(cloudReady){render();maybeMigrateCatalog(token)}
+ },e=>{if(current()){catalogLoadError=true;catalogReady=false;refreshCatalogStatus();if(cloudReady)render();console.warn('Catálogo:',e.code)}}));
+ refreshCatalogStatus();
+}
+$('catalogRetry').onclick=()=>{if(uid&&auth.currentUser?.uid===uid){startCatalog(uid,epoch);maybeMigrateCatalog(epoch)}};
 function localPayload(){
  const read=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
  const purchases=read('compras',[]),shops=read('locales',[]),images=read('logos',{});
@@ -428,7 +530,7 @@ function showImport(){ $('importLocal').hidden=!cloudReady||!uid||migrationDone(
 $('importLocal').onclick=async()=>{
  if(importing)return;
  const owner=uid,rows=localPayload();
- if(!rows.length||!confirm('Importar '+rows.length+' registros guardados en este navegador a tu cuenta actual? Los registros existentes no se sobrescribirán y los originales se conservarán.'))return;
+ if(!rows.length||!confirm('Importar '+rows.length+' registros guardados en este navegador a tu cuenta actual? Los registros existentes no se sobrescribirán. Los nombres y categorías de locales se copiarán también al catálogo común; las compras seguirán privadas.'))return;
  importing=true;$('importLocal').disabled=true;
  let saved=0,skipped=0,invalid=0;
  try{
@@ -494,7 +596,7 @@ $('authCopyLink').onclick=async()=>{
  status.hidden=false;
 };
 function clearSession(){
- epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;target='';loading=false;
+ epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearCatalog();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;target='';loading=false;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();if($('bdlg').open)$('bdlg').close();
  $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
@@ -507,7 +609,7 @@ async function openSession(user){
   const parent=F.doc(db,'usuarios',uid);
   await F.runTransaction(db,async t=>{const doc=await t.get(parent);if(!doc.exists())t.set(parent,{creadoEn:F.serverTimestamp()})});
   if(token!==epoch)return;
-  startSharing(user,token);
+  startSharing(user,token);startCatalog(user.uid,token);
   const seen=new Set(),online=new Set();let failed=false;
   for(const type of collections){
    const c=F.collection(db,'usuarios',user.uid,type);
@@ -524,7 +626,7 @@ async function openSession(user){
       cloudReady=online.size===collections.length&&navigator.onLine;
       $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('menuToggle').hidden=false;$('sessionActions').hidden=false;
       $('who').textContent=(user.email||'Sesión iniciada')+' · '+(cloudReady?'Sincronizado':'Sin conexión, solo lectura');
-      $('save').disabled=!cloudReady;$('lsave').disabled=!cloudReady;showImport();render();
+      $('save').disabled=!cloudReady;refreshCatalogStatus();showImport();render();maybeMigrateCatalog(token);
     }
    },e=>{if(epoch===token){failed=true;displayGate('No se pudieron leer tus datos. Revisá la conexión o los permisos.',false,true);console.error(e.code)}}));
   }
@@ -550,7 +652,7 @@ $('login').onclick=async()=>{
 };
 $('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
 $('retry').onclick=()=>{if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate('Iniciá sesión para acceder a tus compras.',true);else location.reload()};
-window.addEventListener('offline',()=>{cloudReady=false;shareReady=false;shareStatus='Sin conexión, solo lectura';renderFinance();$('save').disabled=true;$('lsave').disabled=true;showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
+window.addEventListener('offline',()=>{cloudReady=false;shareReady=false;shareStatus='Sin conexión, solo lectura';renderFinance();$('save').disabled=true;catalogReady=false;refreshCatalogStatus();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
 window.addEventListener('online',()=>{if(uid&&!$('authGate').hidden)openSession(auth.currentUser)});
 
 let people=[],accounts=[],movements=[],personEdit=null,financeTarget=null,draftRows=[];
@@ -563,7 +665,7 @@ const purchaseName=id=>data.find(p=>p.id===id)?.local||'Compra no disponible';
 const finError=e=>e.message?.startsWith('FIN:')?e.message.slice(4):'No se pudo guardar. Revisá la conexión y los permisos.';
 const failure=m=>{throw new Error('FIN:'+m)};
 function validAccount(c){return allowedID(c.compraId)&&accountKinds.includes(c.tipo)&&allowedID(c.personaId)&&money(c.importe)&&c.importe>0&&money(c.pagado)&&c.pagado<=c.importe&&validDate(c.vencimiento)&&(c.ultimoMovimientoId===''||allowedID(c.ultimoMovimientoId))&&typeof c.anulada==='boolean'&&(!c.anulada||!c.pagado)}
-function enabledKinds(){const m=$('accountMode').value;return m==='ambas'?accountKinds:accountKinds.includes(m)?[m]:[]}
+function enabledKinds(){const m=$('accountMode').value;return accountKinds.includes(m)?[m]:[]}
 function addDraft(tipo){
  if(draftRows.filter(d=>enabledKinds().includes(d.tipo)).length>=5)return msg('Hasta 5 cuentas nuevas por guardado.','warn');
  draftRows.push({tipo,nombre:'',importe:'',vencimiento:$('fecha').value||dia()});drawDrafts()
