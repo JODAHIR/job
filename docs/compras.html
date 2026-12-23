@@ -89,6 +89,10 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 #llist .local-category-body{padding:10px}
 #llist .local-category-body>.box:last-child{margin-bottom:0}
 @media(max-width:380px){#llist .local-category>summary{gap:7px;padding:10px 8px}#llist .local-category-total{font-size:.92rem}}
+/* Controles de pago compactos, sin afectar el resto de los botones. */
+#pago.chips{gap:6px}
+#pago.chips>button{flex:0 1 auto;min-width:70px;min-height:38px;padding:5px 10px;font-size:.84rem;white-space:nowrap}
+@media(max-width:380px){#pago.chips>button{min-width:64px;padding-inline:8px;font-size:.8rem}}
 </style>
 </head>
 <body>
