@@ -63,11 +63,46 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
  main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
  #msg{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 }
+#authGate .auth-actions{display:grid;gap:10px;margin-top:12px}
+#authGate .auth-actions button{margin:0}
+#authStatus[data-state=error]{color:var(--bad);font-weight:600}
+#authHint{margin:10px 0 0;line-height:1.5}
+#authBrowserNote{margin:10px 0 0;padding:10px 12px;border-inline-start:3px solid var(--warn);background:var(--bg);border-radius:6px;color:var(--tx);font-size:.9rem;overflow-wrap:anywhere}
+#authHelp{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px;font-size:.9rem;line-height:1.5}
+#authHelp summary{cursor:pointer;font-weight:600;min-height:36px;padding:4px 0;color:var(--tx)}
+#authHelp ol{padding-inline-start:23px;margin:7px 0 12px}
+#authHelp li+li{margin-top:6px}
+#authHelp label{margin-top:8px}
+#authHelp input{font-size:.85rem;min-height:42px}
+#authHelp button{min-height:44px;margin-top:8px}
+#authCopyStatus{margin:6px 0 0}
 </style>
 </head>
 <body>
 <header><b>Registro de compras</b><span id="who" role="status">Conectando con Firebase…</span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
-<main id="authGate" aria-label="Acceso"><div class="box"><h2>Acceso a tus compras</h2><p id="authStatus" role="status">Conectando con Firebase…</p><button id="login" type="button" hidden>Iniciar sesión con Google</button><button id="retry" type="button" hidden>Volver a intentar</button></div></main>
+<main id="authGate" aria-label="Acceso"><div class="box">
+<h2>Acceso a tus compras</h2>
+<p id="authStatus" role="status" aria-live="polite">Conectando con Firebase…</p>
+<p id="authHint" class="mu" hidden></p>
+<p id="authBrowserNote" hidden></p>
+<div class="auth-actions">
+<button id="login" type="button" hidden>Iniciar sesión con Google</button>
+<button id="retry" type="button" hidden>Volver a intentar</button>
+</div>
+<details id="authHelp" hidden>
+<summary>¿Tenés problemas para ingresar?</summary>
+<ol>
+<li>Si abriste el enlace desde WhatsApp, Instagram u otra aplicación, usá su opción «Abrir en el navegador» o copiá el enlace de abajo y pegalo en Chrome, Safari o Firefox.</li>
+<li>Usá una ventana normal del navegador. Permití las ventanas emergentes de esta página si el navegador las bloqueó.</li>
+<li>Si Google muestra un error de estado inicial (missing initial state), cerrá solo la ventana de acceso de Google y volvé a iniciar sesión desde esta página, sin cambiar de navegador o pestaña durante el proceso.</li>
+<li>Si todavía no tenés una cuenta de Google, creala por separado y luego regresá aquí para iniciar sesión.</li>
+</ol>
+<label for="authPageLink">Enlace directo a Registro de compras</label>
+<input id="authPageLink" type="url" readonly value="https://jodahir.github.io/job/compras.html" autocomplete="off" spellcheck="false">
+<button id="authCopyLink" type="button">Copiar enlace</button>
+<p id="authCopyStatus" class="mu" role="status" hidden></p>
+</details>
+</div></main>
 <nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button></nav>
 <button type="button" id="menuToggle" aria-label="Abrir menú" aria-controls="appNav" aria-expanded="false" hidden><span id="menuGlyph" aria-hidden="true">☰</span><span id="menuBadge" aria-hidden="true" hidden></span></button>
 <main id="appMain" hidden>
@@ -356,11 +391,56 @@ $('importLocal').onclick=async()=>{
  }catch(e){msg('Importación interrumpida. '+saved+' guardados. Podés reintentar sin sobrescribir.','bad')}
  finally{importing=false;$('importLocal').disabled=false;showImport()}
 };
-function displayGate(message,login=false,retry=false){
+const authDefaultHint='Elegí tu cuenta de Google. Si es tu primer ingreso, tu cuenta de compras se crea automáticamente.';
+function authBrowserWarning(){
+ const ua=navigator.userAgent||'';
+ if(/FBAN|FBAV|Instagram|WhatsApp|Telegram|MicroMessenger|Line\/|TikTok|Snapchat|;\s*wv\)/i.test(ua))return 'Parece que estás en un navegador interno de una aplicación. Para evitar errores de acceso, abrí el enlace en el navegador del dispositivo.';
+ try{
+  const k='compras-auth-check-'+Math.random().toString(36).slice(2);
+  sessionStorage.setItem(k,'1');
+  try{if(sessionStorage.getItem(k)!=='1')throw new Error('storage unavailable')}finally{sessionStorage.removeItem(k)}
+ }catch(e){return 'El navegador restringe el almacenamiento temporal. Probá abrir la página en una ventana normal de otro navegador.'}
+ return '';
+}
+function describeAuthError(e){
+ const code=String(e?.code||''),message=String(e?.message||'');
+ if(/missing.initial.state|missing_initial_state/i.test(code+' '+message)||['auth/missing-initial-state','auth/web-storage-unsupported','auth/invalid-auth-event','auth/no-auth-event','auth/missing-or-invalid-nonce'].includes(code))
+  return ['Google no pudo conservar el estado de inicio de sesión.','Cerrá la ventana de Google, copiá el enlace y abrilo directamente en Chrome, Safari o Firefox en una ventana normal. Volvé a iniciar sesión sin cambiar de pestaña.'];
+ switch(code){
+  case 'auth/popup-blocked':return ['El navegador bloqueó la ventana de Google.','Permití las ventanas emergentes para esta página y volvé a intentar. Si estás dentro de otra aplicación, abrí el navegador directamente.'];
+  case 'auth/popup-closed-by-user':return ['Se cerró la ventana de acceso antes de completar el inicio de sesión.','Volvé a pulsar el botón y completá el acceso en la misma ventana. Si Google mostró un error de estado inicial, revisá la ayuda de abajo.'];
+  case 'auth/cancelled-popup-request':return ['El intento de inicio de sesión fue cancelado.','Cerrá las ventanas de acceso anteriores y volvé a intentar una sola vez.'];
+  case 'auth/network-request-failed':return ['No se pudo conectar con Google.','Revisá tu conexión a internet y volvé a intentar.'];
+  case 'auth/unauthorized-domain':return ['Este dominio no está autorizado para iniciar sesión.','Comunicá el problema al administrador de Registro de compras.'];
+  case 'auth/operation-not-allowed':return ['El acceso con Google no está habilitado.','Comunicá el problema al administrador de Registro de compras.'];
+  case 'auth/account-exists-with-different-credential':case 'auth/credential-already-in-use':return ['Ya existe una cuenta asociada a ese correo o credencial.','Usá el método de acceso original de esa cuenta. Si no podés ingresar, contactá al administrador.'];
+  case 'auth/user-disabled':return ['La cuenta de acceso está deshabilitada.','Contactá al administrador de Registro de compras.'];
+  case 'auth/too-many-requests':return ['Se realizaron demasiados intentos de acceso.','Esperá unos minutos antes de volver a intentar.'];
+  case 'auth/unauthorized-continue-uri':case 'auth/invalid-api-key':case 'auth/app-not-authorized':return ['No se pudo validar la configuración de acceso.','Comunicá el problema al administrador de Registro de compras.'];
+  default:return ['No se pudo completar el acceso con Google.','Volvé a intentar. Si el problema continúa, abrí el enlace directamente en el navegador y seguí la ayuda de abajo.'];
+ }
+}
+function displayGate(message,login=false,retry=false,options={}){
  cloudReady=false;$('authGate').hidden=false;$('appMain').hidden=true;$('appNav').hidden=true;$('menuToggle').hidden=true;setMenuOpen(false);
- $('authStatus').textContent=message;$('login').hidden=!login;$('retry').hidden=!retry;$('save').disabled=true;$('lsave').disabled=true;
+ $('authStatus').textContent=message;$('authStatus').dataset.state=options.error?'error':'normal';$('login').hidden=!login;$('retry').hidden=!retry;$('save').disabled=true;$('lsave').disabled=true;
+ const hint=login?(options.hint||authDefaultHint):'',warning=login?authBrowserWarning():'';
+ $('authHint').textContent=hint;$('authHint').hidden=!hint;
+ $('authBrowserNote').textContent=warning;$('authBrowserNote').hidden=!warning;
+ $('authHelp').hidden=!login;$('authHelp').open=login&&Boolean(options.error||warning);
+ $('authCopyStatus').hidden=true;$('authCopyStatus').textContent='';
  $('who').textContent=message;$('sessionActions').hidden=!uid;$('importLocal').hidden=true;
 }
+$('authCopyLink').onclick=async()=>{
+ const input=$('authPageLink'),status=$('authCopyStatus');
+ try{
+  if(!navigator.clipboard?.writeText)throw new Error('No clipboard');
+  await navigator.clipboard.writeText(input.value);
+  status.textContent='Enlace copiado. Pegalo en el navegador del dispositivo.';
+ }catch(e){
+  input.focus();input.select();status.textContent='Seleccioná y copiá el enlace manualmente; después pegalo en tu navegador.';
+ }
+ status.hidden=false;
+};
 function clearSession(){
  epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;target='';loading=false;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
@@ -399,10 +479,22 @@ async function openSession(user){
  }catch(e){if(epoch===token){displayGate('No se pudo conectar con tus datos. Volvé a intentar.',false,true);console.error(e.code)}}
 }
 $('login').onclick=async()=>{
- $('login').disabled=true;
- try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}
- catch(e){displayGate('No se pudo iniciar sesión ('+(e.code||'error')+'). Volvé a intentar.',true)}
- finally{$('login').disabled=false}
+ const button=$('login');
+ if(button.disabled||!auth||auth.currentUser)return;
+ if(navigator.onLine===false){displayGate('No hay conexión a internet.',true,false,{error:true,hint:'Conectate a internet y volvé a intentar.'});return}
+ button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Esperando a Google…';
+ $('authStatus').textContent='Completá el acceso en la ventana de Google.';$('authStatus').dataset.state='normal';
+ $('who').textContent=$('authStatus').textContent;
+ $('authHint').textContent='Elegí la cuenta que querés usar. Si aparece un error de estado inicial o la ventana no avanza, cerrá la ventana de Google y seguí la ayuda de abajo.';$('authHint').hidden=false;
+ const warning=authBrowserWarning();$('authBrowserNote').textContent=warning;$('authBrowserNote').hidden=!warning;if(warning)$('authHelp').open=true;
+ try{
+  const provider=new A.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  await A.signInWithPopup(auth,provider);
+  // onAuthStateChanged conserva el acceso por UID y la sincronización existentes.
+ }catch(e){
+  if(!auth.currentUser){const [message,hint]=describeAuthError(e);displayGate(message,true,false,{error:true,hint})}
+ }finally{button.disabled=false;button.removeAttribute('aria-busy');button.textContent='Iniciar sesión con Google'}
 };
 $('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
 $('retry').onclick=()=>{if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate('Iniciá sesión para acceder a tus compras.',true);else location.reload()};
@@ -747,7 +839,7 @@ $('sharedMoveForm').onsubmit=async e=>{e.preventDefault();if(!sharedMoveId||$('s
   const base='https://www.gstatic.com/firebasejs/13.5.1/';
   const [appSDK,authSDK,firestoreSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   A=authSDK;F=firestoreSDK;
-  const app=appSDK.initializeApp(firebaseConfig);auth=A.getAuth(app);db=F.getFirestore(app);
+  const app=appSDK.initializeApp(firebaseConfig);auth=A.getAuth(app);auth.languageCode='es';db=F.getFirestore(app);
   A.onAuthStateChanged(auth,openSession,e=>displayGate('No se pudo verificar la sesión.',false,true));
  }catch(e){displayGate('No se pudo cargar Firebase. Revisá tu conexión y volvé a intentar.',false,true);console.error(e)}
 })();
