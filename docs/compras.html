@@ -123,7 +123,7 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 @media(max-width:430px){.payment-bank-row{gap:6px}.payment-bank-row .picker-button{font-size:.82rem;gap:4px;padding-inline:6px}.payment-bank-row .payment-icon{min-width:22px;font-size:1.15rem}.payment-bank-row #bbtn img,.payment-bank-row #bbtn i{width:26px;height:26px}.payment-bank-row .picker-chevron{font-size:.75rem}}
 #directSharePanel{margin-top:12px}#directShareHint{margin:5px 0}#directLinkManage{min-height:36px;padding:6px 10px;font-size:.85rem;margin-top:5px}
 #myProfile{overflow-wrap:anywhere}#myNameStatus{margin:5px 0}
-</style>
+#visibilityFilterPanel{margin:8px 0}.purchase-hidden{border-left:4px solid var(--mu);opacity:.88}.visibility-note{font-size:.85rem;color:var(--mu);margin:6px 0}#visibilityMigrationStatus{margin:6px 0}</style>
 </head>
 <body>
 <header><b>Registro de compras</b><span id="who" role="status">Conectando con Firebase…</span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
@@ -190,6 +190,7 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 </section>
 
 <section id="his" hidden>
+<div id="visibilityFilterPanel" hidden><label for="visibilityFilter">Estado de la compra</label><select id="visibilityFilter"><option value="active">Activas</option><option value="hidden">Ocultas</option><option value="all">Todas</option></select></div>
 <input id="q" type="search" placeholder="Buscar local" aria-label="Buscar local">
 <div class="two" style="margin:8px 0"><input type="date" id="desde" aria-label="Desde"><input type="date" id="hasta" aria-label="Hasta">
 <select id="fp" aria-label="Filtrar por modo de pago"></select><select id="fb" aria-label="Filtrar por entidad"></select></div>
@@ -207,7 +208,7 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 <p id="catalogStatus" class="mu" role="status">Conectando catálogo compartido…</p><button id="catalogRetry" type="button" hidden>Reintentar catálogo</button><label for="mes2">Comprado en el mes</label><input type="month" id="mes2">
 <select id="fc" aria-label="Filtrar por categoría" style="margin:8px 0"></select><div id="llist"></div>
 </section>
-<section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden><div id="myProfile" class="box"><h2>Mi perfil</h2><b id="myName">Nombre no registrado</b><p id="myNameStatus" class="mu" role="status"></p><button type="button" id="editMyName" disabled>Editar mi nombre</button></div><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Las compras y cuentas de otros usuarios solo se pueden consultar. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
+<section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden><div id="myProfile" class="box"><h2>Mi perfil</h2><b id="myName">Nombre no registrado</b><p id="myNameStatus" class="mu" role="status"></p><button type="button" id="editMyName" disabled>Editar mi nombre</button></div><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Las compras de otros usuarios se pueden consultar, ocultar y restaurar; las cuentas son de solo consulta. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="visibilityMigrationPanel"><p id="visibilityMigrationStatus" class="mu" role="status">Verificación de compras anteriores pendiente.</p><button type="button" id="visibilityMigrate">Verificar compras anteriores</button></div><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
 <section id="vinculados" hidden><h2>Usuarios vinculados</h2><p class="mu">Solo se comparte lo que autorices de forma individual. Tu historial privado no se comparte.</p><p id="shareConnection" class="mu"></p>
 <form id="inviteForm" class="box"><h2>Invitar usuario</h2><label for="inviteEmail">Correo de Google del otro usuario</label><input id="inviteEmail" type="email" maxlength="254" required autocomplete="off"><div class="acts"><button id="inviteSave">Enviar solicitud</button></div><p class="mu">La invitación aparecerá en Usuarios vinculados del destinatario al iniciar sesión con ese correo.</p></form>
 <h2 class="fin-title">Solicitudes recibidas</h2><div id="inviteReceived"></div><h2 class="fin-title">Mis solicitudes</h2><div id="inviteSent"></div><h2 class="fin-title">Vinculaciones</h2><div id="linksList"></div></section>
@@ -229,6 +230,11 @@ const PAGOS=['Efectivo','Débito','Crédito','QR','Transferencia','Billetera'];
 const TODOS=['Itaú','Continental','Sudameris','ueno bank','Familiar','GNB','Atlas','Basa','BNF','Interfisa','Río','Cooperativa','Otra'];
 const DEFAULT_BANKS=TODOS.filter(b=>b!=='Otra').map(nombre=>({nombre,activo:nombre!=='ueno bank',src:''}));
 let data=[],edit=null,pago='',page=0,timer;
+const purchaseHidden=c=>c?.oculta===true;
+const activePurchases=()=>data.filter(c=>!purchaseHidden(c));
+let visibilityBusy=false,visibilityMigrationBusy=false,visibilityMigrationDone=false;
+function visibilityDate(v){try{return v?.toDate().toLocaleString('es-PY')||''}catch{return ''}}
+function visibilityLabel(c){return purchaseHidden(c)?'Oculta'+(c.visibilidadEn?' · '+visibilityDate(c.visibilidadEn):''):'Activa'}
 const gs=n=>'Gs. '+Math.round(n).toLocaleString('es-PY');
 const num=id=>Number($(id).value.replace(/\D/g,''))||0;
 const dia=(k=0)=>{const d=new Date();d.setDate(d.getDate()-k);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -352,7 +358,7 @@ function todos(){
  const m=new Map(),registered=new Set(catalog.map(l=>key(l.nombre)));
  for(const l of catalog)if(l.activo)m.set(key(l.nombre),{...l,shared:true});
  for(const l of locales)if(!registered.has(key(l.nombre)))m.set(key(l.nombre),{...l,legacy:true});
- for(const c of data)if(!m.has(key(c.local)))m.set(key(c.local),{nombre:c.local,cat:'Sin categoría',historical:true});
+ for(const c of activePurchases())if(!m.has(key(c.local)))m.set(key(c.local),{nombre:c.local,cat:'Sin categoría',historical:true});
  return [...m.values()];
 }
 function localChoices(){const retired=new Set(catalog.filter(r=>!r.activo).map(r=>key(r.nombre)));return todos().filter(r=>!retired.has(key(r.nombre))).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))}
@@ -383,7 +389,7 @@ function locView(){
  }
  if(filter&&filter!==lastLocalFilter)localOpenCats.add(filter);
  lastLocalFilter=filter;
- const rows=todos().map(l=>{const g=data.filter(c=>key(c.local)===key(l.nombre)&&c.fecha.startsWith($('mes').value));return{l,n:g.length,t:g.reduce((s,c)=>s+c.monto,0)}}).filter(r=>!filter||r.l.cat===filter).sort((a,b)=>a.l.cat.localeCompare(b.l.cat)||b.t-a.t||a.l.nombre.localeCompare(b.l.nombre));
+ const rows=todos().map(l=>{const g=activePurchases().filter(c=>key(c.local)===key(l.nombre)&&c.fecha.startsWith($('mes').value));return{l,n:g.length,t:g.reduce((s,c)=>s+c.monto,0)}}).filter(r=>!filter||r.l.cat===filter).sort((a,b)=>a.l.cat.localeCompare(b.l.cat)||b.t-a.t||a.l.nombre.localeCompare(b.l.nombre));
  const groups=new Map();
  for(const r of rows){if(!groups.has(r.l.cat))groups.set(r.l.cat,[]);groups.get(r.l.cat).push(r)}
  if(!groups.size){list.replaceChildren(el('p',filter?'No hay locales en esta categoría.':'Todavía no hay locales. Cargá el primero arriba.','mu'));return}
@@ -416,46 +422,68 @@ function locView(){
  if(restoreFocus)restoreFocus.focus({preventScroll:true});
 }
 function render(){locView();
- const m=data.filter(c=>c.fecha.startsWith($('mes').value));
+ const m=activePurchases().filter(c=>c.fecha.startsWith($('mes').value));
  const sum=(a,fn)=>a.reduce((s,c)=>s+fn(c),0);
- $('cards').replaceChildren(...[['Total comprado',sum(m,c=>c.monto),''],['Costo final',sum(m,neto),''],['Ahorro (descuento + reintegro)',sum(m,c=>c.desc+c.rein),'ok'],['Reintegros pendientes (todos)',sum(data.filter(c=>c.est==='p'),c=>c.rein),'warn']].map(([t,v,k])=>{const d=el('div',t,'box');d.append(el('strong',gs(v),k));if(k==='ok'){const tot=sum(m,c=>c.monto);d.append(el('span',ver(tot?v*100/tot:0)+' del total','mu'))}return d}));
+ $('cards').replaceChildren(...[['Total comprado',sum(m,c=>c.monto),''],['Costo final',sum(m,neto),''],['Ahorro (descuento + reintegro)',sum(m,c=>c.desc+c.rein),'ok'],['Reintegros pendientes (todos)',sum(activePurchases().filter(c=>c.est==='p'),c=>c.rein),'warn']].map(([t,v,k])=>{const d=el('div',t,'box');d.append(el('strong',gs(v),k));if(k==='ok'){const tot=sum(m,c=>c.monto);d.append(el('span',ver(tot?v*100/tot:0)+' del total','mu'))}return d}));
  const mods=PAGOS.map(p=>[p,sum(m.filter(c=>c.pago===p),neto)]).filter(x=>x[1]);
  $('modos').replaceChildren(...(mods.length?mods.map(([p,v])=>{const d=el('div',null,'box row');d.append(el('span',p),el('b',gs(v)));return d}):[el('p','Sin compras en este mes. Tocá “+ Registrar” para cargar la primera.','mu')]));
- const locs=[...new Set([...data].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>c.local))];
+ const locs=[...new Set(activePurchases().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>c.local))];
  renderLocalPicker();syncBankOptions();
  $('rec').replaceChildren(...locs.slice(0,3).map(l=>btn(l,()=>{$('local').value=l;showLocalIcon()})));showLocalIcon();
  list();renderFinance()}
 
-function filtered(){
- const q=$('q').value.toLowerCase(),o=$('ord').value;
- return data.filter(c=>c.local.toLowerCase().includes(q)&&(!$('desde').value||c.fecha>=$('desde').value)&&(!$('hasta').value||c.fecha<=$('hasta').value)&&(!$('fp').value||c.pago===$('fp').value)&&(!$('fb').value||c.banco===$('fb').value||($('fb').value==='Otra'&&c.banco&&!bankRecords().some(r=>r.nombre===c.banco))))
+function filtered(forceActive=false){
+ const q=$('q').value.toLowerCase(),o=$('ord').value,mode=forceActive||!isAdminUser()?'active':$('visibilityFilter').value||'active';
+ return data.filter(c=>(mode==='all'||mode==='hidden'&&purchaseHidden(c)||mode==='active'&&!purchaseHidden(c))&&c.local.toLowerCase().includes(q)&&(!$('desde').value||c.fecha>=$('desde').value)&&(!$('hasta').value||c.fecha<=$('hasta').value)&&(!$('fp').value||c.pago===$('fp').value)&&(!$('fb').value||c.banco===$('fb').value||($('fb').value==='Otra'&&c.banco&&!bankRecords().some(r=>r.nombre===c.banco))))
  .sort((a,b)=>o==='m'?b.monto-a.monto:o==='l'?a.local.localeCompare(b.local):(o==='F'?1:-1)*a.fecha.localeCompare(b.fecha))}
 
 function list(){
- const r=filtered(),pages=Math.max(1,Math.ceil(r.length/10));page=Math.min(page,pages-1);
+ const r=filtered(),pages=Math.max(1,Math.ceil(r.length/10));page=Math.min(page,pages-1);$('visibilityFilterPanel').hidden=!isAdminUser();
  const agr=$('agr').getAttribute('aria-pressed')==='true',eb=c=>c.banco||'Sin entidad';
  if(agr)r.sort((a,b)=>eb(a).localeCompare(eb(b))||a.pago.localeCompare(b.pago));
- const titulo=(t,x,fn)=>{const g=r.filter(fn);return el(t,`${x}: ${g.length} ${g.length===1?'compra':'compras'}, ${gs(g.reduce((s,c)=>s+neto(c),0))}`)};
- $('tot').textContent=`${r.length} compras, costo final ${gs(r.reduce((s,c)=>s+neto(c),0))}. Página ${page+1} de ${pages}.`;
+ const titulo=(t,x,fn)=>{const g=r.filter(fn),active=g.filter(c=>!purchaseHidden(c));return el(t,`${x}: ${g.length} ${g.length===1?'compra':'compras'}, costo activo ${gs(active.reduce((s,c)=>s+neto(c),0))}`)};
+ $('tot').textContent=`${r.length} compras${r.some(purchaseHidden)?' · '+r.filter(purchaseHidden).length+' oculta(s)':''}, costo final activo ${gs(r.filter(c=>!purchaseHidden(c)).reduce((s,c)=>s+neto(c),0))}. Página ${page+1} de ${pages}.`; $('copiar').disabled=isAdminUser()&&$('visibilityFilter').value==='hidden';$('copiar').textContent=isAdminUser()&&$('visibilityFilter').value==='all'?'Copiar activas para Excel':'Copiar para Excel';
  $('ant').disabled=!page;$('sig').disabled=page>=pages-1;
  $('list').replaceChildren(...r.slice(page*10,page*10+10).flatMap((c,i,arr)=>{
   const prev=arr[i-1],nb=!prev||eb(prev)!==eb(c),head=[];
   if(agr&&nb)head.push(titulo('h2',eb(c),x=>eb(x)===eb(c)));
   if(agr&&(nb||prev.pago!==c.pago))head.push(titulo('h3',c.pago,x=>eb(x)===eb(c)&&x.pago===c.pago));
-  const d=el('div',null,'box'),h=el('div',null,'row');h.append(el('b',c.local),el('b',gs(c.monto)));
+  const d=el('div',null,purchaseHidden(c)?'box purchase-hidden':'box'),h=el('div',null,'row');h.append(el('b',c.local),el('b',gs(c.monto)));
   d.append(h,el('div',[fmt(c.fecha),c.pago,c.banco].filter(Boolean).join(', '),'mu'));
   if(c.desc)d.append(el('div',`Descuento ${ver(c.dp??deriva(c.desc,c.monto))}: ${gs(c.desc)}`,'ok'));
   if(c.rein)d.append(el('div',`Reintegro ${ver(c.rp??deriva(c.rein,c.monto-c.desc))} ${c.est==='p'?'pendiente':'acreditado'}: ${gs(c.rein)}`,c.est==='p'?'warn':'ok'));
-  const a=el('div',null,'acts');a.append(btn('Editar',()=>load(c)),btn('Compartir',()=>openShare(c.id)));if(!c.tieneCuentas&&!accounts.some(x=>x.compraId===c.id))a.append(btn('Eliminar',()=>ask(c),'bad'));else{d.append(el('div','Compra con cuentas asociadas','mu'));a.append(btn('Ver cuentas',()=>load(c)))}
-  if(c.rein&&c.est==='p')a.append(btn('Acreditado',async()=>{const {id,...x}=c;try{await persist(id,{...x,est:'a'});msg('Reintegro acreditado')}catch(e){msg('No se pudo guardar. Probá de nuevo.','bad')}}));
+  const a=el('div',null,'acts');
+  if(purchaseHidden(c)){d.append(el('div',visibilityLabel(c),'visibility-note'));if(c.tieneCuentas)d.append(el('div','Sus cuentas y copias compartidas se conservan.','mu'))}
+  else{a.append(btn('Editar',()=>load(c)),btn('Compartir',()=>openShare(c.id)));if(c.tieneCuentas||accounts.some(x=>x.compraId===c.id)){d.append(el('div','Compra con cuentas asociadas','mu'));a.append(btn('Ver cuentas',()=>load(c)))}
+   if(c.rein&&c.est==='p')a.append(btn('Acreditado',async()=>{const {id,...x}=c;try{await persist(id,{...x,est:'a'});msg('Reintegro acreditado')}catch(e){msg('No se pudo guardar. Probá de nuevo.','bad')}}));
+  }
+  if(isAdminUser()){const v=btn(purchaseHidden(c)?'Restaurar compra':'Ocultar compra',()=>requestVisibility(uid,c,!purchaseHidden(c)),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v)}
   d.append(a);return[...head,d]}))}
 
-function load(c){reset();edit=c.id;$('ft').textContent='Editar compra';
+function load(c){if(purchaseHidden(c))return msg('Restaurá la compra antes de editarla.','warn');reset();edit=c.id;$('ft').textContent='Editar compra';
  $('fecha').value=c.fecha;$('local').value=c.local;showLocalIcon();$('monto').value=c.monto.toLocaleString('es-PY');
  $('desc').value=String((c.dp??deriva(c.desc,c.monto))||'').replace('.',',');$('rein').value=String((c.rp??deriva(c.rein,c.monto-c.desc))||'').replace('.',',');$('est').value=c.est;setPago(c.pago);
  setBankSelection(c.banco);calc();showLinked();$('accountAccordion').open=accounts.some(x=>x.compraId===c.id);renderDirectShare();go('new')}
-function ask(c){if(c.tieneCuentas||accounts.some(x=>x.compraId===c.id))return msg('La compra tiene cuentas asociadas y no puede eliminarse.','warn');$('dq').textContent=`¿Eliminar la compra en ${c.local} del ${fmt(c.fecha)} por ${gs(c.monto)}?`;
- $('si').onclick=async()=>{$('dlg').close();try{await persist(c.id,null);if(edit===c.id)reset();msg('Compra eliminada')}catch(e){msg('No se pudo eliminar. Probá de nuevo.','bad')}};$('dlg').showModal()}
+async function setPurchaseVisibility(owner,id,hidden){
+ const actor=requireCloud();if(!isAdminUser()||typeof hidden!=='boolean')failure('Solo el administrador puede cambiar la visibilidad.');
+ const r=ref('compras',id,owner);
+ return F.runTransaction(db,async t=>{
+  if(auth.currentUser?.uid!==actor||!isAdminUser())failure('Sesión cambiada.');
+  const s=await t.get(r);if(!s.exists())failure('La compra ya no existe.');
+  if(purchaseHidden(s.data())===hidden)return false;
+  t.update(r,{oculta:hidden,visibilidadPor:actor,visibilidadEn:F.serverTimestamp()});return true
+ });
+}
+async function requestVisibility(owner,c,hidden,p=null){
+ if(!isAdminUser()||!cloudReady||visibilityBusy)return;
+ const warning=hidden?' No aparecerá en el historial activo ni en los totales. Las cuentas, pagos y copias compartidas existentes se conservarán; no se cancela ninguna deuda.':' Volverá al historial y a los totales activos.';
+ if(!confirm((hidden?'¿Ocultar':'¿Restaurar')+' la compra en '+c.local+' del '+fmt(c.fecha)+' por '+gs(c.monto)+'?'+warning))return;
+ const token=epoch;visibilityBusy=true;list();
+ try{await setPurchaseVisibility(owner,c.id,hidden);if(epoch===token){if(hidden&&owner===uid&&edit===c.id)reset();msg(hidden?'Compra ocultada. Podés restaurarla.':'Compra restaurada.');}}
+ catch(e){if(epoch===token)msg(finError(e),'bad')}
+ finally{if(epoch===token){visibilityBusy=false;list();if(p&&$('adminInspect').open)await inspectAdmin(p)}}
+}
+$('visibilityFilter').onchange=()=>{page=0;list()};
 
 let purchaseSaving=false;
 $('f').onsubmit=async e=>{e.preventDefault();if($('save').disabled||purchaseSaving)return;
@@ -496,7 +524,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v)
 $('agr').onclick=()=>{$('agr').setAttribute('aria-pressed',$('agr').getAttribute('aria-pressed')!=='true');page=0;list()};
 $('ant').onclick=()=>{page--;list()};$('sig').onclick=()=>{page++;list()};
 $('limpiar').onclick=reset;$('no').onclick=()=>$('dlg').close();$('mes').oninput=render;
-$('copiar').onclick=async()=>{const t=['Fecha\tLocal\tMonto\tPago\tEntidad\tDescuento\tDescuento %\tReintegro\tReintegro %\tEstado\tCosto final',...filtered().map(c=>[fmt(c.fecha),c.local.replace(/^[=+\-@]/,"'$&"),c.monto,c.pago,c.banco,c.desc,ver(c.dp??deriva(c.desc,c.monto)),c.rein,ver(c.rp??deriva(c.rein,c.monto-c.desc)),c.rein?(c.est==='p'?'Pendiente':'Acreditado'):'',neto(c)].join('\t'))].join('\n');
+$('copiar').onclick=async()=>{if(isAdminUser()&&$('visibilityFilter').value==='hidden')return;const t=['Fecha\tLocal\tMonto\tPago\tEntidad\tDescuento\tDescuento %\tReintegro\tReintegro %\tEstado\tCosto final',...filtered(true).map(c=>[fmt(c.fecha),c.local.replace(/^[=+\-@]/,"'$&"),c.monto,c.pago,c.banco,c.desc,ver(c.dp??deriva(c.desc,c.monto)),c.rein,ver(c.rp??deriva(c.rein,c.monto-c.desc)),c.rein?(c.est==='p'?'Pendiente':'Acreditado'):'',neto(c)].join('\t'))].join('\n');
  try{await navigator.clipboard.writeText(t);msg('Copiado. Pegalo en Excel.')}catch(e){$('txt').hidden=false;$('txt').value=t;$('txt').select();msg('Copiá el texto de abajo','warn')}};
 
 CATS.forEach(x=>$('lcat').add(new Option(x,x)));$('fc').add(new Option('Todas las categorías',''));CATS.forEach(x=>$('fc').add(new Option(x,x)));
@@ -541,14 +569,18 @@ function clean(type,c){
 function valid(type,c){return type==='compras'?validPurchase(c):type==='locales'?validLocal(c):type==='personas'?(short(c.nombre,150,1)&&(!c.vinculoId||allowedID(c.vinculoId))):type==='cuentas'?validAccount(c):validLogo(c)}
 function ref(type,id,owner=uid){if(!owner||!collections.includes(type)||!allowedID(id))throw new Error('Registro inválido');return F.doc(db,'usuarios',owner,type,id)}
 function requireCloud(){if(!cloudReady||!uid||!auth.currentUser||auth.currentUser.uid!==uid||!navigator.onLine)throw new Error('Conexión no disponible');return uid}
-function changes(type,v,snap){const c=clean(type,v);if(type==='compras'&&snap.exists()&&snap.data().tieneCuentas)c.tieneCuentas=true;if(!valid(type,c))throw new Error('Datos inválidos');return {...c,creadoEn:snap.exists()?snap.data().creadoEn:F.serverTimestamp(),actualizadoEn:F.serverTimestamp()}}
+function changes(type,v,snap){const c=clean(type,v);if(type==='compras'){
+ if(snap.exists()&&purchaseHidden(snap.data()))failure('La compra está oculta. El administrador debe restaurarla.');
+ c.oculta=false;
+ if(snap.exists()){const old=snap.data();if(old.tieneCuentas)c.tieneCuentas=true;if(old.visibilidadPor!==undefined)c.visibilidadPor=old.visibilidadPor;if(old.visibilidadEn!==undefined)c.visibilidadEn=old.visibilidadEn}
+ }if(!valid(type,c))throw new Error('Datos inválidos');return {...c,creadoEn:snap.exists()?snap.data().creadoEn:F.serverTimestamp(),actualizadoEn:F.serverTimestamp()}}
 async function saveCloud(type,id,value,onlyNew=false){
  const owner=requireCloud(),r=ref(type,id,owner);
  return F.runTransaction(db,async t=>{
   if(auth.currentUser?.uid!==owner)throw new Error('Sesión cambiada');
   const snap=await t.get(r);
   if(onlyNew&&snap.exists())return false;
-  if(value===null){if(snap.exists()){if(type==='compras'&&snap.data().tieneCuentas)throw new Error('FIN:La compra tiene cuentas asociadas.');t.delete(r)}return true}
+  if(value===null){if(type==='compras')failure('Las compras solo se pueden ocultar desde la administración.');if(snap.exists())t.delete(r);return true}
   t.set(r,changes(type,value,snap));return true
  });
 }
@@ -736,7 +768,7 @@ $('authCopyLink').onclick=async()=>{
  status.hidden=false;
 };
 function clearSession(){
- clearAdmin();purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
+ clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog'])if($(id).open)$(id).close();
  $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
@@ -757,7 +789,7 @@ async function openSession(user){
   startSharing(user,token);startCatalog(user.uid,token);startBankCatalog(user.uid,token);
   const seen=new Set(),online=new Set();let failed=false;
   for(const type of collections){
-   const c=F.collection(db,'usuarios',user.uid,type);
+   const base=F.collection(db,'usuarios',user.uid,type),c=type==='compras'&&!isAdminUser(user)?F.query(base,F.where('oculta','==',false)):base;
    unsubs.push(F.onSnapshot(c,{includeMetadataChanges:true},s=>{
     if(epoch!==token||failed)return;
     if(type==='compras')data=s.docs.map(d=>({...d.data(),id:d.id}));
@@ -771,7 +803,7 @@ async function openSession(user){
       cloudReady=online.size===collections.length&&navigator.onLine;
       $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('menuToggle').hidden=false;$('sessionActions').hidden=false;
       $('who').textContent=(user.email||'Sesión iniciada')+(isAdminUser(user)?' · Administrador':'')+' · '+(cloudReady?'Sincronizado':'Sin conexión, solo lectura');
-      $('save').disabled=!cloudReady||purchaseSaving;refreshCatalogStatus();showImport();render();maybeMigrateCatalog(token);seedBanks(user.uid,token);if($('bdlg').open)grid();
+      $('save').disabled=!cloudReady||purchaseSaving;refreshCatalogStatus();showImport();render();if(isAdminUser(user))renderAdmin();maybeMigrateCatalog(token);seedBanks(user.uid,token);if($('bdlg').open)grid();
     }
    },e=>{if(epoch===token){failed=true;displayGate('No se pudieron leer tus datos. Revisá la conexión o los permisos.',false,true);console.error(e.code)}}));
   }
@@ -806,7 +838,7 @@ const kindName=t=>t==='cobrar'?'Por cobrar':'Por pagar';
 const balance=c=>c.anulada?0:c.importe-c.pagado;
 const accountStatus=(c,today=dia())=>c.anulada?'Anulada':c.pagado===c.importe?'Cancelado':c.vencimiento<today?'Vencido':c.pagado?'Parcial':'Pendiente';
 const personName=id=>people.find(p=>p.id===id)?.nombre||'Persona no disponible';
-const purchaseName=id=>data.find(p=>p.id===id)?.local||'Compra no disponible';
+const purchaseName=id=>{const p=data.find(p=>p.id===id);return p?(p.local+(purchaseHidden(p)?' · Compra oculta':'')):'Compra oculta o no disponible'};
 const finError=e=>e.message?.startsWith('FIN:')?e.message.slice(4):'No se pudo guardar. Revisá la conexión y los permisos.';
 const failure=m=>{throw new Error('FIN:'+m)};
 function validAccount(c){return allowedID(c.compraId)&&accountKinds.includes(c.tipo)&&allowedID(c.personaId)&&money(c.importe)&&c.importe>0&&money(c.pagado)&&c.pagado<=c.importe&&validDate(c.vencimiento)&&(c.ultimoMovimientoId===''||allowedID(c.ultimoMovimientoId))&&typeof c.anulada==='boolean'&&(!c.anulada||!c.pagado)}
@@ -1054,6 +1086,7 @@ async function makeShare(purchaseId,linkId,kind,importe,vencimiento){
   const [p,l]=await Promise.all([t.get(pr),t.get(lr)]);const s=existing?await t.get(sr):null;
   if(!p.exists()||!l.exists())failure('La compra o vinculación ya no existe.');
   const c=p.data(),link=l.data(),peer=linkPeer(link,owner);
+  if(purchaseHidden(c))failure('No se pueden compartir compras ocultas.');
   if(link.estado!=='aceptada'||!(link.emisorUid===owner||link.receptorUid===owner)||!peer||peer===owner)failure('La vinculación no está activa.');
   if(s?.exists()&&(s.data().ownerUid!==owner||s.data().peerUid!==peer||s.data().compraId!==purchaseId||s.data().vinculoId!==linkId))failure('Compra compartida incorrecta.');
   if(s?.exists()&&kind==='solo')failure('Esta compra ya está compartida con esa persona.');
@@ -1105,7 +1138,7 @@ function setPersonLinkOptions(value=$('personLink').value){
  $('personLink').replaceChildren(new Option('Sin vincular',''),...opts);$('personLink').value=value||'';$('personLink').disabled=!shareReady;
 }
 function renderSharing(){
- $('shareConnection').textContent=shareStatus;$('shareConnection2').textContent=shareStatus;$('inviteSave').disabled=!shareReady||!cloudReady;$('shareNew').disabled=!shareReady||!cloudReady||!activeLinks().length||!data.length;
+ $('shareConnection').textContent=shareStatus;$('shareConnection2').textContent=shareStatus;$('inviteSave').disabled=!shareReady||!cloudReady;$('shareNew').disabled=!shareReady||!cloudReady||!activeLinks().length||!activePurchases().length;
  const incoming=links.filter(l=>l.estado==='pendiente'&&l.emisorUid!==uid&&l.destinoEmail===auth?.currentUser?.email),outgoing=links.filter(l=>l.emisorUid===uid&&l.estado==='pendiente');
  function inviteCard(l,received){
   const b=el('div',null,'box shared-notice');b.append(el('b',linkLabel(l)),el('div',received?'Quiere vincularse contigo':'Solicitud pendiente','mu'));const a=el('div',null,'acts');
@@ -1126,7 +1159,7 @@ function renderSharing(){
  $('sharedAccountList').replaceChildren(...(sharedAccounts.length?sharedAccounts.map(sharedAccountCard):[blank('Sin cuentas compartidas.')]));
  $('sharedPurchaseList').replaceChildren(...(sharedPurchases.length?sharedPurchases.map(p=>{
   const b=el('div',null,'box shared-card'),r=el('div',null,'row');r.append(el('b',p.local),el('b',gs(p.monto)));b.append(r,el('div',fmt(p.fecha)+' · '+(p.ownerUid===uid?'Compartida por mí':'Compartida conmigo'),'mu'),el('div','Usuario: '+linkLabel(links.find(l=>l.id===p.vinculoId)),'mu'),el('div','Costo final '+gs(p.costoFinal)));
-  if(p.ownerUid===uid){const a=el('div',null,'acts'),pur=data.find(c=>c.id===p.compraId);if(pur)a.append(btn('Ver compra original',()=>load(pur)));if(activeLinks().some(l=>l.id===p.vinculoId))a.append(sButton('Agregar cuenta',()=>openShare(p.compraId,p.vinculoId)));b.append(a)}
+  if(p.ownerUid===uid){const a=el('div',null,'acts'),pur=data.find(c=>c.id===p.compraId);if(pur&&!purchaseHidden(pur)){a.append(btn('Ver compra original',()=>load(pur)));if(activeLinks().some(l=>l.id===p.vinculoId))a.append(sButton('Agregar cuenta',()=>openShare(p.compraId,p.vinculoId)))}else b.append(el('div','Compra original oculta o no disponible. La copia y las cuentas existentes se conservan.','mu'));b.append(a)}
   return b
  }):[blank('Sin compras compartidas.')]));
 }
@@ -1157,8 +1190,9 @@ function sharedAccountCard(c){
 function openShare(purchaseId=null,linkId=null){
  if(!shareReady||!cloudReady)return msg('Esperá la sincronización de vinculaciones.','warn');
  if(!activeLinks().length)return msg('Primero aceptá una vinculación de usuario.','warn');
- if(!data.length)return msg('Primero registrá una compra.','warn');
- $('sharePurchase').replaceChildren(...[...data].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>new Option(fmt(c.fecha)+' · '+c.local+' · '+gs(c.monto),c.id)));
+ if(!activePurchases().length)return msg('Primero registrá una compra activa.','warn');
+ if(purchaseId&&!activePurchases().some(p=>p.id===purchaseId))return msg('La compra no está activa.','warn');
+ $('sharePurchase').replaceChildren(...activePurchases().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>new Option(fmt(c.fecha)+' · '+c.local+' · '+gs(c.monto),c.id)));
  $('shareLink').replaceChildren(...activeLinks().map(l=>new Option(linkLabel(l),l.id)));
  if(purchaseId)$('sharePurchase').value=purchaseId;if(linkId)$('shareLink').value=linkId;
  $('shareKind').value='solo';$('shareAmountFields').hidden=true;$('shareAmount').required=false;$('shareDue').required=false;$('shareAmount').value='';$('shareDue').value=dia();$('shareError').hidden=true;$('shareSave').disabled=false;$('shareDialog').showModal()
@@ -1254,7 +1288,7 @@ function startAdmin(user,token){
 function adminName(p){return p?displayProfileName(p)||p.email||'Usuario sin nombre':'Usuario sin nombre'}
 function renderAdmin(){
  if(!uid||!isAdminUser()){$('adminDirectory').hidden=true;return}
- $('adminDirectory').hidden=false;
+ $('adminDirectory').hidden=false;$('visibilityMigrate').disabled=!adminOnline||!cloudReady||visibilityMigrationBusy;$('visibilityMigrate').hidden=visibilityMigrationDone;
  const q=key($('adminSearch').value),rows=adminProfiles.filter(p=>key(displayProfileName(p)+' '+(p.email||'')).includes(q)).sort((a,b)=>adminName(a).localeCompare(adminName(b)));
  $('adminStatus').textContent=(adminOnline?adminProfiles.length+' usuarios registrados en el directorio · '+rows.length+' encontrados':'Cargando directorio o sin conexión; acciones deshabilitadas.');
  $('adminUsers').replaceChildren(...(rows.length?rows.map(p=>{
@@ -1275,6 +1309,27 @@ async function changeAdminBlock(p,value){
  catch(e){if(epoch===token)msg('No se pudo cambiar el acceso. '+(e.code||''),'bad')}
  finally{if(epoch===token){adminBusy=false;renderAdmin()}}
 }
+async function normalizeHistoricalVisibility(){
+ const actor=requireCloud();if(!isAdminUser())failure('Solo el administrador puede verificar el historial.');
+ const parents=(await F.getDocsFromServer(F.collection(db,'usuarios'))).docs;
+ let normalized=0,total=0;for(const parent of parents){
+  if(auth.currentUser?.uid!==actor||!isAdminUser())failure('Sesión cambiada.');
+  const purchases=(await F.getDocsFromServer(F.collection(db,'usuarios',parent.id,'compras'))).docs;
+  total+=purchases.length;
+  for(const p of purchases){if(typeof p.data().oculta==='boolean')continue;
+   const changed=await F.runTransaction(db,async t=>{if(auth.currentUser?.uid!==actor||!isAdminUser())failure('Sesión cambiada.');const r=ref('compras',p.id,parent.id),s=await t.get(r);if(!s.exists()||typeof s.data().oculta==='boolean')return false;t.update(r,{oculta:false});return true});
+   if(changed)normalized++;
+  }
+ }
+ return {users:parents.length,total,normalized}
+}
+$('visibilityMigrate').onclick=async()=>{
+ if(visibilityMigrationBusy||!isAdminUser()||!cloudReady)return;
+ const token=epoch;visibilityMigrationBusy=true;renderAdmin();$('visibilityMigrationStatus').textContent='Verificando compras anteriores, sin modificar importes ni cuentas…';
+ try{const m=await normalizeHistoricalVisibility();if(epoch===token){visibilityMigrationDone=true;$('visibilityMigrationStatus').textContent='Historial verificado · '+m.users+' usuarios · '+m.total+' compras · '+m.normalized+' normalizadas.';msg('Historial verificado')}}
+ catch(e){if(epoch===token)$('visibilityMigrationStatus').textContent='No se completó la verificación. Reintentá. '+(e.code||'')}
+ finally{if(epoch===token){visibilityMigrationBusy=false;renderAdmin()}}
+};
 function adminDisplayGroup(title,rows,draw){
  const d=el('details');d.open=true;d.append(el('summary',title+' ('+rows.length+')'));
  if(rows.length)for(const item of rows)d.append(draw(item));else d.append(el('p','Sin registros.','mu'));return d
@@ -1286,7 +1341,7 @@ function adminCard(title,amount,lines){
 async function inspectAdmin(p){
  if(!isAdminUser()||!adminOnline)return;
  const seq=++adminDetailSeq,token=epoch;
- $('adminInspectTitle').textContent=adminName(p)+' · Consulta';$('adminInspectBody').replaceChildren();$('adminInspectStatus').textContent='Cargando registros en modo solo lectura…';
+ $('adminInspectTitle').textContent=adminName(p)+' · Consulta';$('adminInspectBody').replaceChildren();$('adminInspectStatus').textContent='Cargando registros…';
  if(!$('adminInspect').open)$('adminInspect').showModal();
  const read=async ref=>(await F.getDocsFromServer(ref)).docs.map(d=>({...d.data(),id:d.id}));
  try{
@@ -1301,14 +1356,15 @@ async function inspectAdmin(p){
   const date=v=>typeof v==='string'&&v?fmt(v):'Sin fecha';
   const ordered=rows=>[...rows].sort((a,b)=>String(b.fecha||b.vencimiento||'').localeCompare(String(a.fecha||a.vencimiento||'')));
   const accountLabel=c=>c.tipo==='cobrar'?'Por cobrar':'Por pagar';
-  const groupPurchase=adminDisplayGroup('Compras privadas',ordered(purchases),c=>adminCard(c.local||'Compra',gs(c.monto),[date(c.fecha)+' · '+(c.pago||''),c.banco?'Entidad: '+c.banco:'','Descuento: '+gs(c.desc||0)+' · Reintegro: '+gs(c.rein||0),'Costo final: '+gs(neto(c))]));
+  const drawPurchase=c=>{const b=adminCard(c.local||'Compra',gs(c.monto),[date(c.fecha)+' · '+(c.pago||''),c.banco?'Entidad: '+c.banco:'','Descuento: '+gs(c.desc||0)+' · Reintegro: '+gs(c.rein||0),'Costo final: '+gs(neto(c)),visibilityLabel(c),c.tieneCuentas?'Con cuentas o copias asociadas':'']);if(purchaseHidden(c))b.classList.add('purchase-hidden');const a=el('div',null,'acts'),v=btn(purchaseHidden(c)?'Restaurar compra':'Ocultar compra',()=>requestVisibility(p.id,c,!purchaseHidden(c),p),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v);b.append(a);return b};
+  const groupPurchase=adminDisplayGroup('Compras activas',ordered(purchases.filter(c=>!purchaseHidden(c))),drawPurchase),groupHidden=adminDisplayGroup('Compras ocultas',ordered(purchases.filter(purchaseHidden)),drawPurchase);groupHidden.open=false;
   const groupAccounts=adminDisplayGroup('Cuentas privadas',accts,c=>adminCard(accountLabel(c)+' · '+shop(c.compraId),gs(c.importe),['Vencimiento: '+date(c.vencimiento)+' · '+accountStatus(c),'Pagado: '+gs(c.pagado)+' · Saldo: '+gs(balance(c)),'Contraparte privada']));
   const groupMoves=adminDisplayGroup('Movimientos privados',ordered(moves),m=>adminCard(shop(m.compraId),gs(m.importe),[date(m.fecha)+' · '+(m.medio||''),m.nota]));
   const groupShared=adminDisplayGroup('Compras compartidas',ordered(sp),c=>adminCard(c.local||'Compra compartida',gs(c.monto),[date(c.fecha),'Costo final: '+gs(c.costoFinal)]));
   const groupSharedAccounts=adminDisplayGroup('Cuentas compartidas',sc,c=>adminCard((c.acreedorUid===p.id?'Por cobrar':'Por pagar')+' · '+sharedShopName(c.compartidaId),gs(c.importe),['Estado: '+c.estado+' · Vencimiento: '+date(c.vencimiento),'Pagado: '+gs(c.pagado)+' · Saldo: '+gs(Math.max(0,c.importe-c.pagado))]));
   const groupSharedMoves=adminDisplayGroup('Movimientos compartidos',ordered(sm),m=>adminCard('Movimiento compartido',gs(m.importe),[date(m.fecha)+' · '+(m.medio||''),'Estado: '+m.estado,m.nota]));
-  $('adminInspectStatus').textContent='Solo lectura · '+purchases.length+' compras privadas · '+accts.length+' cuentas privadas';
-  $('adminInspectBody').replaceChildren(groupPurchase,groupAccounts,groupMoves,groupShared,groupSharedAccounts,groupSharedMoves);
+  $('adminInspectStatus').textContent='Consulta y visibilidad · '+purchases.filter(c=>!purchaseHidden(c)).length+' compras activas · '+purchases.filter(purchaseHidden).length+' ocultas · '+accts.length+' cuentas privadas';
+  $('adminInspectBody').replaceChildren(groupPurchase,groupHidden,groupAccounts,groupMoves,groupShared,groupSharedAccounts,groupSharedMoves);
  }catch(e){if(epoch===token&&seq===adminDetailSeq)$('adminInspectStatus').textContent='No se pudo consultar los registros. Revisá la conexión o los permisos.';console.error(e.code||e.message)}
 }
 $('adminSearch').oninput=renderAdmin;
