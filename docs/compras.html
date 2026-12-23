@@ -76,6 +76,19 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 #authHelp input{font-size:.85rem;min-height:42px}
 #authHelp button{min-height:44px;margin-top:8px}
 #authCopyStatus{margin:6px 0 0}
+#llist .local-category{border:1px solid var(--ln);border-radius:12px;margin:0 0 10px;background:var(--bg);overflow:hidden}
+#llist .local-category>summary{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:10px;min-height:58px;padding:10px 12px;cursor:pointer;list-style:none;background:var(--panel);color:var(--tx)}
+#llist .local-category>summary::-webkit-details-marker{display:none}
+#llist .local-category>summary::after{content:'▸';font-size:1.15rem;color:var(--mu)}
+#llist .local-category[open]>summary{border-bottom:1px solid var(--ln)}
+#llist .local-category[open]>summary::after{content:'▾'}
+#llist .local-category>summary:focus-visible{outline-offset:-3px}
+#llist .local-category-icon{position:static;transform:none;font-size:1.3rem;width:auto}
+#llist .local-category-title{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}
+#llist .local-category-total{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#llist .local-category-body{padding:10px}
+#llist .local-category-body>.box:last-child{margin-bottom:0}
+@media(max-width:380px){#llist .local-category>summary{gap:7px;padding:10px 8px}#llist .local-category-total{font-size:.92rem}}
 </style>
 </head>
 <body>
@@ -224,15 +237,50 @@ $('local').addEventListener('input',showLocalIcon);$('local').addEventListener('
 function todos(){const m=new Map();locales.forEach(l=>m.set(key(l.nombre),l));data.forEach(c=>{if(!m.has(key(c.local)))m.set(key(c.local),{nombre:c.local,cat:'Sin categoría'})});return[...m.values()]}
 async function putLocal(id,v){await saveCloud('locales',id,v)}
 function lreset(){led=null;$('lf').reset();$('lt').textContent='Nuevo local'}
+const localOpenCats=new Set();
+let lastLocalFilter='';
+function resetLocalAccordion(){
+ localOpenCats.clear();lastLocalFilter='';$('fc').value='';$('llist').replaceChildren();
+}
 function locView(){
  $('mes2').value=$('mes').value;
- const rows=todos().map(l=>{const g=data.filter(c=>key(c.local)===key(l.nombre)&&c.fecha.startsWith($('mes').value));return{l,n:g.length,t:g.reduce((s,c)=>s+c.monto,0)}}).filter(r=>!$('fc').value||r.l.cat===$('fc').value).sort((a,b)=>a.l.cat.localeCompare(b.l.cat)||b.t-a.t||a.l.nombre.localeCompare(b.l.nombre));
- $('llist').replaceChildren(...(rows.length?rows.flatMap((r,i)=>{
-  const d=el('div',null,'box'),h=el('div',null,'row'),a=el('div',null,'acts');h.append(el('b',r.l.nombre),el('b',gs(r.t)));
-  a.append(btn('Editar',()=>{led=r.l;$('lt').textContent='Editar local';$('lname').value=r.l.nombre;$('lcat').value=r.l.cat;$('lf').scrollIntoView()}));
-  if(r.l.id)a.append(btn('Eliminar',()=>{$('dq').textContent=`¿Eliminar el local ${r.l.nombre}? Sus compras no se borran y, si tiene, seguirá en la lista sin categoría.`;$('si').onclick=async()=>{$('dlg').close();try{await putLocal(r.l.id,null);lreset();msg('Local eliminado')}catch(e){msg('No se pudo eliminar','bad')}};$('dlg').showModal()},'bad'));
-  d.append(h,el('div',`${r.n} ${r.n===1?'compra':'compras'} en el mes`,'mu'),a);
-  return i&&rows[i-1].l.cat===r.l.cat?[d]:[el('h2',`${r.l.cat}: ${gs(rows.filter(x=>x.l.cat===r.l.cat).reduce((s,x)=>s+x.t,0))}`),d]}):[el('p','Todavía no hay locales. Cargá el primero arriba.','mu')]))}
+ const list=$('llist'),filter=$('fc').value;
+ let focusedCat=null;
+ // Conserva las categorías abiertas al cambiar el mes o recibir datos de Firebase.
+ for(const group of list.querySelectorAll('details.local-category')){
+  const cat=group.dataset.cat;
+  if(group.open)localOpenCats.add(cat);else localOpenCats.delete(cat);
+  if(group.firstElementChild===document.activeElement)focusedCat=cat;
+ }
+ if(filter&&filter!==lastLocalFilter)localOpenCats.add(filter);
+ lastLocalFilter=filter;
+ const rows=todos().map(l=>{const g=data.filter(c=>key(c.local)===key(l.nombre)&&c.fecha.startsWith($('mes').value));return{l,n:g.length,t:g.reduce((s,c)=>s+c.monto,0)}}).filter(r=>!filter||r.l.cat===filter).sort((a,b)=>a.l.cat.localeCompare(b.l.cat)||b.t-a.t||a.l.nombre.localeCompare(b.l.nombre));
+ const groups=new Map();
+ for(const r of rows){if(!groups.has(r.l.cat))groups.set(r.l.cat,[]);groups.get(r.l.cat).push(r)}
+ if(!groups.size){list.replaceChildren(el('p',filter?'No hay locales en esta categoría.':'Todavía no hay locales. Cargá el primero arriba.','mu'));return}
+ let restoreFocus=null;
+ const sections=[...groups].map(([cat,items])=>{
+  const group=el('details',null,'local-category');group.dataset.cat=cat;group.open=localOpenCats.has(cat);
+  const summary=el('summary'),icon=el('span',LOCAL_ICONS[cat]||LOCAL_ICONS['Sin categoría'],'local-category-icon');
+  icon.setAttribute('aria-hidden','true');
+  const title=el('span',null,'local-category-title');
+  title.append(el('b',cat),el('span',items.length+' '+(items.length===1?'local':'locales'),'mu'));
+  summary.append(icon,title,el('span',gs(items.reduce((s,r)=>s+r.t,0)),'local-category-total'));
+  const body=el('div',null,'local-category-body');
+  for(const r of items){
+   const d=el('div',null,'box'),h=el('div',null,'row'),a=el('div',null,'acts');h.append(el('b',r.l.nombre),el('b',gs(r.t)));
+   a.append(btn('Editar',()=>{led=r.l;$('lt').textContent='Editar local';$('lname').value=r.l.nombre;$('lcat').value=r.l.cat;$('lf').scrollIntoView()}));
+   if(r.l.id)a.append(btn('Eliminar',()=>{$('dq').textContent=`¿Eliminar el local ${r.l.nombre}? Sus compras no se borran y, si tiene, seguirá en la lista sin categoría.`;$('si').onclick=async()=>{$('dlg').close();try{await putLocal(r.l.id,null);lreset();msg('Local eliminado')}catch(e){msg('No se pudo eliminar','bad')}};$('dlg').showModal()},'bad'));
+   d.append(h,el('div',`${r.n} ${r.n===1?'compra':'compras'} en el mes`,'mu'),a);
+   body.append(d);
+  }
+  group.append(summary,body);
+  if(cat===focusedCat)restoreFocus=summary;
+  return group;
+ });
+ list.replaceChildren(...sections);
+ if(restoreFocus)restoreFocus.focus({preventScroll:true});
+}
 function render(){locView();
  const m=data.filter(c=>c.fecha.startsWith($('mes').value));
  const sum=(a,fn)=>a.reduce((s,c)=>s+fn(c),0);
@@ -446,7 +494,7 @@ function clearSession(){
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();if($('bdlg').open)$('bdlg').close();
  $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
- reset();lreset();render();$('sessionActions').hidden=true;
+ reset();lreset();resetLocalAccordion();render();$('sessionActions').hidden=true;
 }
 async function openSession(user){
  clearSession();if(!user){displayGate('Iniciá sesión para acceder a tus compras.',true);return;}
