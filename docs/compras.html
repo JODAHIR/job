@@ -52,12 +52,24 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 @media(max-width:799px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}main{padding-bottom:178px}#msg{bottom:calc(158px + env(safe-area-inset-bottom,0px))}}@media(min-width:800px){nav{max-height:calc(100dvh - 160px)}}.shared-mark{font-size:.8rem;color:var(--navy);font-weight:700}.shared-card{border-left:5px solid #6d28d9}.shared-notice{overflow-wrap:anywhere}.shared-actions{margin-top:8px}
 .bk i.bank-placeholder{font-size:25px;line-height:1}
 .local-field{position:relative}.local-field #local{padding-inline-start:48px}.local-category-icon{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);font-size:23px;line-height:1;pointer-events:none;width:28px;text-align:center}.local-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#menuToggle{display:none!important}
+@media(max-width:799px){
+ #menuToggle:not([hidden]){display:grid!important;place-items:center;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;min-height:58px;border-radius:50%;border:2px solid #fff!important;background:linear-gradient(145deg,#14315c,#1d4ed8)!important;color:#fff!important;box-shadow:0 5px 18px #14213d45;padding:0;z-index:9}
+ #menuGlyph{font-size:29px;line-height:1;font-weight:500}
+ #menuBadge{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:12px;background:#b3261e;border:1px solid #fff;color:white;font-size:11px;line-height:18px;font-weight:700}
+ #appNav:not(.menu-open){display:none!important}
+ #appNav.menu-open{left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));border:1px solid var(--ln);border-radius:16px;padding:10px;gap:6px;box-shadow:0 8px 24px #14213d36;grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(100dvh - 104px);overflow:auto;z-index:8}
+ #appNav button{min-height:44px;font-size:.78rem}
+ main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+ #msg{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
 <header><b>Registro de compras</b><span id="who" role="status">Conectando con Firebase…</span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
 <main id="authGate" aria-label="Acceso"><div class="box"><h2>Acceso a tus compras</h2><p id="authStatus" role="status">Conectando con Firebase…</p><button id="login" type="button" hidden>Iniciar sesión con Google</button><button id="retry" type="button" hidden>Volver a intentar</button></div></main>
 <nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button></nav>
+<button type="button" id="menuToggle" aria-label="Abrir menú" aria-controls="appNav" aria-expanded="false" hidden><span id="menuGlyph" aria-hidden="true">☰</span><span id="menuBadge" aria-hidden="true" hidden></span></button>
 <main id="appMain" hidden>
 <section id="res">
 <label for="mes">Mes</label><input type="month" id="mes">
@@ -135,7 +147,21 @@ const neto=c=>c.monto-c.desc-c.rein;
 function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
 function btn(x,fn,c){const b=el('button',x,c);b.type='button';b.onclick=fn;return b}
 function msg(x,c='ok'){const m=$('msg');m.textContent=x;m.className=c;m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,4000)}
-function go(v){for(const s of ['res','new','his','loc','cobrar','pagar','personas','vinculados','compartidas'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+const mobileMenuMedia=window.matchMedia('(max-width:799px)');
+let menuPending=0;
+function labelMenu(open){$('menuToggle').setAttribute('aria-label',(open?'Cerrar menú':'Abrir menú')+(menuPending?' · '+menuPending+' notificaciones pendientes':''))}
+function setMenuOpen(open,restoreFocus=false){
+ const nav=$('appNav'),toggle=$('menuToggle');
+ const active=!!open&&mobileMenuMedia.matches&&!nav.hidden&&!toggle.hidden;
+ nav.classList.toggle('menu-open',active);toggle.setAttribute('aria-expanded',String(active));$('menuGlyph').textContent=active?'×':'☰';labelMenu(active);
+ if(!active&&restoreFocus&&mobileMenuMedia.matches&&!toggle.hidden)toggle.focus({preventScroll:true})
+}
+function setMenuBadge(n){menuPending=Math.max(0,n);$('menuBadge').textContent=menuPending>99?'99+':String(menuPending);$('menuBadge').hidden=!menuPending;labelMenu($('menuToggle').getAttribute('aria-expanded')==='true')}
+$('menuToggle').addEventListener('click',()=>setMenuOpen($('menuToggle').getAttribute('aria-expanded')!=='true'));
+document.addEventListener('pointerdown',e=>{if($('menuToggle').getAttribute('aria-expanded')==='true'&&!$('appNav').contains(e.target)&&!$('menuToggle').contains(e.target))setMenuOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menuToggle').getAttribute('aria-expanded')==='true'){e.preventDefault();setMenuOpen(false,true)}});
+mobileMenuMedia.addEventListener('change',()=>setMenuOpen(false));
+function go(v){for(const s of ['res','new','his','loc','cobrar','pagar','personas','vinculados','compartidas'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));setMenuOpen(false,$('appNav').contains(document.activeElement));scrollTo(0,0)}
 let logos={},loading=false,target='';
 function face(b){const s=logos[b];if(s&&s.startsWith('data:image/')){const i=el('img');i.src=s;i.alt='';return i}const t=el('i',b?b.slice(0,2).toUpperCase():'🏦',b?'':'bank-placeholder');t.setAttribute('aria-hidden','true');return t}
 function showBank(){const b=$('banco').value;$('bbtn').replaceChildren(face(b),el('span',b||'Elegir entidad'))}
@@ -331,7 +357,7 @@ $('importLocal').onclick=async()=>{
  finally{importing=false;$('importLocal').disabled=false;showImport()}
 };
 function displayGate(message,login=false,retry=false){
- cloudReady=false;$('authGate').hidden=false;$('appMain').hidden=true;$('appNav').hidden=true;
+ cloudReady=false;$('authGate').hidden=false;$('appMain').hidden=true;$('appNav').hidden=true;$('menuToggle').hidden=true;setMenuOpen(false);
  $('authStatus').textContent=message;$('login').hidden=!login;$('retry').hidden=!retry;$('save').disabled=true;$('lsave').disabled=true;
  $('who').textContent=message;$('sessionActions').hidden=!uid;$('importLocal').hidden=true;
 }
@@ -364,7 +390,7 @@ async function openSession(user){
     if(!s.metadata.fromCache){seen.add(type);online.add(type)}else online.delete(type);
     if(seen.size===collections.length){
       cloudReady=online.size===collections.length&&navigator.onLine;
-      $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('sessionActions').hidden=false;
+      $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('menuToggle').hidden=false;$('sessionActions').hidden=false;
       $('who').textContent=(user.email||'Sesión iniciada')+' · '+(cloudReady?'Sincronizado':'Sin conexión, solo lectura');
       $('save').disabled=!cloudReady;$('lsave').disabled=!cloudReady;showImport();render();
     }
@@ -665,7 +691,7 @@ function renderSharing(){
   return b
  }):[blank('Todavía no hay vinculaciones.')]));
  const count=sharedAccounts.filter(c=>c.estado==='pendiente'&&c.peerUid===uid).length+sharedMoves.filter(m=>m.estado==='pendiente'&&m.propuestoPor!==uid).length;
- const nav=document.querySelector('nav button[data-v="vinculados"]'),sharedNav=document.querySelector('nav button[data-v="compartidas"]');if(nav)nav.textContent=incoming.length?'Vinculados ('+incoming.length+')':'Vinculados';if(sharedNav)sharedNav.textContent=count?'Compartidas ('+count+')':'Compartidas';
+ const nav=document.querySelector('nav button[data-v="vinculados"]'),sharedNav=document.querySelector('nav button[data-v="compartidas"]');if(nav)nav.textContent=incoming.length?'Vinculados ('+incoming.length+')':'Vinculados';if(sharedNav)sharedNav.textContent=count?'Compartidas ('+count+')':'Compartidas';setMenuBadge(incoming.length+count);
  setPersonLinkOptions();
  $('sharedAccountList').replaceChildren(...(sharedAccounts.length?sharedAccounts.map(sharedAccountCard):[blank('Sin cuentas compartidas.')]));
  $('sharedPurchaseList').replaceChildren(...(sharedPurchases.length?sharedPurchases.map(p=>{
