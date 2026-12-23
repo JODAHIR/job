@@ -51,6 +51,7 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 .fin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.fin-grid .box{margin:0}.fin-card{border-left:5px solid var(--navy)}.fin-draft{margin-top:12px;border:1px solid var(--ln);border-radius:12px;padding:12px}.fin-draft label{font-size:.9rem}.fin-dialog{width:94%;max-width:510px;max-height:90dvh;overflow:auto}.fin-dialog textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px;font:inherit}.fin-tag{font-weight:700;font-size:.85rem}.fin-title{margin-top:22px}.fin-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fin-filter label{margin-top:6px;font-size:.85rem}
 @media(max-width:799px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}main{padding-bottom:178px}#msg{bottom:calc(158px + env(safe-area-inset-bottom,0px))}}@media(min-width:800px){nav{max-height:calc(100dvh - 160px)}}.shared-mark{font-size:.8rem;color:var(--navy);font-weight:700}.shared-card{border-left:5px solid #6d28d9}.shared-notice{overflow-wrap:anywhere}.shared-actions{margin-top:8px}
 .bk i.bank-placeholder{font-size:25px;line-height:1}
+.local-field{position:relative}.local-field #local{padding-inline-start:48px}.local-category-icon{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);font-size:23px;line-height:1;pointer-events:none;width:28px;text-align:center}.local-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -70,7 +71,7 @@ nav button[aria-current=page]{background:#1d4ed8!important;color:#fff!important;
 <h2 id="ft">Nueva compra</h2>
 <label for="fecha">Fecha</label><input type="date" id="fecha">
 <div class="chips" style="margin-top:8px"><button type="button" data-d="0">Hoy</button><button type="button" data-d="1">Ayer</button></div>
-<label for="local">Local</label><input id="local" list="locs" autocomplete="off" placeholder="Nombre del comercio"><datalist id="locs"></datalist>
+<label for="local">Local</label><div class="local-field"><span class="local-category-icon" id="localIcon" aria-hidden="true">🏪</span><input id="local" list="locs" autocomplete="off" placeholder="Nombre del comercio" aria-describedby="localCategoryDesc"><span id="localCategoryDesc" class="local-sr">Sin categoría</span></div><datalist id="locs"></datalist>
 <div class="chips" id="rec" style="margin-top:8px"></div>
 <label for="monto">Monto (Gs.)</label><input id="monto" inputmode="numeric" placeholder="0">
 <fieldset><legend>Modo de pago</legend><div class="chips" id="pago"></div></fieldset>
@@ -148,13 +149,17 @@ const ver=v=>v.toLocaleString('es-PY',{maximumFractionDigits:2})+'%';
 const deriva=(v,b)=>b?+(v*100/b).toFixed(4):0;
 function montos(){const m=num('monto'),d=Math.round(m*pct('desc')/100);return[d,Math.round((m-d)*pct('rein')/100)]}
 function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':''}
-function reset(){edit=null;$('f').reset();$('fecha').value=dia();$('otro').hidden=true;setPago('');$('ft').textContent='Nueva compra';showBank();calc();resetDrafts()}
+function reset(){edit=null;$('f').reset();$('fecha').value=dia();$('otro').hidden=true;setPago('');$('ft').textContent='Nueva compra';showBank();calc();showLocalIcon();resetDrafts()}
 
 async function persist(id,c){await saveCloud('compras',id,c)}
 
 let locales=[],led=null;
 const CATS=['Supermercado','Proveedor','Carnicería','Panadería','Verdulería','Bebidas','Combustible','Farmacia','Otros','Sin categoría'];
 const key=s=>s.trim().toLowerCase();
+const LOCAL_ICONS={'Supermercado':'🛒','Proveedor':'📦','Carnicería':'🥩','Panadería':'🥖','Verdulería':'🥦','Bebidas':'🥤','Combustible':'⛽','Farmacia':'💊','Otros':'🏬','Sin categoría':'🏪'};
+function localCategory(name){return locales.find(l=>key(l.nombre)===key(name))?.cat||'Sin categoría'}
+function showLocalIcon(){const cat=localCategory($('local').value);$('localIcon').textContent=LOCAL_ICONS[cat]||LOCAL_ICONS['Sin categoría'];$('localCategoryDesc').textContent='Categoría: '+cat}
+$('local').addEventListener('input',showLocalIcon);$('local').addEventListener('change',showLocalIcon);
 function todos(){const m=new Map();locales.forEach(l=>m.set(key(l.nombre),l));data.forEach(c=>{if(!m.has(key(c.local)))m.set(key(c.local),{nombre:c.local,cat:'Sin categoría'})});return[...m.values()]}
 async function putLocal(id,v){await saveCloud('locales',id,v)}
 function lreset(){led=null;$('lf').reset();$('lt').textContent='Nuevo local'}
@@ -175,7 +180,7 @@ function render(){locView();
  $('modos').replaceChildren(...(mods.length?mods.map(([p,v])=>{const d=el('div',null,'box row');d.append(el('span',p),el('b',gs(v)));return d}):[el('p','Sin compras en este mes. Tocá “+ Registrar” para cargar la primera.','mu')]));
  const locs=[...new Set([...data].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>c.local))];
  $('locs').replaceChildren(...todos().map(x=>x.nombre).map(l=>{const o=el('option');o.value=l;return o}));
- $('rec').replaceChildren(...locs.slice(0,3).map(l=>btn(l,()=>$('local').value=l)));
+ $('rec').replaceChildren(...locs.slice(0,3).map(l=>btn(l,()=>{$('local').value=l;showLocalIcon()})));showLocalIcon();
  list();renderFinance()}
 
 function filtered(){
@@ -203,7 +208,7 @@ function list(){
   d.append(a);return[...head,d]}))}
 
 function load(c){reset();edit=c.id;$('ft').textContent='Editar compra';
- $('fecha').value=c.fecha;$('local').value=c.local;$('monto').value=c.monto.toLocaleString('es-PY');
+ $('fecha').value=c.fecha;$('local').value=c.local;showLocalIcon();$('monto').value=c.monto.toLocaleString('es-PY');
  $('desc').value=String((c.dp??deriva(c.desc,c.monto))||'').replace('.',',');$('rein').value=String((c.rp??deriva(c.rein,c.monto-c.desc))||'').replace('.',',');$('est').value=c.est;setPago(c.pago);
  const known=!c.banco||BANCOS.includes(c.banco);$('banco').value=known?c.banco:'Otra';$('otro').hidden=$('banco').value!=='Otra';$('otro').value=known?'':c.banco;showBank();calc();showLinked();go('new')}
 function ask(c){if(c.tieneCuentas||accounts.some(x=>x.compraId===c.id))return msg('La compra tiene cuentas asociadas y no puede eliminarse.','warn');$('dq').textContent=`¿Eliminar la compra en ${c.local} del ${fmt(c.fecha)} por ${gs(c.monto)}?`;
