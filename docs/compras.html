@@ -309,10 +309,24 @@ dialog .fin-title{margin-top:20px}
 .idle-countdown{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:12px;line-height:1.4;font-size:.88rem}
 .idle-countdown strong{font-size:1.45rem;font-variant-numeric:tabular-nums}
 @media(max-width:365px){#accountAccordion>summary .account-summary-title{flex-basis:140px}#accountSummary{max-width:50%}}
+/* Navegación y registro de movimientos compartidos. */
+header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
+#pageTitle{grid-area:title;font-size:clamp(1.12rem,2vw,1.35rem);font-weight:750;letter-spacing:-.035em;line-height:1.3;margin:0}
+#newPurchaseFab:not([hidden]){display:grid;place-items:center;position:fixed;right:calc(82px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:56px;height:56px;min-height:56px;border-radius:50%;border:2px solid var(--bg);background:#147543;color:#fff;box-shadow:var(--float-shadow);padding:0;z-index:10;font-size:2rem;font-weight:550;line-height:1}
+#newPurchaseFab:not(:disabled):hover{background:#106138;border-color:var(--bg)}
+#sharedMoveBankDialog{max-width:560px}
+#sharedMoveDetail{padding:10px 12px;background:var(--panel);border-radius:10px}
+#sharedMoveBankBtn{min-height:48px}
+#sharedMoveBankOtherPanel label{margin-top:8px}
+#sharedMoveForm .two{margin-bottom:0}
+#sharedMoveReceipt{font-variant-numeric:tabular-nums}
+.shared-payment-details{display:grid;gap:3px;margin-top:6px;overflow-wrap:anywhere}
+@media(min-width:800px){#newPurchaseFab:not([hidden]){right:calc(18px + env(safe-area-inset-right,0px))}#appMain{padding-bottom:90px}}
+@media(max-width:430px){#sharedMoveForm .two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header><b>Registro de compras</b><span id="who" role="status">Conectando con Firebase…</span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
+<header><h1 id="pageTitle">Registro de compras</h1><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
 <main id="authGate" aria-label="Acceso"><div class="box">
 <h2>Acceso a tus compras</h2>
 <p id="authStatus" role="status" aria-live="polite">Conectando con Firebase…</p>
@@ -338,6 +352,7 @@ dialog .fin-title{margin-top:20px}
 </div></main>
 <nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button><button data-v="tarjetas">Tarjetas</button></nav>
 <button type="button" id="menuToggle" aria-label="Abrir menú" aria-controls="appNav" aria-expanded="false" hidden><span id="menuGlyph" aria-hidden="true">☰</span><span id="menuBadge" aria-hidden="true" hidden></span></button>
+<button type="button" id="newPurchaseFab" aria-label="Agregar compra" title="Agregar compra" hidden><span aria-hidden="true">+</span></button>
 <main id="appMain" hidden>
 <section id="res">
 <label for="mes">Mes</label><input type="month" id="mes">
@@ -413,7 +428,8 @@ dialog .fin-title{margin-top:20px}
 <dialog id="nameDialog" class="fin-dialog" aria-labelledby="nameDialogTitle"><h2 id="nameDialogTitle">Editar nombre</h2><p id="nameDialogEmail" class="mu"></p><form id="nameForm"><label for="customName">Nombre de presentación</label><input id="customName" maxlength="150" required autocomplete="name"><p id="nameError" class="bad" role="alert" hidden></p><div class="acts"><button type="button" id="nameCancel">Cancelar</button><button id="nameSave" type="submit">Guardar nombre</button></div></form></dialog>
 <dialog id="adminInspect" class="fin-dialog"><h2 id="adminInspectTitle">Compras y cuentas del usuario</h2><p id="adminInspectStatus" class="mu" role="status"></p><div id="adminInspectBody"></div><div class="acts"><button id="adminInspectClose" type="button">Cerrar</button></div></dialog>
 <dialog id="shareDialog" class="fin-dialog"><h2>Compartir compra</h2><form id="shareForm"><p id="shareError" class="bad" role="alert" hidden></p><label for="sharePurchase">Elegir mi compra</label><select id="sharePurchase" required></select><label for="shareLink">Usuario vinculado</label><select id="shareLink" required></select><label for="shareKind">Qué compartir</label><select id="shareKind"><option value="solo">Solo datos básicos de compra</option><option value="cobrar">Compra y cuenta por cobrar</option><option value="pagar">Compra y cuenta por pagar</option></select><div id="shareAmountFields" hidden><label for="shareAmount">Importe acordado (Gs.)</label><input id="shareAmount" type="number" min="1" max="1000000000000" step="1" aria-describedby="historyAmountHint"><p class="mu" id="historyAmountHint"></p><button type="button" id="historyUseFinal" class="credit-small">Usar costo final</button><label for="shareDue">Vencimiento</label><input id="shareDue" type="date" aria-describedby="historyDueHint"><p class="mu" id="historyDueHint"></p><button type="button" id="historyUseDue" class="credit-small">Usar fecha calculada</button><p class="mu">La otra persona deberá aceptar esta cuenta. No se crea ni modifica ninguna cuenta privada existente.</p></div><p class="mu">Se compartirán el comercio, fecha, monto y costo final; no tu entidad bancaria ni otras compras.</p><div class="acts"><button id="shareClose" type="button">Cancelar</button><button id="shareSave">Compartir</button></div></form></dialog>
-<dialog id="sharedMoveDialog" class="fin-dialog"><h2>Proponer cobro o pago</h2><p id="sharedMoveDetail" class="mu"></p><form id="sharedMoveForm"><p id="sharedMoveError" class="bad" role="alert" hidden></p><label for="sharedMoveAmount">Importe (Gs.)</label><input id="sharedMoveAmount" type="number" min="1" step="1" required><label for="sharedMoveDate">Fecha</label><input id="sharedMoveDate" type="date" required><label for="sharedMoveMethod">Medio</label><select id="sharedMoveMethod"></select><label for="sharedMoveNote">Observación</label><textarea id="sharedMoveNote" maxlength="400" rows="2"></textarea><p class="mu">El saldo se actualizará únicamente cuando la otra persona confirme este movimiento.</p><div class="acts"><button id="sharedMoveClose" type="button">Cancelar</button><button id="sharedMoveSave">Proponer movimiento</button></div></form></dialog>
+<dialog id="sharedMoveDialog" class="fin-dialog" aria-labelledby="sharedMoveTitle"><h2 id="sharedMoveTitle">Registrar pago</h2><p id="sharedMoveDetail" class="mu"></p><form id="sharedMoveForm" novalidate><p id="sharedMoveError" class="bad" role="alert" hidden></p><div class="two"><div><label for="sharedMoveDate">Fecha del pago</label><input id="sharedMoveDate" type="date" required></div><div><label for="sharedMoveAmount">Monto (Gs.)</label><input id="sharedMoveAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric" required></div></div><label for="sharedMoveMethod">Medio de pago</label><select id="sharedMoveMethod" required></select><div id="sharedMoveBankPanel"><label for="sharedMoveBankBtn">Entidad bancaria de origen</label><button type="button" id="sharedMoveBankBtn" class="picker-button" aria-haspopup="dialog" aria-controls="sharedMoveBankDialog"></button><input id="sharedMoveBank" type="hidden"><div id="sharedMoveBankOtherPanel" hidden><label for="sharedMoveBankOther">Nombre de la entidad</label><input id="sharedMoveBankOther" maxlength="100" autocomplete="off"></div></div><label id="sharedMoveReceiptLabel" for="sharedMoveReceipt">Número de comprobante</label><input id="sharedMoveReceipt" maxlength="100" placeholder="Ej. 000125489" autocomplete="off" aria-describedby="sharedMoveReceiptHint"><p id="sharedMoveReceiptHint" class="mu">Solo número o referencia del comprobante. No ingreses datos de tarjetas, cuentas bancarias ni credenciales.</p><label for="sharedMoveNote">Observación (opcional)</label><textarea id="sharedMoveNote" maxlength="400" rows="2"></textarea><p class="mu">El registro se comparte con la otra persona. El saldo se actualizará únicamente cuando confirme el movimiento.</p><div class="acts"><button id="sharedMoveClose" type="button">Cancelar</button><button id="sharedMoveSave">Registrar pago</button></div></form></dialog>
+<dialog id="sharedMoveBankDialog" aria-labelledby="sharedMoveBankTitle"><h2 id="sharedMoveBankTitle">Elegir entidad de origen</h2><p id="sharedMoveBankStatus" class="mu dialog-status" role="status"></p><div id="sharedMoveBankGrid" class="bgrid"></div><div class="acts"><button type="button" id="sharedMoveBankRetry" hidden>Reintentar catálogo</button><button type="button" id="sharedMoveBankClose">Cerrar</button></div></dialog>
 <dialog id="financeDialog" class="fin-dialog"><h2 id="financeTitle"></h2><div id="financeDetail" class="mu"></div><p id="financeError" class="bad" role="alert" hidden></p><form id="financeForm"><label for="finAmount">Importe (Gs.)</label><input id="finAmount" type="number" min="1" max="1000000000000" step="1" required><label for="finDate" id="finDateLabel">Fecha</label><input id="finDate" type="date" required><div id="moveFields"><label for="finMethod">Medio de pago</label><select id="finMethod"></select><label for="finNote">Observación</label><textarea id="finNote" maxlength="400" rows="2"></textarea></div><div class="acts"><button type="button" id="financeClose">Cerrar</button><button id="financeSave">Guardar</button></div></form><div class="acts"><button type="button" id="historyClose" >Cerrar historial</button></div><h2 class="fin-title">Historial de movimientos</h2><div id="finHistory"></div></dialog>
 <div id="msg" role="status" hidden></div>
 <dialog id="idleWarning" aria-labelledby="idleWarningTitle" aria-describedby="idleWarningText"><h2 id="idleWarningTitle">Tu sesión está por finalizar</h2><p id="idleWarningText">Por seguridad, se cerrará automáticamente si no registrás actividad. Los datos guardados se conservan; los formularios sin guardar se perderán.</p><div class="idle-countdown" aria-live="off"><strong id="idleSeconds">60</strong><span> segundos para cerrar la sesión</span></div><div class="acts"><button type="button" class="pri" id="idleContinue">Continuar sesión</button></div></dialog>
@@ -455,7 +471,17 @@ $('menuToggle').addEventListener('click',()=>setMenuOpen($('menuToggle').getAttr
 document.addEventListener('pointerdown',e=>{if($('menuToggle').getAttribute('aria-expanded')==='true'&&!$('appNav').contains(e.target)&&!$('menuToggle').contains(e.target))setMenuOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menuToggle').getAttribute('aria-expanded')==='true'){e.preventDefault();setMenuOpen(false,true)}});
 mobileMenuMedia.addEventListener('change',()=>setMenuOpen(false));
-function go(v){for(const s of ['res','new','his','loc','cobrar','pagar','personas','vinculados','compartidas','tarjetas'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));setMenuOpen(false,$('appNav').contains(document.activeElement));scrollTo(0,0)}
+const pageTitles={res:'Resumen',new:'Nueva compra',his:'Historial de compras',loc:'Locales',cobrar:'Cuentas por cobrar',pagar:'Cuentas por pagar',personas:'Personas',vinculados:'Usuarios vinculados',compartidas:'Compras compartidas',tarjetas:'Mis tarjetas de crédito'};
+let currentView='new',homeChosen=false;
+function syncViewHeader(){
+ const visible=!$('appMain').hidden;
+ const title=visible?(currentView==='new'&&edit?'Editar compra':pageTitles[currentView]):'Registro de compras';
+ $('pageTitle').textContent=title;document.title=visible?title+' · Registro de compras':'Registro de compras';
+ $('who').hidden=!visible;$('newPurchaseFab').hidden=!visible||currentView==='new';
+}
+function chooseInitialHome(){if(homeChosen)return;homeChosen=true;go(activePurchases().length?'res':'new')}
+function go(v){if(!Object.hasOwn(pageTitles,v))return;currentView=v;for(const name of Object.keys(pageTitles))$(name).hidden=name!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));setMenuOpen(false,$('appNav').contains(document.activeElement));syncViewHeader();scrollTo(0,0)}
+$('newPurchaseFab').onclick=()=>{if($('appMain').hidden)return;if(purchaseSaving)return msg('Esperá a que termine el guardado.','warn');if(edit){if(!confirm('¿Descartar la edición actual y registrar una nueva compra?'))return;reset()}go('new');$('local').focus({preventScroll:true})};
 let logos={},bankCatalog=[],bankReady=false,bankError=false,bankSeeded=false,bankSeeding=false,bankSeedFailed=false,bankRun=0,bankOff=null,bankManage=false,bankEditing=null,bankLogoDraft='',bankBusy=false,bankFormSeq=0;
 const PAYMENT_ICONS={'Efectivo':'💵','Débito':'💳','Crédito':'💳','QR':'▦','Transferencia':'↔','Billetera':'👛'};
 const bankCollection='entidadesCompartidas';
@@ -516,8 +542,8 @@ function startBankCatalog(owner,token){
  bankOff=F.onSnapshot(F.collection(db,bankCollection),{includeMetadataChanges:true},s=>{
  if(token!==epoch||run!==bankRun||uid!==owner)return;
  bankCatalog=s.docs.map(d=>({...d.data(),id:d.id})).filter(validBank);bankReady=!s.metadata.fromCache&&navigator.onLine;bankError=false;
- syncBankOptions();if($('bdlg').open)grid();showCreditBank();if($('creditBankDialog').open)gridCreditBank();if(cloudReady){list();seedBanks(owner,token);renderCreditSettings();syncCreditPicker()}
- },e=>{if(token!==epoch||run!==bankRun)return;bankError=true;bankReady=false;bankCatalog=[];syncBankOptions();if($('bdlg').open)grid();showCreditBank();if($('creditBankDialog').open)gridCreditBank();console.warn('Entidades:',e.code)});
+ syncBankOptions();if($('bdlg').open)grid();showCreditBank();if($('creditBankDialog').open)gridCreditBank();if($('sharedMoveBankDialog').open)gridSharedMoveBank();if(cloudReady){list();seedBanks(owner,token);renderCreditSettings();syncCreditPicker()}
+ },e=>{if(token!==epoch||run!==bankRun)return;bankError=true;bankReady=false;bankCatalog=[];syncBankOptions();if($('bdlg').open)grid();showCreditBank();if($('creditBankDialog').open)gridCreditBank();if($('sharedMoveBankDialog').open)gridSharedMoveBank();console.warn('Entidades:',e.code)});
 }
 function clearBanks(){bankRun++;if(bankOff)bankOff();bankOff=null;bankCatalog=[];bankReady=false;bankError=false;bankSeeded=false;bankSeeding=false;bankSeedFailed=false;bankManage=false;bankBusy=false;cancelBankForm();$('bankAdminList').replaceChildren();$('bankAdminPanel').hidden=true;}
 function renderBankAdmin(){
@@ -541,7 +567,7 @@ const ver=v=>v.toLocaleString('es-PY',{maximumFractionDigits:2})+'%';
 const deriva=(v,b)=>b?+(v*100/b).toFixed(4):0;
 function montos(){const m=num('monto'),d=Math.round(m*pct('desc')/100);return[d,Math.round((m-d)*pct('rein')/100)]}
 function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':'';$('reinState').hidden=!(r>0);syncDirectInputs()}
-function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions('');setPago('');$('ft').textContent='Nueva compra';calc();showLocalIcon();resetDrafts();resetDirectShare();resetCreditPurchase()}
+function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions('');setPago('');$('ft').textContent='Nueva compra';calc();showLocalIcon();resetDrafts();resetDirectShare();resetCreditPurchase();syncViewHeader()}
 
 async function persist(id,c){await saveCloud('compras',id,c)}
 
@@ -945,7 +971,7 @@ function describeAuthError(e){
  }
 }
 function displayGate(message,login=false,retry=false,options={}){
- cloudReady=false;$('authGate').hidden=false;$('appMain').hidden=true;$('appNav').hidden=true;$('menuToggle').hidden=true;setMenuOpen(false);
+ cloudReady=false;$('authGate').hidden=false;$('appMain').hidden=true;$('appNav').hidden=true;$('menuToggle').hidden=true;setMenuOpen(false);syncViewHeader();
  $('authStatus').textContent=message;$('authStatus').dataset.state=options.error?'error':'normal';$('login').hidden=!login;$('retry').hidden=!retry;$('save').disabled=true;$('lsave').disabled=true;
  const hint=login?(options.hint||authDefaultHint):'',warning=login?authBrowserWarning():'';
  $('authHint').textContent=hint;$('authHint').hidden=!hint;
@@ -1068,6 +1094,7 @@ $('idleContinue').onclick=()=>idleRenew();
 $('idleWarning').addEventListener('cancel',e=>{e.preventDefault();idleRenew()});
 
 function clearSession(){
+ homeChosen=false;
  clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog','creditBankDialog'])if($(id).open)$(id).close();
@@ -1110,7 +1137,7 @@ async function openSession(user){
     if(!s.metadata.fromCache){seen.add(type);online.add(type)}else online.delete(type);
     if(seen.size===collections.length){
       cloudReady=online.size===collections.length&&navigator.onLine;
-      $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('menuToggle').hidden=false;$('sessionActions').hidden=false;
+      $('authGate').hidden=true;$('appMain').hidden=false;$('appNav').hidden=false;$('menuToggle').hidden=false;$('sessionActions').hidden=false;chooseInitialHome();syncViewHeader();
       $('who').textContent=(user.email||'Sesión iniciada')+(isAdminUser(user)?' · Administrador':'')+' · '+(cloudReady?'Sincronizado':'Sin conexión, solo lectura');
       $('save').disabled=!cloudReady||purchaseSaving;refreshCatalogStatus();showImport();render();if(isAdminUser(user))renderAdmin();maybeMigrateCatalog(token);seedBanks(user.uid,token);renderCreditSettings();syncCreditPicker();if($('bdlg').open)grid();
     }
@@ -1289,7 +1316,7 @@ $('financeForm').onsubmit=async e=>{
 
 let links=[],sharedPurchases=[],sharedAccounts=[],sharedMoves=[],shareReady=false,shareStatus='Conectando…',sharedMoveId=null,shareBusy=false;
 const sTypes=['vinculaciones','comprasCompartidas','cuentasCompartidas','movimientosCompartidos'];
-function clearSharing(){links=[];sharedPurchases=[];sharedAccounts=[];sharedMoves=[];shareReady=false;shareStatus='Conectando…';sharedMoveId=null;shareBusy=false;$('inviteEmail').value='';$('personLink').value='';for(const id of ['shareDialog','sharedMoveDialog'])if($(id).open)$(id).close()}
+function clearSharing(){links=[];sharedPurchases=[];sharedAccounts=[];sharedMoves=[];shareReady=false;shareStatus='Conectando…';sharedMoveId=null;shareBusy=false;$('inviteEmail').value='';$('personLink').value='';for(const id of ['sharedMoveBankDialog','shareDialog','sharedMoveDialog'])if($(id).open)$(id).close();$('sharedMoveForm').reset();setSharedMoveBank();syncSharedMoveMethod();$('sharedMoveError').hidden=true}
 function sRef(type,id){if(!sTypes.includes(type)||!allowedID(id))failure('Registro inválido.');return F.doc(db,type,id)}
 function requireSharing(){const owner=requireCloud();if(!shareReady)failure('Las vinculaciones aún no están sincronizadas.');return owner}
 const sTime=()=>({creadoEn:F.serverTimestamp(),actualizadoEn:F.serverTimestamp()});
@@ -1419,12 +1446,12 @@ async function changeSharedAccount(id,status){
 }
 async function proposeSharedMove(id,m){
  const owner=requireSharing(),ar=sRef('cuentasCompartidas',id),mid='m'+crypto.randomUUID(),mr=sRef('movimientosCompartidos',mid);
- if(!money(m.importe)||m.importe<=0||!validDate(m.fecha)||m.fecha>dia()||!PAGOS.includes(m.medio)||!short(m.nota,400))failure('Revisá importe, fecha y medio de pago.');
+ const error=sharedMoveValidation(m);if(error)failure(error);
  await F.runTransaction(db,async t=>{
   if(auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
   const s=await t.get(ar);if(!s.exists())failure('La cuenta no existe.');const c=s.data();
   if(!participants(c,owner)||c.estado!=='activa'||m.importe>sharedBalance(c))failure('La cuenta no está activa o el importe supera el saldo.');
-  t.set(mr,{cuentaId:id,compartidaId:c.compartidaId,ownerUid:c.ownerUid,peerUid:c.peerUid,propuestoPor:owner,importe:m.importe,fecha:m.fecha,medio:m.medio,nota:m.nota,estado:'pendiente',...sTime()})
+  t.set(mr,{cuentaId:id,compartidaId:c.compartidaId,ownerUid:c.ownerUid,peerUid:c.peerUid,propuestoPor:owner,importe:m.importe,fecha:m.fecha,medio:m.medio,nota:m.nota,bancoOrigen:m.bancoOrigen,comprobante:m.comprobante,estado:'pendiente',...sTime()})
  })
 }
 async function resolveSharedMove(id,action){
@@ -1483,14 +1510,14 @@ function sharedAccountCard(c){
   if(c.peerUid===uid)a.append(sButton('Aceptar cuenta',async()=>{await changeSharedAccount(c.id,'activa');msg('Cuenta aceptada')}),sButton('Rechazar',async()=>{await changeSharedAccount(c.id,'rechazada');msg('Cuenta rechazada')},'bad'));
   else a.append(sButton('Retirar propuesta',async()=>{await changeSharedAccount(c.id,'retirada');msg('Propuesta retirada')},'bad'));
  }
- if(sharedBalance(c)>0)a.append(sButton(k==='cobrar'?'Proponer cobro':'Proponer pago',()=>openSharedMove(c.id)));
+ if(sharedBalance(c)>0)a.append(sButton(k==='cobrar'?'Registrar cobro':'Registrar pago',()=>openSharedMove(c.id)));
  if(a.children.length)box.append(a);
  const rows=sharedMoves.filter(m=>m.cuentaId===c.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
  if(rows.length){
   const details=el('details');details.append(el('summary','Historial ('+rows.length+')'));
   if(rows.some(m=>m.estado==='pendiente'&&m.propuestoPor!==uid))details.open=true;
   for(const m of rows){
-   const b=el('div',null,'fin-draft');b.append(el('b',gs(m.importe)+' · '+({pendiente:'Por confirmar',confirmado:'Confirmado',rechazado:'Rechazado'}[m.estado]||m.estado)),el('div',fmt(m.fecha)+' · '+m.medio+' · '+(m.propuestoPor===uid?'Propuesto por mí':'Propuesto por la otra persona'),'mu'));if(m.nota)b.append(el('div',m.nota));
+   const b=el('div',null,'fin-draft');b.append(el('b',gs(m.importe)+' · '+({pendiente:'Por confirmar',confirmado:'Confirmado',rechazado:'Rechazado'}[m.estado]||m.estado)),el('div',fmt(m.fecha)+' · '+m.medio+' · '+(m.propuestoPor===uid?'Propuesto por mí':'Propuesto por la otra persona'),'mu'));const meta=sharedMoveMetadata(m);if(meta.length){const details=el('div',null,'shared-payment-details mu');for(const item of meta)details.append(el('div',item));b.append(details)}if(m.nota)b.append(el('div',m.nota));
    if(m.estado==='pendiente'){const a=el('div',null,'acts');if(m.propuestoPor!==uid)a.append(sButton('Confirmar movimiento',async()=>{await resolveSharedMove(m.id,'confirmado');msg('Movimiento confirmado; saldo actualizado')}));a.append(sButton(m.propuestoPor===uid?'Retirar':'Rechazar',async()=>{await resolveSharedMove(m.id,'rechazado');msg('Movimiento no aplicado')},'bad'));b.append(a)}
    details.append(b)
   }
@@ -1512,10 +1539,68 @@ $('shareKind').onchange=()=>{const active=$('shareKind').value!=='solo';$('share
 $('shareNew').onclick=()=>openShare();$('shareClose').onclick=()=>$('shareDialog').close();
 $('shareForm').onsubmit=async e=>{e.preventDefault();if($('shareSave').disabled)return;$('shareSave').disabled=true;try{await makeShare($('sharePurchase').value,$('shareLink').value,$('shareKind').value,Number($('shareAmount').value),$('shareDue').value);$('shareDialog').close();go('compartidas');msg('Compra compartida. Las nuevas cuentas quedan por aceptar.')}catch(e){$('shareError').textContent=finError(e);$('shareError').hidden=false}finally{$('shareSave').disabled=!shareReady}};
 $('inviteForm').onsubmit=async e=>{e.preventDefault();if($('inviteSave').disabled)return;$('inviteSave').disabled=true;try{await sendInvite($('inviteEmail').value.trim());$('inviteEmail').value='';msg('Solicitud enviada dentro de la aplicación')}catch(e){msg(finError(e),'bad')}finally{$('inviteSave').disabled=!shareReady}};
-PAGOS.forEach(p=>$('sharedMoveMethod').add(new Option(p,p)));
-function openSharedMove(id){const c=sharedAccounts.find(a=>a.id===id);if(!c||sharedBalance(c)<=0)return;sharedMoveId=id;$('sharedMoveDetail').textContent=sharedPeer(c)+' · Saldo '+gs(sharedBalance(c));$('sharedMoveAmount').value=sharedBalance(c);$('sharedMoveAmount').max=sharedBalance(c);$('sharedMoveDate').value=dia();$('sharedMoveDate').max=dia();$('sharedMoveNote').value='';$('sharedMoveError').hidden=true;$('sharedMoveSave').disabled=false;$('sharedMoveDialog').showModal()}
-$('sharedMoveClose').onclick=()=>$('sharedMoveDialog').close();$('sharedMoveDialog').onclose=()=>{sharedMoveId=null};
-$('sharedMoveForm').onsubmit=async e=>{e.preventDefault();if(!sharedMoveId||$('sharedMoveSave').disabled)return;$('sharedMoveSave').disabled=true;try{await proposeSharedMove(sharedMoveId,{importe:Number($('sharedMoveAmount').value),fecha:$('sharedMoveDate').value,medio:$('sharedMoveMethod').value,nota:$('sharedMoveNote').value.trim()});$('sharedMoveDialog').close();msg('Movimiento propuesto. Esperando confirmación de la otra persona.')}catch(e){$('sharedMoveError').textContent=finError(e);$('sharedMoveError').hidden=false}finally{$('sharedMoveSave').disabled=!shareReady}};
+function sharedMoveValidation(m){
+ if(!money(m.importe)||m.importe<=0||!validDate(m.fecha)||m.fecha>dia()||!PAGOS.includes(m.medio)||!short(m.nota,400))return 'Revisá el monto, la fecha y el medio de pago.';
+ if(!short(m.bancoOrigen,100)||m.bancoOrigen!==m.bancoOrigen.trim()||!short(m.comprobante,100)||m.comprobante!==m.comprobante.trim())return 'Revisá la entidad y el número de comprobante (hasta 100 caracteres).';
+ if(m.medio==='Efectivo')return m.bancoOrigen?'El efectivo no requiere entidad bancaria.':'';
+ if(!m.bancoOrigen)return 'Elegí la entidad bancaria de origen.';
+ if(!m.comprobante)return 'Ingresá el número o la referencia del comprobante.';
+ return '';
+}
+function sharedMoveMetadata(m){
+ if(!Object.hasOwn(m,'bancoOrigen')&&!Object.hasOwn(m,'comprobante'))return [];
+ return ['Entidad de origen: '+(m.bancoOrigen||(m.medio==='Efectivo'?'No aplica':'No informada')),'Comprobante: '+(m.comprobante||'Sin comprobante')];
+}
+function showSharedMoveBank(){
+ const name=$('sharedMoveBank').value,custom=!$('sharedMoveBankOtherPanel').hidden,record=bankRecords().find(r=>r.nombre===name),arrow=el('span','▾','picker-chevron');arrow.setAttribute('aria-hidden','true');
+ $('sharedMoveBankBtn').replaceChildren(face(record?record.nombre:''),el('span',name||(custom?'Otra entidad':'Elegir entidad')),arrow);
+}
+function setSharedMoveBank(name='',custom=false){
+ const value=String(name||''),other=custom||!!value&&!bankRecords().some(r=>r.nombre===value);
+ $('sharedMoveBank').value=value;$('sharedMoveBankOtherPanel').hidden=!other;$('sharedMoveBankOther').value=other?value:'';$('sharedMoveBankOther').required=other;showSharedMoveBank();
+}
+function gridSharedMoveBank(){
+ const name=$('sharedMoveBank').value,custom=!$('sharedMoveBankOtherPanel').hidden,active=activeBankNames();
+ $('sharedMoveBankStatus').textContent=bankReady?'Catálogo compartido · '+active.length+' entidades':bankError?'Catálogo no disponible. Reintentá o elegí Otra.':'Sincronizando catálogo…';
+ $('sharedMoveBankRetry').hidden=!bankError&&!bankSeedFailed;
+ const choices=active.map(n=>{const b=btn('',()=>{setSharedMoveBank(n);$('sharedMoveBankDialog').close()},'bk');b.append(face(n),el('span',n));b.setAttribute('aria-pressed',!custom&&name===n);b.disabled=!bankReady;return b});
+ const other=btn('',()=>{setSharedMoveBank(custom?name:'',true);$('sharedMoveBankDialog').close();$('sharedMoveBankOther').focus()},'bk');other.append(face(''),el('span','Otra entidad'));other.setAttribute('aria-pressed',custom);
+ $('sharedMoveBankGrid').replaceChildren(...choices,other);
+}
+function syncSharedMoveMethod(){
+ const method=$('sharedMoveMethod').value,cash=method==='Efectivo';
+ $('sharedMoveBankPanel').hidden=cash;$('sharedMoveBankBtn').disabled=!method||cash;
+ if(cash)setSharedMoveBank();
+ $('sharedMoveReceipt').required=!!method&&!cash;
+ $('sharedMoveReceiptLabel').textContent='Número de comprobante'+(cash?' (opcional)':'');
+}
+$('sharedMoveMethod').add(new Option('Elegir medio de pago',''));PAGOS.forEach(p=>$('sharedMoveMethod').add(new Option(p,p)));
+$('sharedMoveMethod').onchange=syncSharedMoveMethod;
+$('sharedMoveBankBtn').onclick=()=>{if($('sharedMoveBankBtn').disabled||!$('sharedMoveDialog').open)return;gridSharedMoveBank();$('sharedMoveBankDialog').showModal()};
+$('sharedMoveBankClose').onclick=()=>$('sharedMoveBankDialog').close();
+$('sharedMoveBankRetry').onclick=()=>{if(uid)startBankCatalog(uid,epoch)};
+$('sharedMoveBankOther').oninput=()=>{$('sharedMoveBank').value=$('sharedMoveBankOther').value;showSharedMoveBank()};
+function openSharedMove(id){
+ const c=sharedAccounts.find(a=>a.id===id);if(!c||sharedBalance(c)<=0||!shareReady||!cloudReady)return;
+ sharedMoveId=id;const label=sharedKind(c)==='pagar'?'Registrar pago':'Registrar cobro';
+ $('sharedMoveForm').reset();$('sharedMoveTitle').textContent=label;$('sharedMoveSave').textContent=label;
+ $('sharedMoveDetail').textContent=sharedPeer(c)+' · '+sharedShop(c)+' · Saldo '+gs(sharedBalance(c));
+ $('sharedMoveAmount').value=sharedBalance(c);$('sharedMoveAmount').max=sharedBalance(c);$('sharedMoveDate').value=dia();$('sharedMoveDate').max=dia();$('sharedMoveMethod').value='';setSharedMoveBank();syncSharedMoveMethod();$('sharedMoveError').hidden=true;$('sharedMoveSave').disabled=false;$('sharedMoveClose').disabled=false;$('sharedMoveDialog').showModal();
+}
+$('sharedMoveClose').onclick=()=>$('sharedMoveDialog').close();
+$('sharedMoveDialog').onclose=()=>{if(!$('sharedMoveDialog').open){sharedMoveId=null;if($('sharedMoveBankDialog').open)$('sharedMoveBankDialog').close()}};
+$('sharedMoveDialog').addEventListener('cancel',e=>{if($('sharedMoveClose').disabled)e.preventDefault()});
+$('sharedMoveForm').onsubmit=async e=>{
+ e.preventDefault();if(!sharedMoveId||$('sharedMoveSave').disabled)return;
+ const method=$('sharedMoveMethod').value,id=sharedMoveId,token=epoch;
+ const m={importe:Number($('sharedMoveAmount').value),fecha:$('sharedMoveDate').value,medio:method,nota:$('sharedMoveNote').value.trim(),bancoOrigen:method==='Efectivo'?'':$('sharedMoveBank').value.trim(),comprobante:$('sharedMoveReceipt').value.trim()};
+ const error=sharedMoveValidation(m),c=sharedAccounts.find(a=>a.id===id);
+ if(error||!c||m.importe>sharedBalance(c)){$('sharedMoveError').textContent=error||'El monto supera el saldo pendiente o la cuenta ya no está activa.';$('sharedMoveError').hidden=false;return}
+ $('sharedMoveError').hidden=true;$('sharedMoveSave').disabled=true;$('sharedMoveClose').disabled=true;
+ try{await proposeSharedMove(id,m);if(token===epoch&&sharedMoveId===id){$('sharedMoveDialog').close();msg('Movimiento registrado. Esperando confirmación de la otra persona.')}}
+ catch(e){if(token===epoch&&sharedMoveId===id){$('sharedMoveError').textContent=finError(e);$('sharedMoveError').hidden=false}}
+ finally{if(token===epoch&&sharedMoveId===id){$('sharedMoveSave').disabled=!shareReady||!cloudReady;$('sharedMoveClose').disabled=false}}
+};
 
 const ADMIN_UID='hiktciotcATp4M6cfDBQpDaGzdC2';
 let adminProfiles=[],adminBlocks=new Map(),adminOnline=false,adminBusy=false,adminDetailSeq=0;
@@ -1673,7 +1758,7 @@ async function inspectAdmin(p){
   const groupMoves=adminDisplayGroup('Movimientos privados',ordered(moves),m=>adminCard(shop(m.compraId),gs(m.importe),[date(m.fecha)+' · '+(m.medio||''),m.nota]));
   const groupShared=adminDisplayGroup('Compras compartidas',ordered(sp),c=>adminCard(c.local||'Compra compartida',gs(c.monto),[date(c.fecha),'Costo final: '+gs(c.costoFinal)]));
   const groupSharedAccounts=adminDisplayGroup('Cuentas compartidas',sc,c=>adminCard((c.acreedorUid===p.id?'Por cobrar':'Por pagar')+' · '+sharedShopName(c.compartidaId),gs(c.importe),['Estado: '+c.estado+' · Vencimiento: '+date(c.vencimiento),'Pagado: '+gs(c.pagado)+' · Saldo: '+gs(Math.max(0,c.importe-c.pagado))]));
-  const groupSharedMoves=adminDisplayGroup('Movimientos compartidos',ordered(sm),m=>adminCard('Movimiento compartido',gs(m.importe),[date(m.fecha)+' · '+(m.medio||''),'Estado: '+m.estado,m.nota]));
+  const groupSharedMoves=adminDisplayGroup('Movimientos compartidos',ordered(sm),m=>adminCard('Movimiento compartido',gs(m.importe),[date(m.fecha)+' · '+(m.medio||''),'Estado: '+m.estado,...sharedMoveMetadata(m),m.nota]));
   $('adminInspectStatus').textContent='Consulta y visibilidad · '+purchases.filter(c=>!purchaseHidden(c)).length+' compras activas · '+purchases.filter(purchaseHidden).length+' ocultas · '+accts.length+' cuentas privadas';
   $('adminInspectBody').replaceChildren(groupPurchase,groupHidden,groupAccounts,groupMoves,groupShared,groupSharedAccounts,groupSharedMoves);
  }catch(e){if(epoch===token&&seq===adminDetailSeq)$('adminInspectStatus').textContent='No se pudo consultar los registros. Revisá la conexión o los permisos.';console.error(e.code||e.message)}
