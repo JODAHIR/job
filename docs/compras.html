@@ -283,6 +283,21 @@ dialog .fin-title{margin-top:20px}
   .payment-bank-row img,.payment-bank-row i{width:22px;height:22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Afinidades de la entidad seleccionada: calendario por tarjeta, con elección explícita. */
+.credit-affinity-label{font-size:.88rem;font-weight:650;margin:14px 0 6px;color:var(--tx)}
+.credit-affinity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#creditCardPanel .credit-affinity-choice{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-height:100px;text-align:start;padding:12px;min-width:0;background:var(--bg);border:1px solid var(--field-border);font-size:.86rem}
+#creditCardPanel .credit-affinity-choice[aria-pressed=true]{background:var(--primary-soft);color:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+#creditCardPanel .credit-affinity-choice:not(:disabled):hover{border-color:var(--navy)}
+.credit-affinity-head{display:flex;align-items:center;gap:7px;min-width:0}
+.credit-affinity-head .credit-affinity-icon{flex:none;font-size:1.1rem}
+.credit-affinity-head .credit-affinity-name{flex:1;min-width:0;font-weight:750;overflow-wrap:anywhere}
+.credit-affinity-head .credit-affinity-mark{flex:none;width:1.1em;text-align:center;font-size:1.05rem;color:var(--navy)}
+.credit-affinity-dates{display:grid;gap:3px;font-size:.8rem;line-height:1.35;color:var(--tx);font-variant-numeric:tabular-nums}
+.credit-affinity-source{font-size:.76rem;line-height:1.35;color:var(--mu);font-weight:500}
+#creditCardPanel .credit-affinity-manual{grid-column:1/-1;min-height:44px;text-align:center;font-size:.82rem}
+@media(max-width:520px){.credit-affinity-grid{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -331,7 +346,7 @@ dialog .fin-title{margin-top:20px}
 <div class="payment-bank-row"><div><label for="pagoBtn">Modo de pago</label><button type="button" id="pagoBtn" class="picker-button" aria-haspopup="dialog" aria-controls="pdg"></button></div>
 <div><label for="bbtn">Entidad bancaria</label><button type="button" id="bbtn" class="bk" aria-haspopup="dialog" style="width:100%"></button><select id="banco" hidden></select>
 <input id="otro" placeholder="Nombre de la entidad" aria-label="Nombre de la entidad" hidden style="margin-top:8px"></div></div>
-<div id="creditCardPanel" hidden><label for="creditCardSelect">Tarjeta de crédito</label><select id="creditCardSelect"><option value="">Sin tarjeta configurada / fecha manual</option></select><p class="mu" id="creditCycleHint" role="status"></p><button type="button" id="creditManage">Administrar tarjetas</button></div>
+<div id="creditCardPanel" hidden><div id="creditAffinityLabel" class="credit-affinity-label">Tarjeta de crédito / afinidad</div><select id="creditCardSelect" hidden aria-label="Tarjeta de crédito / afinidad"><option value="">Sin tarjeta configurada / fecha manual</option></select><div id="creditAffinityChoices" role="group" aria-labelledby="creditAffinityLabel" class="credit-affinity-grid" hidden></div><p class="mu" id="creditCycleHint" role="status"></p><button type="button" id="creditManage">Administrar tarjetas</button></div>
 <div class="two"><div><label for="desc">Descuento (%)</label><input id="desc" inputmode="decimal" placeholder="0"><div class="mu" id="dg"></div></div>
 <div><label for="rein">Reintegro (%)</label><input id="rein" inputmode="decimal" placeholder="0"><div class="mu" id="rg"></div></div></div>
 <div id="reinState" hidden><label for="est">Estado del reintegro</label><select id="est"><option value="p">Pendiente</option><option value="a">Acreditado</option></select></div>
@@ -1574,15 +1589,42 @@ function purchaseBank(){return $('banco').value==='Otra'?($('otro').value.trim()
 function sameCreditContext(c){return c&&pago==='Crédito'&&c.pago==='Crédito'&&c.fecha===$('fecha').value&&key(c.banco)===key(purchaseBank())&&c.tarjetaId===$('creditCardSelect').value&&cardSnapshotValid(c)&&!!c.tarjetaId}
 function formCreditCycle(){if(pago!=='Crédito')return null;if(sameCreditContext(creditOriginal))return {cierre:creditDate(creditOriginal.cierreTarjeta),vencimiento:creditDate(creditOriginal.vencimientoTarjeta),guardado:true};if(!creditReady)return null;const card=creditCards.find(x=>x.id===$('creditCardSelect').value&&x.activa&&key(x.banco)===key(purchaseBank()));return creditCycle(card,$('fecha').value)}
 function formCreditMeta(){const cycle=formCreditCycle(),id=$('creditCardSelect').value;if(!cycle||!id)return {};return {tarjetaId:id,cierreTarjeta:creditTimestamp(cycle.cierre),vencimientoTarjeta:creditTimestamp(cycle.vencimiento)}}
+function creditAffinityCycle(id,card,fecha){
+ if(creditOriginal?.tarjetaId===id&&creditOriginal.pago==='Crédito'&&creditOriginal.fecha===fecha&&key(creditOriginal.banco)===key(purchaseBank())&&cardSnapshotValid(creditOriginal))return {cierre:creditDate(creditOriginal.cierreTarjeta),vencimiento:creditDate(creditOriginal.vencimientoTarjeta),guardado:true};
+ return creditCycle(card,fecha);
+}
+function renderCreditAffinities(options,matching){
+ const list=$('creditAffinityChoices'),select=$('creditCardSelect'),focused=document.activeElement;
+ const focusId=focused&&list.contains(focused)?focused.dataset.affinityId:null;
+ list.hidden=!options.length;
+ if(list.hidden){list.replaceChildren();return}
+ const choose=id=>{select.value=id;creditExplicit=true;syncCreditPicker()};
+ const cards=options.map(o=>{
+  const card=matching.find(c=>c.id===o.value),cycle=creditAffinityCycle(o.value,card,$('fecha').value);
+  const selected=select.value===o.value,b=btn('',()=>choose(o.value),'credit-affinity-choice');
+  b.dataset.affinityId=o.value;b.setAttribute('aria-pressed',String(selected));
+  const h=el('span',null,'credit-affinity-head'),icon=el('span','💳','credit-affinity-icon'),mark=el('span',selected?'✓':'○','credit-affinity-mark');
+  icon.setAttribute('aria-hidden','true');mark.setAttribute('aria-hidden','true');h.append(icon,el('span',o.textContent,'credit-affinity-name'),mark);
+  const dates=el('span',null,'credit-affinity-dates');
+  if(cycle)dates.append(el('span','Cierre: '+fmt(cycle.cierre)),el('span','Vencimiento: '+fmt(cycle.vencimiento)));else if(card)dates.append(el('span','Cierre habitual: día '+card.diaCierre),el('span','Vencimiento habitual: día '+card.diaVencimiento));else dates.append(el('span','Calendario no disponible'));
+  const source=cycle?(cycle.guardado?'Fecha registrada en la compra':cycle.exacto?'Calendario específico':'Estimado según días habituales'):'Elegí una fecha válida de compra';
+  b.append(h,dates,el('span',source,'credit-affinity-source'));return b;
+ });
+ const manual=btn('Usar fecha manual (sin afinidad)',()=>choose(''),'credit-affinity-manual');
+ manual.dataset.affinityId='';manual.setAttribute('aria-pressed',String(!select.value&&creditExplicit));
+ list.replaceChildren(...cards,manual);
+ if(focusId!==null){const target=[...cards,manual].find(b=>b.dataset.affinityId===focusId);target?.focus({preventScroll:true})}
+}
 function syncCreditPicker(){
  const panel=$('creditCardPanel'),select=$('creditCardSelect'),bank=purchaseBank(),old=select.value;
- panel.hidden=pago!=='Crédito';if(panel.hidden){select.value='';creditExplicit=false;syncDirectInputs();return}
- const matching=creditReady&&bank?creditCards.filter(c=>c.activa&&key(c.banco)===key(bank)):[];
- const historical=creditOriginal?.tarjetaId&&creditOriginal.pago==='Crédito'&&key(creditOriginal.banco)===key(bank)&&creditOriginal.fecha===$('fecha').value?creditOriginal.tarjetaId:null;
+ panel.hidden=pago!=='Crédito';if(panel.hidden){select.value='';creditExplicit=false;renderCreditAffinities([],[]);syncDirectInputs();return}
+ const matching=creditReady&&bank?creditCards.filter(c=>c.activa&&key(c.banco)===key(bank)).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')):[];
+ const historical=creditOriginal?.tarjetaId&&creditOriginal.pago==='Crédito'&&key(creditOriginal.banco)===key(bank)&&creditOriginal.fecha===$('fecha').value&&cardSnapshotValid(creditOriginal)?creditOriginal.tarjetaId:null;
  const options=matching.map(c=>new Option(c.nombre,c.id));if(historical&&!matching.some(c=>c.id===historical))options.push(new Option((creditCards.find(c=>c.id===historical)?.nombre||'Tarjeta registrada')+' (histórica)',historical));
  const available=options.some(o=>o.value===old);select.replaceChildren(new Option('Sin tarjeta configurada / fecha manual',''),...options);
- if(available)select.value=old;else if(historical&&!creditExplicit)select.value=historical;else if(!creditExplicit&&matching.length===1)select.value=matching[0].id;else select.value='';
- const cycle=formCreditCycle();$('creditCycleHint').textContent=cycle?'Cierre: '+fmt(cycle.cierre)+' · Vencimiento: '+fmt(cycle.vencimiento)+(cycle.guardado?' · Fecha registrada':cycle.exacto?' · Calendario específico':' · Fecha estimada según días habituales'):!creditReady?(creditError?'No se pudo sincronizar el calendario. Ingresá el vencimiento manualmente.':'Sincronizando tarjetas…'):!bank?'Elegí primero la entidad bancaria.':!matching.length?'No hay tarjetas activas para esta entidad. Configurá una o ingresá el vencimiento manualmente.':'Elegí la tarjeta para calcular el vencimiento.';
+ if(historical&&!creditExplicit)select.value=historical;else if(available)select.value=old;else if(!creditExplicit&&matching.length===1)select.value=matching[0].id;else select.value='';
+ renderCreditAffinities(options,matching);
+ const cycle=formCreditCycle();$('creditCycleHint').textContent=cycle?'Vencimiento seleccionado: '+fmt(cycle.vencimiento)+(cycle.guardado?' · Fecha registrada':cycle.exacto?' · Calendario específico':' · Estimado'):!creditReady?(creditError?'No se pudo sincronizar el calendario. Ingresá el vencimiento manualmente.':'Sincronizando tarjetas…'):!bank?'Elegí primero la entidad bancaria.':!options.length?'No hay tarjetas activas para esta entidad. Configurá una o ingresá el vencimiento manualmente.':creditExplicit&&!select.value?'Fecha manual seleccionada. Ingresá el vencimiento al asociar una cuenta.':'Elegí la afinidad para calcular el vencimiento.';
  syncDirectInputs();
 }
 function resetCreditPurchase(){creditOriginal=null;creditExplicit=false;creditLastContext='';$('creditCardSelect').value='';directAmountManual=false;directDueManual=false;syncCreditPicker()}
