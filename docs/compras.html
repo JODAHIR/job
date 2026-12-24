@@ -323,6 +323,22 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 .shared-payment-details{display:grid;gap:3px;margin-top:6px;overflow-wrap:anywhere}
 @media(min-width:800px){#newPurchaseFab:not([hidden]){right:calc(18px + env(safe-area-inset-right,0px))}#appMain{padding-bottom:90px}}
 @media(max-width:430px){#sharedMoveForm .two{grid-template-columns:minmax(0,1fr)}}
+
+.stage-chart-row{padding:10px 0;border-bottom:1px solid var(--field-border);min-width:0}
+.stage-chart-row .row,.stage-compact.row{gap:12px;align-items:start}
+.stage-chart-row b,.stage-compact b{white-space:nowrap}
+.stage-chart-track{height:7px;border-radius:8px;background:var(--bg);overflow:hidden;margin-top:7px}
+.stage-chart-bar{height:100%;background:#2563eb;border-radius:8px}
+.stage-compact{padding:10px 0;border-bottom:1px solid var(--field-border);overflow-wrap:anywhere}
+.stage-compact:last-child{border-bottom:0}
+.stage-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;align-items:end;margin-bottom:12px}
+.stage-filter label{margin-top:0}
+.stage-chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.statement-card details{margin-top:12px;padding:8px 0;border-top:1px solid var(--field-border)}
+.statement-card details summary{cursor:pointer;font-weight:650}
+.stage-compact .row>*,.statement-card .row>*{min-width:0;overflow-wrap:anywhere}
+#statementList>button{width:100%;margin-bottom:10px}
+@media(max-width:480px){.stage-filter{grid-template-columns:1fr}.stage-chart-row .row{font-size:.88rem}.statement-card .acts{flex-wrap:wrap}.statement-card .acts button{flex:1 1 130px}}
 </style>
 </head>
 <body>
@@ -350,16 +366,23 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <p id="authCopyStatus" class="mu" role="status" hidden></p>
 </details>
 </div></main>
-<nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button><button data-v="tarjetas">Tarjetas</button></nav>
+<nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button><button data-v="tarjetas">Tarjetas</button><button data-v="extractos">Extractos de tarjetas</button><button data-v="reintegros">Reintegros</button></nav>
 <button type="button" id="menuToggle" aria-label="Abrir menú" aria-controls="appNav" aria-expanded="false" hidden><span id="menuGlyph" aria-hidden="true">☰</span><span id="menuBadge" aria-hidden="true" hidden></span></button>
 <button type="button" id="newPurchaseFab" aria-label="Agregar compra" title="Agregar compra" hidden><span aria-hidden="true">+</span></button>
 <main id="appMain" hidden>
 <section id="res">
-<label for="mes">Mes</label><input type="month" id="mes">
-<div class="cards" id="cards" style="margin-top:12px"></div>
-<h2>Gasto por modo de pago</h2><div id="modos"></div>
-<h2 class="fin-title">Cuentas de todas las compras</h2><p class="mu">Saldos de terceros, independientes de los reintegros bancarios.</p><div id="finSummary" class="fin-grid"></div>
-</section>
+<div class="box stage-filter">
+<div><label for="summaryPeriod">Período</label><select id="summaryPeriod"><option value="month">Mensual</option><option value="year">Anual</option></select></div>
+<div id="summaryMonthPanel"><label for="mes">Mes</label><input type="month" id="mes"></div>
+<div id="summaryYearPanel" hidden><label for="summaryYear">Año</label><input type="number" id="summaryYear" min="2000" max="2199" step="1"></div>
+<div><label for="summaryCategory">Categoría</label><select id="summaryCategory"><option value="">Todas las categorías</option></select></div>
+<div><label for="summaryBank">Entidad bancaria</label><select id="summaryBank"><option value="">Todas las entidades</option></select></div>
+<div><label for="summaryMode">Modo de pago</label><select id="summaryMode"><option value="">Todos los modos</option></select></div></div>
+<p id="summaryCount" class="mu" role="status"></p><div class="cards" id="cards"></div>
+<div class="stage-chart-grid"><div class="box"><h2>Gasto por modo de pago</h2><div id="modos"></div></div><div class="box"><h2>Gasto por categoría</h2><div id="summaryCategories"></div></div></div>
+<div class="box"><h2>Evolución mensual · costo previsto</h2><div id="summaryTrend"></div></div>
+<div class="box"><h2>Compromisos de tarjetas</h2><strong id="summaryCardBalance"></strong><p class="mu" id="summaryCardHint"></p><div id="summaryCommitments"></div><div class="acts"><button id="summaryOpenStatements" type="button">Ver extractos</button><button id="summaryOpenRefunds" type="button">Ver reintegros</button></div></div>
+<h2 class="fin-title">Cuentas de todas las compras</h2><p class="mu">Saldos de terceros de todos los períodos, independientes de los pagos de tarjetas y reintegros.</p><div id="finSummary" class="fin-grid"></div></section>
 
 <section id="new" hidden>
 <form id="f" novalidate>
@@ -373,10 +396,13 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <div><label for="bbtn">Entidad bancaria</label><button type="button" id="bbtn" class="bk" aria-haspopup="dialog" style="width:100%"></button><select id="banco" hidden></select>
 <input id="otro" placeholder="Nombre de la entidad" aria-label="Nombre de la entidad" hidden style="margin-top:8px"></div></div>
 <div id="creditCardPanel" hidden><div id="creditAffinityLabel" class="credit-affinity-label">Tarjeta de crédito / afinidad</div><select id="creditCardSelect" hidden aria-label="Tarjeta de crédito / afinidad"><option value="">Sin tarjeta configurada / fecha manual</option></select><div id="creditAffinityChoices" role="group" aria-labelledby="creditAffinityLabel" class="credit-affinity-grid" hidden></div><p class="mu" id="creditCycleHint" role="status"></p><button type="button" id="creditManage">Administrar tarjetas</button></div>
+<div id="purchaseInstallmentPanel" hidden><div class="two"><div><label for="purchaseInstallments">Cantidad de cuotas</label><input id="purchaseInstallments" type="number" inputmode="numeric" min="1" max="60" step="1" value="1"></div><div id="purchaseInstallmentValuePanel" hidden><label for="purchaseInstallmentValue">Valor de cada cuota (Gs.)</label><input id="purchaseInstallmentValue" type="number" inputmode="numeric" min="1" max="1000000000000" step="1"></div></div><p id="purchaseInstallmentHint" class="mu"></p></div>
 <div class="two"><div><label for="desc">Descuento (%)</label><input id="desc" inputmode="decimal" placeholder="0"><div class="mu" id="dg"></div></div>
 <div><label for="rein">Reintegro (%)</label><input id="rein" inputmode="decimal" placeholder="0"><div class="mu" id="rg"></div></div></div>
 <div id="reinState" hidden><label for="est">Estado del reintegro</label><select id="est"><option value="p">Pendiente</option><option value="a">Acreditado</option></select></div>
-<div class="box" style="margin-top:14px">Costo final<strong id="neto">Gs. 0</strong></div>
+<div id="refundExpectedPanel" hidden><label for="refundExpected">Fecha prevista de reintegro (opcional)</label><input id="refundExpected" type="date"></div>
+<div id="refundActualPanel" hidden><div class="two"><div><label for="refundActual">Fecha real de acreditación</label><input id="refundActual" type="date"></div><div><label for="refundDestination">Destino del reintegro</label><select id="refundDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select></div></div><p id="refundFormHint" class="mu"></p></div>
+<div class="box" style="margin-top:14px">Costo final<strong id="neto">Gs. 0</strong><p class="mu">Precio después de descuento y reintegro, sin financiación.</p></div>
 <div id="directSharePanel" class="box"><label for="directShareLink">Vincular compra con</label><p class="form-legend" id="directShareLegend">Para compartir compras y sincronizar cuentas con otro usuario vinculado a la aplicación.</p><select id="directShareLink" aria-describedby="directShareLegend directShareHint"><option value="">Compra personal (sin compartir)</option></select>
 <p id="directShareHint" class="mu" role="status"></p><button type="button" id="directLinkManage">Administrar vinculaciones</button>
 <div id="directShareFields" hidden><label for="directShareKind">Qué compartir</label><select id="directShareKind"><option value="solo">Solo datos de la compra</option><option value="cobrar">Me debe reembolsar (por cobrar)</option><option value="pagar">Debo reembolsarle (por pagar)</option></select>
@@ -424,7 +450,16 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <h2 class="fin-title">Calendario de cierres y vencimientos</h2><p class="mu">Cada período corresponde al mes en que cierra el extracto. Las fechas específicas activas tienen prioridad sobre los días habituales. Las cuentas ya registradas no cambian.</p>
 <form id="creditPeriodForm" class="box" novalidate><h2 id="creditPeriodTitle">Nuevo cierre específico</h2><label for="creditPeriodCard">Tarjeta del calendario</label><select id="creditPeriodCard"><option value="">Elegir tarjeta</option></select><label for="creditPeriodMonth">Período de cierre</label><input id="creditPeriodMonth" type="month" min="2000-01" max="2199-12" required><div class="two"><div><label for="creditPeriodClose">Fecha de cierre</label><input id="creditPeriodClose" type="date" required></div><div><label for="creditPeriodDue">Fecha de vencimiento</label><input id="creditPeriodDue" type="date" required></div></div><p id="creditPeriodError" role="alert" class="bad"></p><div class="acts"><button id="creditPeriodClear" type="button">Cancelar</button><button id="creditPeriodSave" disabled>Guardar cierre</button></div></form><div id="creditPeriodList"></div>
 </section>
+<section id="extractos" hidden>
+<h2>Extractos de tarjetas</h2><p id="statementStatus" role="status" class="mu"></p><button type="button" id="statementRetry" hidden>Reintentar sincronización</button>
+<div class="box stage-filter"><div><label for="statementScope">Mostrar</label><select id="statementScope"><option value="open">Pendientes y próximos</option><option value="all">Todos los extractos</option><option value="month">Por mes de cierre</option></select></div><div id="statementMonthPanel" hidden><label for="statementMonth">Mes de cierre</label><input type="month" id="statementMonth"></div><div><label for="statementCard">Tarjeta</label><select id="statementCard"><option value="">Todas las tarjetas</option></select></div><button type="button" id="statementManageCards">Administrar tarjetas</button></div>
+<div class="fin-grid" id="statementTotals"></div><p id="statementUnassigned" class="mu"></p><p id="statementCount" class="mu"></p><div id="statementList"></div><button type="button" id="statementLimit" hidden>Mostrar más extractos</button>
+</section>
+<section id="reintegros" hidden><h2>Control de reintegros</h2><p class="mu">Registrá la fecha y el destino de la acreditación; solo un reintegro acreditado en la tarjeta reduce su extracto estimado.</p><div id="refundTotals" class="fin-grid"></div><div class="box stage-filter"><div><label for="refundStatus">Estado</label><select id="refundStatus"><option value="pending">Pendientes</option><option value="credited">Acreditados</option><option value="late">Fuera de fecha</option><option value="all">Todos</option></select></div><div><label for="refundSearch">Buscar comercio o banco</label><input id="refundSearch" type="search"></div></div><p id="refundCount" class="mu"></p><div id="refundList"></div></section>
 </main>
+<dialog id="statementDialog" class="fin-dialog" aria-labelledby="statementTitle"><h2 id="statementTitle">Conciliar extracto</h2><form id="statementForm" novalidate><label for="statementFormCard">Tarjeta</label><select id="statementFormCard"></select><label for="statementFormMonth">Mes de cierre</label><input id="statementFormMonth" type="month" min="2000-01" max="2199-12"><div class="two"><div><label for="statementClose">Fecha de cierre</label><input id="statementClose" type="date"></div><div><label for="statementDue">Vencimiento</label><input id="statementDue" type="date"></div></div><label for="statementReal">Importe real del extracto (Gs.)</label><input id="statementReal" type="number" min="0" max="1000000000000" step="1" inputmode="numeric"><p id="statementFormHint" class="mu"></p><p id="statementFormError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementFormClose" type="button">Cancelar</button><button id="statementFormSave" class="pri">Guardar conciliación</button></div></form></dialog>
+<dialog id="statementPaymentDialog" class="fin-dialog" aria-labelledby="statementPayTitle"><h2 id="statementPayTitle">Registrar pago de tarjeta</h2><p id="statementPayHint" class="mu"></p><form id="statementPayForm" novalidate><div class="two"><div><label for="statementPayDate">Fecha del pago</label><input id="statementPayDate" type="date"></div><div><label for="statementPayAmount">Monto (Gs.)</label><input id="statementPayAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric"></div></div><label for="statementPayBank">Banco de origen</label><select id="statementPayBank"></select><div id="statementPayOtherPanel" hidden><label for="statementPayOther">Otra entidad</label><input id="statementPayOther" maxlength="100"></div><label for="statementPayReceipt">Número de comprobante</label><input id="statementPayReceipt" maxlength="100" autocomplete="off"><p class="mu">Registra un pago ya realizado. No efectúa transferencias ni modifica cuentas compartidas.</p><p id="statementPayError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementPayClose" type="button">Cancelar</button><button id="statementPaySave" class="pri">Registrar pago</button></div></form></dialog>
+<dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
 <dialog id="nameDialog" class="fin-dialog" aria-labelledby="nameDialogTitle"><h2 id="nameDialogTitle">Editar nombre</h2><p id="nameDialogEmail" class="mu"></p><form id="nameForm"><label for="customName">Nombre de presentación</label><input id="customName" maxlength="150" required autocomplete="name"><p id="nameError" class="bad" role="alert" hidden></p><div class="acts"><button type="button" id="nameCancel">Cancelar</button><button id="nameSave" type="submit">Guardar nombre</button></div></form></dialog>
 <dialog id="adminInspect" class="fin-dialog"><h2 id="adminInspectTitle">Compras y cuentas del usuario</h2><p id="adminInspectStatus" class="mu" role="status"></p><div id="adminInspectBody"></div><div class="acts"><button id="adminInspectClose" type="button">Cerrar</button></div></dialog>
 <dialog id="shareDialog" class="fin-dialog"><h2>Compartir compra</h2><form id="shareForm"><p id="shareError" class="bad" role="alert" hidden></p><label for="sharePurchase">Elegir mi compra</label><select id="sharePurchase" required></select><label for="shareLink">Usuario vinculado</label><select id="shareLink" required></select><label for="shareKind">Qué compartir</label><select id="shareKind"><option value="solo">Solo datos básicos de compra</option><option value="cobrar">Compra y cuenta por cobrar</option><option value="pagar">Compra y cuenta por pagar</option></select><div id="shareAmountFields" hidden><label for="shareAmount">Importe acordado (Gs.)</label><input id="shareAmount" type="number" min="1" max="1000000000000" step="1" aria-describedby="historyAmountHint"><p class="mu" id="historyAmountHint"></p><button type="button" id="historyUseFinal" class="credit-small">Usar costo final</button><label for="shareDue">Vencimiento</label><input id="shareDue" type="date" aria-describedby="historyDueHint"><p class="mu" id="historyDueHint"></p><button type="button" id="historyUseDue" class="credit-small">Usar fecha calculada</button><p class="mu">La otra persona deberá aceptar esta cuenta. No se crea ni modifica ninguna cuenta privada existente.</p></div><p class="mu">Se compartirán el comercio, fecha, monto y costo final; no tu entidad bancaria ni otras compras.</p><div class="acts"><button id="shareClose" type="button">Cancelar</button><button id="shareSave">Compartir</button></div></form></dialog>
@@ -471,7 +506,7 @@ $('menuToggle').addEventListener('click',()=>setMenuOpen($('menuToggle').getAttr
 document.addEventListener('pointerdown',e=>{if($('menuToggle').getAttribute('aria-expanded')==='true'&&!$('appNav').contains(e.target)&&!$('menuToggle').contains(e.target))setMenuOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menuToggle').getAttribute('aria-expanded')==='true'){e.preventDefault();setMenuOpen(false,true)}});
 mobileMenuMedia.addEventListener('change',()=>setMenuOpen(false));
-const pageTitles={res:'Resumen',new:'Nueva compra',his:'Historial de compras',loc:'Locales',cobrar:'Cuentas por cobrar',pagar:'Cuentas por pagar',personas:'Personas',vinculados:'Usuarios vinculados',compartidas:'Compras compartidas',tarjetas:'Mis tarjetas de crédito'};
+const pageTitles={res:'Resumen',new:'Nueva compra',his:'Historial de compras',loc:'Locales',cobrar:'Cuentas por cobrar',pagar:'Cuentas por pagar',personas:'Personas',vinculados:'Usuarios vinculados',compartidas:'Compras compartidas',tarjetas:'Mis tarjetas de crédito',extractos:'Extractos de tarjetas',reintegros:'Reintegros'};
 let currentView='new',homeChosen=false;
 function syncViewHeader(){
  const visible=!$('appMain').hidden;
@@ -566,7 +601,7 @@ const pct=id=>Number($(id).value.replace(',','.'))||0;
 const ver=v=>v.toLocaleString('es-PY',{maximumFractionDigits:2})+'%';
 const deriva=(v,b)=>b?+(v*100/b).toFixed(4):0;
 function montos(){const m=num('monto'),d=Math.round(m*pct('desc')/100);return[d,Math.round((m-d)*pct('rein')/100)]}
-function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':'';$('reinState').hidden=!(r>0);syncDirectInputs()}
+function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':'';$('reinState').hidden=!(r>0);syncDirectInputs();syncStageFields()}
 function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions('');setPago('');$('ft').textContent='Nueva compra';calc();showLocalIcon();resetDrafts();resetDirectShare();resetCreditPurchase();syncViewHeader()}
 
 async function persist(id,c){await saveCloud('compras',id,c)}
@@ -645,12 +680,7 @@ function locView(){
  list.replaceChildren(...sections);
  if(restoreFocus)restoreFocus.focus({preventScroll:true});
 }
-function render(){locView();
- const m=activePurchases().filter(c=>c.fecha.startsWith($('mes').value));
- const sum=(a,fn)=>a.reduce((s,c)=>s+fn(c),0);
- $('cards').replaceChildren(...[['Total comprado',sum(m,c=>c.monto),''],['Costo final',sum(m,neto),''],['Ahorro (descuento + reintegro)',sum(m,c=>c.desc+c.rein),'ok'],['Reintegros pendientes (todos)',sum(activePurchases().filter(c=>c.est==='p'),c=>c.rein),'warn']].map(([t,v,k])=>{const d=el('div',t,'box');d.append(el('strong',gs(v),k));if(k==='ok'){const tot=sum(m,c=>c.monto);d.append(el('span',ver(tot?v*100/tot:0)+' del total','mu'))}return d}));
- const mods=PAGOS.map(p=>[p,sum(m.filter(c=>c.pago===p),neto)]).filter(x=>x[1]);
- $('modos').replaceChildren(...(mods.length?mods.map(([p,v])=>{const d=el('div',null,'box row');d.append(el('span',p),el('b',gs(v)));return d}):[el('p','Sin compras en este mes. Tocá “+ Registrar” para cargar la primera.','mu')]));
+function render(){locView();renderAdvancedSummary();renderStatements();renderRefunds();
  const locs=[...new Set(activePurchases().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>c.local))];
  renderLocalPicker();syncBankOptions();
  $('rec').replaceChildren(...locs.slice(0,3).map(l=>{const b=btn('',()=>{$('local').value=l;showLocalIcon()}),icon=el('span',LOCAL_ICONS[localCategory(l)]||LOCAL_ICONS['Sin categoría'],'recent-category-icon');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',l));return b}));showLocalIcon();
@@ -674,12 +704,13 @@ function list(){
   if(agr&&(nb||prev.pago!==c.pago))head.push(titulo('h3',c.pago,x=>eb(x)===eb(c)&&x.pago===c.pago));
   const d=el('div',null,purchaseHidden(c)?'box purchase-hidden':'box'),h=el('div',null,'row');h.append(el('b',c.local),el('b',gs(c.monto)));
   d.append(h,el('div',[fmt(c.fecha),c.pago,c.banco].filter(Boolean).join(', '),'mu'));if(c.tarjetaId&&cardSnapshotValid(c)){const card=creditCards.find(x=>x.id===c.tarjetaId);d.append(el('div',(card?.nombre||'Tarjeta registrada')+' · Cierre '+fmt(creditDate(c.cierreTarjeta))+' · Vence '+fmt(creditDate(c.vencimientoTarjeta)),'mu'))}
+  if(installments(c)>1)d.append(el('div',installments(c)+' cuotas de '+gs(c.valorCuota)+' · Total financiado '+gs(financed(c)),'mu'));
   if(c.desc)d.append(el('div',`Descuento ${ver(c.dp??deriva(c.desc,c.monto))}: ${gs(c.desc)}`,'ok'));
   if(c.rein)d.append(el('div',`Reintegro ${ver(c.rp??deriva(c.rein,c.monto-c.desc))} ${c.est==='p'?'pendiente':'acreditado'}: ${gs(c.rein)}`,c.est==='p'?'warn':'ok'));
   const a=el('div',null,'acts');
   if(purchaseHidden(c)){d.append(el('div',visibilityLabel(c),'visibility-note'));if(c.tieneCuentas)d.append(el('div','Sus cuentas y copias compartidas se conservan.','mu'))}
   else{a.append(btn('Editar',()=>load(c)),btn('Compartir',()=>openShare(c.id)));if(c.tieneCuentas||accounts.some(x=>x.compraId===c.id)){d.append(el('div','Compra con cuentas asociadas','mu'));a.append(btn('Ver cuentas',()=>load(c)))}
-   if(c.rein&&c.est==='p')a.append(btn('Acreditado',async()=>{const {id,...x}=c;try{await persist(id,{...x,est:'a'});msg('Reintegro acreditado')}catch(e){msg('No se pudo guardar. Probá de nuevo.','bad')}}));
+   if(c.rein)a.append(btn(c.est==='a'?'Editar acreditación':'Acreditar reintegro',()=>openRefund(c)));
   }
   if(isAdminUser()){const v=btn(purchaseHidden(c)?'Restaurar compra':'Ocultar compra',()=>requestVisibility(uid,c,!purchaseHidden(c)),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v)}
   d.append(a);return[...head,d]}))}
@@ -687,7 +718,7 @@ function list(){
 function load(c){if(purchaseHidden(c))return msg('Restaurá la compra antes de editarla.','warn');reset();edit=c.id;$('ft').textContent='Editar compra';
  $('fecha').value=c.fecha;$('local').value=c.local;showLocalIcon();$('monto').value=c.monto.toLocaleString('es-PY');
  $('desc').value=String((c.dp??deriva(c.desc,c.monto))||'').replace('.',',');$('rein').value=String((c.rp??deriva(c.rein,c.monto-c.desc))||'').replace('.',',');$('est').value=c.est;setPago(c.pago);
- setBankSelection(c.banco);creditOriginal=c;creditExplicit=false;syncCreditPicker();calc();showLinked();$('accountAccordion').open=accounts.some(x=>x.compraId===c.id);renderDirectShare();go('new')}
+ setBankSelection(c.banco);creditOriginal=c;creditExplicit=false;syncCreditPicker();calc();loadStageMeta(c);showLinked();$('accountAccordion').open=accounts.some(x=>x.compraId===c.id);renderDirectShare();go('new')}
 async function setPurchaseVisibility(owner,id,hidden){
  const actor=requireCloud();if(!isAdminUser()||typeof hidden!=='boolean')failure('Solo el administrador puede cambiar la visibilidad.');
  const r=ref('compras',id,owner);
@@ -711,8 +742,8 @@ $('visibilityFilter').onchange=()=>{page=0;list()};
 
 let purchaseSaving=false;
 $('f').onsubmit=async e=>{e.preventDefault();if($('save').disabled||purchaseSaving)return;
- const c={fecha:$('fecha').value,local:$('local').value.trim(),monto:num('monto'),pago,banco:$('banco').value==='Otra'?($('otro').value.trim()||'Otra'):$('banco').value,desc:montos()[0],rein:montos()[1],dp:pct('desc'),rp:pct('rein'),est:$('est').value,...formCreditMeta()};
- const err=!c.fecha?'Elegí la fecha':!c.local?'Escribí el local':!c.monto?'Cargá el monto':!pago?'Elegí el modo de pago':!validPurchase(c)?'Revisá los importes, porcentajes y nombre del comercio':'';
+ const c={fecha:$('fecha').value,local:$('local').value.trim(),monto:num('monto'),pago,banco:$('banco').value==='Otra'?($('otro').value.trim()||'Otra'):$('banco').value,desc:montos()[0],rein:montos()[1],dp:pct('desc'),rp:pct('rein'),est:$('est').value,...formCreditMeta(),...formStageMeta()};
+ const err=!c.fecha?'Elegí la fecha':!c.local?'Escribí el local':!c.monto?'Cargá el monto':!pago?'Elegí el modo de pago':stagePurchaseError(c)||(c.rein&&c.est==='a'&&!c.reinFechaReal&&!(edit&&creditOriginal?.est==='a'&&!creditOriginal.reinFechaReal)?'Indicá fecha real y destino del reintegro.':'')||(!validPurchase(c)?'Revisá los importes, porcentajes y nombre del comercio':'');
  if(err)return msg(err,'bad');
  const token=epoch;purchaseSaving=true;$('save').disabled=true;$('limpiar').disabled=true;$('save').textContent='Guardando…';
  try{const share=readDirectShare();if(share&&enabledKinds().length)failure('Elegí compartir directamente o registrar cuentas privadas, no ambas en el mismo guardado.');const drafts=readDrafts(),id=edit||'c'+crypto.randomUUID();
@@ -777,13 +808,13 @@ const short=(v,max,min=0)=>typeof v==='string'&&v.length>=min&&v.length<=max;
 const validDate=v=>{if(!short(v,10,10)||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v};
 const money=v=>Number.isSafeInteger(v)&&v>=0&&v<=1000000000000;
 const percent=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
-function validPurchase(c){return validDate(c.fecha)&&short(c.local,200,1)&&money(c.monto)&&c.monto>0&&PAGOS.includes(c.pago)&&short(c.banco,100)&&money(c.desc)&&c.desc<=c.monto&&money(c.rein)&&c.rein<=c.monto-c.desc&&percent(c.dp)&&percent(c.rp)&&['p','a'].includes(c.est)&&cardSnapshotValid(c)}
+function validPurchase(c){return validDate(c.fecha)&&short(c.local,200,1)&&money(c.monto)&&c.monto>0&&PAGOS.includes(c.pago)&&short(c.banco,100)&&money(c.desc)&&c.desc<=c.monto&&money(c.rein)&&c.rein<=c.monto-c.desc&&percent(c.dp)&&percent(c.rp)&&['p','a'].includes(c.est)&&cardSnapshotValid(c)&&!stagePurchaseError(c)}
 function validLocal(c){return short(c.nombre,200,1)&&CATS.includes(c.cat)}
 function validLogo(c){return TODOS.includes(c.banco)&&short(c.src,100000,23)&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.src)}
 function clean(type,c){
  if(type==='compras'){
   const {fecha,local,monto,pago,banco,desc,rein,est}=c;
-  return {fecha,local,monto,pago,banco,desc,rein,dp:c.dp??deriva(desc,monto),rp:c.rp??deriva(rein,monto-desc),est,...(c.tieneCuentas===true?{tieneCuentas:true}:{}),...(c.tarjetaId?{tarjetaId:c.tarjetaId,cierreTarjeta:c.cierreTarjeta,vencimientoTarjeta:c.vencimientoTarjeta}:{})};
+  return {fecha,local,monto,pago,banco,desc,rein,dp:c.dp??deriva(desc,monto),rp:c.rp??deriva(rein,monto-desc),est,...(c.tieneCuentas===true?{tieneCuentas:true}:{}),...(c.tarjetaId?{tarjetaId:c.tarjetaId,cierreTarjeta:c.cierreTarjeta,vencimientoTarjeta:c.vencimientoTarjeta}:{}),...(c.finVersion===1?{finVersion:1,...Object.fromEntries(stageKeys.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]]))}:{})};
  }
  if(type==='locales')return {nombre:c.nombre,cat:c.cat};
  if(type==='personas')return {nombre:c.nombre,...(c.vinculoId?{vinculoId:c.vinculoId}:{})};
@@ -1094,7 +1125,7 @@ $('idleContinue').onclick=()=>idleRenew();
 $('idleWarning').addEventListener('cancel',e=>{e.preventDefault();idleRenew()});
 
 function clearSession(){
- homeChosen=false;
+ homeChosen=false;clearStatements();
  clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog','creditBankDialog'])if($(id).open)$(id).close();
@@ -1122,7 +1153,7 @@ async function openSession(user){
   await F.runTransaction(db,async t=>{const doc=await t.get(parent);if(!doc.exists())t.set(parent,{creadoEn:F.serverTimestamp()})});
   if(token!==epoch)return;
   registerAdminProfile(user,token);startAdmin(user,token);startMyName(user,token);
-  startSharing(user,token);startCatalog(user.uid,token);startBankCatalog(user.uid,token);startCredit(user.uid,token);
+  startSharing(user,token);startCatalog(user.uid,token);startBankCatalog(user.uid,token);startCredit(user.uid,token);startStatements(user.uid,token);
   const seen=new Set(),online=new Set();let failed=false;
   for(const type of collections){
    const base=F.collection(db,'usuarios',user.uid,type),c=type==='compras'&&!isAdminUser(user)?F.query(base,F.where('oculta','==',false)):base;
@@ -1166,7 +1197,7 @@ $('login').onclick=async()=>{
 };
 $('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
 $('retry').onclick=()=>{if(idlePendingOwner&&auth?.currentUser?.uid===idlePendingOwner)void idleSignOut(idlePendingOwner);else if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate(idleNotice?IDLE_CLOSED:'Iniciá sesión para acceder a tus compras.',true);else location.reload()};
-window.addEventListener('offline',()=>{cloudReady=false;shareReady=false;shareStatus='Sin conexión, solo lectura';myNameReady=false;adminNamesReady=false;renderMyName();renderAdmin();renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
+window.addEventListener('offline',()=>{cloudReady=false;statementReady=false;renderStatements();renderSummaryCommitments();shareReady=false;shareStatus='Sin conexión, solo lectura';myNameReady=false;adminNamesReady=false;renderMyName();renderAdmin();renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
 window.addEventListener('online',()=>{if(uid&&!$('authGate').hidden)openSession(auth.currentUser)});
 
 let people=[],accounts=[],movements=[],personEdit=null,financeTarget=null,draftRows=[];
@@ -1826,7 +1857,7 @@ function renderCreditAffinities(options,matching){
 }
 function syncCreditPicker(){
  const panel=$('creditCardPanel'),select=$('creditCardSelect'),bank=purchaseBank(),old=select.value;
- panel.hidden=pago!=='Crédito';if(panel.hidden){select.value='';creditExplicit=false;renderCreditAffinities([],[]);syncDirectInputs();return}
+ panel.hidden=pago!=='Crédito';if(panel.hidden){select.value='';creditExplicit=false;renderCreditAffinities([],[]);syncDirectInputs();syncStageFields();return}
  const matching=creditReady&&bank?creditCards.filter(c=>c.activa&&key(c.banco)===key(bank)).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')):[];
  const historical=creditOriginal?.tarjetaId&&creditOriginal.pago==='Crédito'&&key(creditOriginal.banco)===key(bank)&&creditOriginal.fecha===$('fecha').value&&cardSnapshotValid(creditOriginal)?creditOriginal.tarjetaId:null;
  const options=matching.map(c=>new Option(c.nombre,c.id));if(historical&&!matching.some(c=>c.id===historical))options.push(new Option((creditCards.find(c=>c.id===historical)?.nombre||'Tarjeta registrada')+' (histórica)',historical));
@@ -1834,7 +1865,7 @@ function syncCreditPicker(){
  if(historical&&!creditExplicit)select.value=historical;else if(available)select.value=old;else if(!creditExplicit&&matching.length===1)select.value=matching[0].id;else select.value='';
  renderCreditAffinities(options,matching);
  const cycle=formCreditCycle();$('creditCycleHint').textContent=cycle?'Vencimiento seleccionado: '+fmt(cycle.vencimiento)+(cycle.guardado?' · Fecha registrada':cycle.exacto?' · Calendario específico':' · Estimado'):!creditReady?(creditError?'No se pudo sincronizar el calendario. Ingresá el vencimiento manualmente.':'Sincronizando tarjetas…'):!bank?'Elegí primero la entidad bancaria.':!options.length?'No hay tarjetas activas para esta entidad. Configurá una o ingresá el vencimiento manualmente.':creditExplicit&&!select.value?'Fecha manual seleccionada. Ingresá el vencimiento al asociar una cuenta.':'Elegí la afinidad para calcular el vencimiento.';
- syncDirectInputs();
+ syncDirectInputs();syncStageFields();
 }
 function resetCreditPurchase(){creditOriginal=null;creditExplicit=false;creditLastContext='';$('creditCardSelect').value='';directAmountManual=false;directDueManual=false;syncCreditPicker()}
 function syncDirectInputs(forceAmount=false,forceDue=false){
@@ -1877,8 +1908,8 @@ function startCredit(owner,token){
  for(const type of creditTypes)creditOff.push(F.onSnapshot(F.collection(db,'usuarios',owner,type),{includeMetadataChanges:true},s=>{
   if(epoch!==token||creditRun!==run||uid!==owner)return;
   const rows=s.docs.map(d=>({...d.data(),id:d.id}));if(type==='tarjetas')creditCards=rows.filter(creditCardValid);else creditPeriods=rows.map(p=>({...p,cierre:creditDate(p.cierre),vencimiento:creditDate(p.vencimiento)})).filter(creditPeriodValid);
-  if(s.metadata.fromCache)online.delete(type);else online.add(type);creditReady=online.size===creditTypes.length&&navigator.onLine;creditError=false;renderCreditSettings();syncCreditPicker();
- },e=>{if(epoch!==token||creditRun!==run)return;creditError=true;creditReady=false;online.delete(type);renderCreditSettings();syncCreditPicker();console.warn('Tarjetas:',e.code)}));
+  if(s.metadata.fromCache)online.delete(type);else online.add(type);creditReady=online.size===creditTypes.length&&navigator.onLine;creditError=false;renderCreditSettings();syncCreditPicker();renderStatements();renderSummaryCommitments();
+ },e=>{if(epoch!==token||creditRun!==run)return;creditError=true;creditReady=false;online.delete(type);renderCreditSettings();syncCreditPicker();renderStatements();renderSummaryCommitments();console.warn('Tarjetas:',e.code)}));
 }
 // El selector de tarjetas usa el mismo catálogo y logos que la compra, pero no cambia su entidad.
 function showCreditBank(){const name=$('creditBank').value,custom=!$('creditBankOtherPanel').hidden,record=bankRecords().find(r=>r.nombre===name),arrow=el('span','▾','picker-chevron');arrow.setAttribute('aria-hidden','true');$('creditBankBtn').replaceChildren(face(record?record.nombre:''),el('span',name|| (custom?'Otra entidad':'Elegir entidad')),arrow)}
@@ -1923,8 +1954,253 @@ $('creditCardSelect').onchange=()=>{creditExplicit=true;syncCreditPicker()};$('f
 $('directShareAmount').oninput=()=>{directAmountManual=true;syncDirectInputs()};$('directShareDue').oninput=()=>{directDueManual=true;syncDirectInputs()};$('directUseFinal').onclick=()=>syncDirectInputs(true,false);$('directUseDue').onclick=()=>syncDirectInputs(false,true);
 $('sharePurchase').onchange=()=>{historyAmountManual=false;historyDueManual=false;syncHistoryShare()};$('shareAmount').oninput=()=>{historyAmountManual=true;syncHistoryShare()};$('shareDue').oninput=()=>{historyDueManual=true;syncHistoryShare()};$('historyUseFinal').onclick=()=>syncHistoryShare(true,false);$('historyUseDue').onclick=()=>syncHistoryShare(false,true);
 
+// Etapa 1: análisis de compras, financiación, reintegros y extractos privados.
+// Las compras se contabilizan una sola vez por su fecha; las cuotas son una proyección de flujo.
+const stageKeys=['cuotas','valorCuota','reinFechaPrevista','reinFechaReal','reinDestino','reinCierre','reinVencimiento'];
+const statementTypes=['extractosTarjeta','pagosTarjeta'];
+let statementDocs=[],statementPayments=[],statementOff=[],statementRun=0,statementReady=false,statementError=false,statementBusy=false,statementTarget=null,refundTarget=null,refundBusy=false,statementLimit=24;
+const sumMoney=(rows,fn)=>rows.reduce((sum,x)=>sum+fn(x),0);
+const installments=c=>Number.isInteger(c.cuotas)&&c.cuotas>=2?c.cuotas:1;
+const financed=c=>installments(c)>1?c.cuotas*c.valorCuota:c.monto-c.desc;
+const financeDifference=c=>financed(c)-(c.monto-c.desc);
+const projectedCost=c=>financed(c)-c.rein;
+const realizedCost=c=>financed(c)-(c.est==='a'?c.rein:0);
+function stagePurchaseError(c){
+ if((Object.hasOwn(c,'finVersion')&&c.finVersion!==1)||(stageKeys.some(k=>Object.hasOwn(c,k))&&c.finVersion!==1))return 'Versión de datos financieros inválida.';
+ if(Object.hasOwn(c,'cuotas')||Object.hasOwn(c,'valorCuota')){
+  if(c.pago!=='Crédito'||!c.tarjetaId||!Number.isInteger(c.cuotas)||c.cuotas<2||c.cuotas>60||!money(c.valorCuota)||c.valorCuota<=0||!money(c.cuotas*c.valorCuota))return 'Elegí una tarjeta, entre 2 y 60 cuotas, y un valor por cuota válido.';
+  if(c.cuotas*c.valorCuota<c.monto-c.desc-(c.cuotas-1))return 'El total de las cuotas no puede ser inferior al monto descontado, salvo el redondeo de guaraníes.';
+ }
+ if(Object.hasOwn(c,'reinFechaPrevista')&&(!c.rein||!validDate(c.reinFechaPrevista)||c.reinFechaPrevista<c.fecha))return 'La fecha prevista de reintegro no puede ser anterior a la compra.';
+ const hasReal=Object.hasOwn(c,'reinFechaReal')||Object.hasOwn(c,'reinDestino')||Object.hasOwn(c,'reinCierre')||Object.hasOwn(c,'reinVencimiento');
+ if(hasReal){
+  if(!c.rein||c.est!=='a'||!validDate(c.reinFechaReal)||c.reinFechaReal<c.fecha||c.reinFechaReal>dia()||!['tarjeta','otro'].includes(c.reinDestino))return 'Indicá una fecha real de acreditación válida y el destino del reintegro.';
+  if(c.reinDestino==='tarjeta'){
+   const cl=creditDate(c.reinCierre),du=creditDate(c.reinVencimiento);
+   if(c.pago!=='Crédito'||!c.tarjetaId||!validDate(cl)||!validDate(du)||cl<c.reinFechaReal||du<=cl||Date.parse(du)-Date.parse(cl)>62*86400000)return 'Para imputar el reintegro al extracto, seleccioná la tarjeta y su ciclo.';
+  }else if(Object.hasOwn(c,'reinCierre')||Object.hasOwn(c,'reinVencimiento'))return 'Un reintegro fuera de tarjeta no pertenece a un extracto.';
+ }
+ return '';
+}
+function refundCycleMeta(cardId,date,prior=null){
+ if(prior?.tarjetaId===cardId&&prior.reinFechaReal===date&&prior.reinDestino==='tarjeta'&&creditDate(prior.reinCierre)&&creditDate(prior.reinVencimiento))return {reinCierre:prior.reinCierre,reinVencimiento:prior.reinVencimiento};
+ const card=creditCards.find(c=>c.id===cardId),cycle=creditCycle(card,date);return cycle?{reinCierre:creditTimestamp(cycle.cierre),reinVencimiento:creditTimestamp(cycle.vencimiento)}:{};
+}
+function formStageMeta(){
+ const meta={finVersion:1},q=Number($('purchaseInstallments').value),method=pago;
+ if(method==='Crédito'&&q!==1){meta.cuotas=q;meta.valorCuota=Number($('purchaseInstallmentValue').value)}
+ if(montos()[1]>0&&$('refundExpected').value)meta.reinFechaPrevista=$('refundExpected').value;
+ if(montos()[1]>0&&$('est').value==='a'){
+  const date=$('refundActual').value,dest=$('refundDestination').value;
+  if(date||dest){meta.reinFechaReal=date;meta.reinDestino=dest;if(dest==='tarjeta')Object.assign(meta,refundCycleMeta($('creditCardSelect').value,date,creditOriginal))}
+ }
+ return meta;
+}
+function loadStageMeta(c){
+ $('purchaseInstallments').value=String(installments(c));$('purchaseInstallmentValue').value=installments(c)>1?c.valorCuota:'';
+ $('refundExpected').value=c.reinFechaPrevista||'';$('refundActual').value=c.reinFechaReal||'';$('refundDestination').value=c.reinDestino||'';syncStageFields();
+}
+function syncStageFields(){
+ const [discount,refund]=montos(),q=Number($('purchaseInstallments').value),principal=num('monto')-discount,quota=Number($('purchaseInstallmentValue').value);
+ $('purchaseInstallmentPanel').hidden=pago!=='Crédito';$('purchaseInstallmentValuePanel').hidden=pago!=='Crédito'||q<=1;
+ $('purchaseInstallmentHint').textContent=q>1&&pago==='Crédito'?(quota>0?'Total financiado: '+gs(q*quota)+' · Diferencia con la compra: '+gs(q*quota-principal):'Valor orientativo sin financiación: '+gs(Math.ceil(Math.max(0,principal)/q))+' por cuota.')+' Las cuotas no crean otras compras.':'';
+ $('refundExpectedPanel').hidden=refund<=0;const active=refund>0&&$('est').value==='a';$('refundActualPanel').hidden=!active;
+ $('refundActual').min=$('fecha').value;$('refundActual').max=dia();$('refundExpected').min=$('fecha').value;
+ const cardOption=$('refundDestination').options[1];if(cardOption)cardOption.disabled=pago!=='Crédito'||!$('creditCardSelect').value;
+ $('refundFormHint').textContent=active&&$('refundDestination').value==='tarjeta'?'Solo se descontará del extracto del ciclo de acreditación.':active?'Indicá el destino real. Las acreditaciones anteriores sin fecha no se imputan automáticamente.':'';
+}
+function stageSummaryPeriod(){return $('summaryPeriod').value==='year'?(creditYear(Number($('summaryYear').value))?$('summaryYear').value:dia().slice(0,4)):($('mes').value||dia().slice(0,7))}
+function stageFilter(c){return (!$('summaryCategory').value||localCategory(c.local)===$('summaryCategory').value)&&(!$('summaryBank').value||($('summaryBank').value==='__none'?!c.banco:c.banco===$('summaryBank').value))&&(!$('summaryMode').value||c.pago===$('summaryMode').value)}
+function pickOptions(sel,items,all){const old=sel.value;sel.replaceChildren(new Option(all,''),...items.map(([v,label])=>new Option(label,v)));if(items.some(x=>x[0]===old))sel.value=old}
+function chartRows(target,rows,empty){
+ const box=$(target),max=Math.max(1,...rows.map(r=>Math.abs(r[1])));box.replaceChildren();
+ if(!rows.length){box.append(el('p',empty,'mu'));return}
+ for(const [name,value] of rows){
+  const line=el('div',null,'stage-chart-row'),h=el('div',null,'row'),track=el('div',null,'stage-chart-track'),bar=el('div',null,'stage-chart-bar');h.append(el('span',name),el('b',gs(value)));bar.style.width=(Math.abs(value)/max*100)+'%';track.append(bar);track.setAttribute('aria-hidden','true');line.append(h,track);box.append(line);
+ }
+}
+function renderAdvancedSummary(){
+ const rows=activePurchases(),period=stageSummaryPeriod();$('summaryMonthPanel').hidden=$('summaryPeriod').value==='year';$('summaryYearPanel').hidden=$('summaryPeriod').value!=='year';
+ pickOptions($('summaryBank'),[...new Set(rows.map(c=>c.banco).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(b=>[b,b]).concat([['__none','Sin entidad']]),'Todas las entidades');
+ const all=rows.filter(stageFilter),m=all.filter(c=>c.fecha.startsWith(period)),total=sumMoney(m,c=>c.monto),desc=sumMoney(m,c=>c.desc),credited=sumMoney(m.filter(c=>c.est==='a'),c=>c.rein),pending=sumMoney(m.filter(c=>c.est==='p'),c=>c.rein),difference=sumMoney(m,financeDifference);
+ $('cards').replaceChildren(...[
+ ['Total comprado',total,''],['Costo final previsto',sumMoney(m,projectedCost),''],['Costo con reintegros acreditados',sumMoney(m,realizedCost),''],['Ahorro realizado',desc+credited,'ok'],['Reintegros pendientes del período',pending,'warn'],['Diferencia de financiación',difference,difference>0?'warn':'']
+ ].map(([l,v,k])=>finBox(l,v,k)));
+ $('summaryCount').textContent=m.length+' compra(s) · Se contabilizan una vez, por fecha de compra.';
+ chartRows('modos',PAGOS.map(p=>[p,sumMoney(m.filter(c=>c.pago===p),projectedCost)]).filter(x=>x[1]),'Sin compras para estos filtros.');
+ const groups=new Map();for(const c of m){const cat=localCategory(c.local);groups.set(cat,(groups.get(cat)||0)+projectedCost(c))}
+ chartRows('summaryCategories',[...groups.entries()].sort((a,b)=>b[1]-a[1]),'Sin gastos por categoría.');
+ let months=[];if(period.length===4){months=Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0'))}
+ else{const [y,mo]=period.split('-').map(Number);if(Number.isFinite(y)&&Number.isFinite(mo))for(let i=-5;i<=0;i++){const [sy,sm]=creditMonthOffset(y,mo,i);months.push(sy+'-'+String(sm).padStart(2,'0'))}}
+ chartRows('summaryTrend',months.map(k=>[k,sumMoney(all.filter(c=>c.fecha.startsWith(k)),projectedCost)]),'Sin evolución disponible.');
+ renderSummaryCommitments();
+}
+function statementId(cardId,y,m){return creditPeriodID(cardId,y,m)}
+function statementPeriod(y,m){return String(y)+'-'+String(m).padStart(2,'0')}
+function validStatement(s){return allowedID(s.tarjetaId)&&creditYear(s.anio)&&creditMonth(s.mes)&&s.id===statementId(s.tarjetaId,s.anio,s.mes)&&validDate(s.cierre)&&validDate(s.vencimiento)&&s.cierre.startsWith(statementPeriod(s.anio,s.mes))&&s.vencimiento>s.cierre&&Date.parse(s.vencimiento)-Date.parse(s.cierre)<=62*86400000&&money(s.importeReal)&&money(s.pagado)&&s.pagado<=s.importeReal&&(s.ultimoPagoId===''||allowedID(s.ultimoPagoId))}
+function statementPaymentValid(p){return allowedID(p.extractoId)&&allowedID(p.tarjetaId)&&money(p.importe)&&p.importe>0&&validDate(p.fecha)&&short(p.bancoOrigen,100,1)&&short(p.comprobante,100,1)}
+function statementProjection(purchases=activePurchases(),cards=creditCards,periods=creditPeriods,actuals=statementDocs){
+ const groups=new Map(),unassigned=[];const cardMap=new Map(cards.map(c=>[c.id,c]));
+ function getGroup(id,cierre,vencimiento){
+  const [y,m]=cierre.split('-').map(Number),idKey=statementId(id,y,m);
+  if(!groups.has(idKey))groups.set(idKey,{id:idKey,tarjetaId:id,anio:y,mes:m,cierre,vencimiento,charges:[],credits:[],totalCharges:0,totalCredits:0,actual:null});
+  const g=groups.get(idKey);if(cierre>g.cierre)g.cierre=cierre;if(vencimiento>g.vencimiento)g.vencimiento=vencimiento;return g;
+ }
+ for(const c of purchases){
+  if(c.pago!=='Crédito')continue;
+  const firstClose=creditDate(c.cierreTarjeta),firstDue=creditDate(c.vencimientoTarjeta),card=cardMap.get(c.tarjetaId);
+  if(!c.tarjetaId||!validDate(firstClose)||!validDate(firstDue)||!cardSnapshotValid(c)){unassigned.push(c);continue}
+  const count=installments(c),[y,m]=firstClose.split('-').map(Number);
+  for(let i=0;i<count;i++){
+   let cycle={cierre:firstClose,vencimiento:firstDue};
+   if(i){if(!card){unassigned.push(c);break}const [sy,sm]=creditMonthOffset(y,m,i);if(!creditYear(sy)){unassigned.push(c);break}cycle=creditCycleForMonth(card,sy,sm,periods)}
+   if(!cycle||!validDate(cycle.cierre)||!validDate(cycle.vencimiento))continue;
+   const group=getGroup(c.tarjetaId,cycle.cierre,cycle.vencimiento),value=count===1?c.monto-c.desc:c.valorCuota;
+   group.charges.push({id:c.id,local:c.local,fecha:c.fecha,cuota:i+1,cuotas:count,importe:value});group.totalCharges+=value;
+  }
+  if(c.est==='a'&&c.rein>0&&c.reinDestino==='tarjeta'&&c.reinFechaReal&&validDate(creditDate(c.reinCierre))&&validDate(creditDate(c.reinVencimiento))){
+   const group=getGroup(c.tarjetaId,creditDate(c.reinCierre),creditDate(c.reinVencimiento));group.credits.push({id:c.id,local:c.local,fecha:c.reinFechaReal,importe:c.rein});group.totalCredits+=c.rein;
+  }
+ }
+ for(const s of actuals){if(!validStatement(s))continue;const g=getGroup(s.tarjetaId,s.cierre,s.vencimiento);g.actual=s;g.cierre=s.cierre;g.vencimiento=s.vencimiento}
+ const result=[...groups.values()].map(g=>({...g,card:cardMap.get(g.tarjetaId),estimated:g.totalCharges-g.totalCredits,amount:g.actual?g.actual.importeReal:Math.max(0,g.totalCharges-g.totalCredits),paid:g.actual?.pagado||0})).map(g=>({...g,balance:g.amount-g.paid}));
+ return {rows:result.sort((a,b)=>a.vencimiento.localeCompare(b.vencimiento)||a.tarjetaId.localeCompare(b.tarjetaId)),unassigned:[...new Map(unassigned.map(c=>[c.id,c])).values()]};
+}
+function statementName(g){return (g.card?.banco||'Entidad no disponible')+' · '+(g.card?.nombre||'Tarjeta registrada')}
+function renderSummaryCommitments(){
+ const {rows}=statementProjection(),open=rows.filter(r=>r.balance>0),list=$('summaryCommitments');
+ $('summaryCardBalance').textContent=gs(sumMoney(open,r=>r.balance));$('summaryCardHint').textContent=statementReady&&creditReady?'Saldo estimado/conciliado de todos los extractos, independiente de los saldos de terceros.':'Cargando extractos; valores provisionales.';
+ list.replaceChildren(...open.slice(0,3).map(g=>{const b=el('div',null,'stage-compact'),h=el('div',null,'row');h.append(el('b',statementName(g)),el('b',gs(g.balance),g.vencimiento<dia()?'bad':'warn'));b.append(h,el('div','Vence '+fmt(g.vencimiento)+' · '+(g.actual?'Conciliado':'Estimado'),'mu'));return b}));
+ if(!open.length)list.append(el('p','Sin compromisos de tarjetas calculados.','mu'));
+}
+function stageStatementRef(owner,type,id){if(!statementTypes.includes(type)||!allowedID(id))failure('Registro de extracto inválido.');return F.doc(db,'usuarios',owner,type,id)}
+function needStatements(){const owner=requireCloud();if(!statementReady||!creditReady||statementBusy)failure('Esperá la sincronización de tarjetas y extractos.');return owner}
+function stageCloseDialogs(){for(const id of ['statementDialog','statementPaymentDialog','refundDialog'])if($(id).open)$(id).close()}
+function clearStatements(){
+ statementRun++;for(const off of statementOff)off();statementOff=[];statementDocs=[];statementPayments=[];statementReady=false;statementError=false;statementBusy=false;statementTarget=null;refundTarget=null;refundBusy=false;stageCloseDialogs();for(const id of ['statementForm','statementPayForm','refundDialogForm'])$(id).reset();for(const id of ['statementFormHint','statementPayHint','refundDialogDetail','statementFormError','statementPayError','refundDialogError'])$(id).textContent='';$('statementFormCard').replaceChildren();$('statementPayBank').replaceChildren();$('statementScope').value='open';$('statementMonth').value=dia().slice(0,7);$('statementCard').replaceChildren(new Option('Todas las tarjetas',''));$('statementLimit').hidden=true;statementLimit=24;$('refundStatus').value='pending';$('refundSearch').value='';$('summaryPeriod').value='month';$('summaryYear').value=dia().slice(0,4);$('summaryCategory').value='';$('summaryMode').value='';$('summaryBank').value='';
+}
+function startStatements(owner,token){
+ for(const off of statementOff)off();statementOff=[];const run=++statementRun,online=new Set();statementReady=false;statementError=false;
+ for(const type of statementTypes)statementOff.push(F.onSnapshot(F.collection(db,'usuarios',owner,type),{includeMetadataChanges:true},s=>{
+  if(epoch!==token||statementRun!==run||uid!==owner)return;
+  const rows=s.docs.map(d=>({...d.data(),id:d.id}));if(type==='extractosTarjeta')statementDocs=rows.map(d=>({...d,cierre:creditDate(d.cierre),vencimiento:creditDate(d.vencimiento)})).filter(validStatement);else statementPayments=rows.filter(statementPaymentValid);
+  if(s.metadata.fromCache)online.delete(type);else online.add(type);statementError=false;statementReady=online.size===statementTypes.length&&navigator.onLine;renderStatements();renderSummaryCommitments();
+ },e=>{if(epoch!==token||statementRun!==run)return;statementError=true;statementReady=false;renderStatements();console.warn('Extractos:',e.code)}));
+}
+function statementStatus(g){return g.actual?(g.balance===0?'Pagado':g.vencimiento<dia()?'Vencido':g.paid?'Parcial':'Conciliado'):(g.estimated<0?'Saldo a favor estimado':'Estimado')}
+function renderStatements(){
+ $('statementStatus').textContent=statementError?'No se pudieron sincronizar los extractos.':statementReady&&creditReady?'Extractos privados sincronizados.':'Calculando proyecciones; esperando sincronización.';
+ $('statementRetry').hidden=!statementError;
+ const {rows,unassigned}=statementProjection();pickOptions($('statementCard'),creditCards.map(c=>[c.id,c.banco+' · '+c.nombre+(c.activa?'':' (inactiva)')]),'Todas las tarjetas');
+ $('statementMonthPanel').hidden=$('statementScope').value!=='month';const selected=$('statementCard').value,scope=$('statementScope').value,month=$('statementMonth').value;
+ const filtered=rows.filter(g=>(!selected||g.tarjetaId===selected)&&(scope==='all'||scope==='month'&&statementPeriod(g.anio,g.mes)===month||scope==='open'&&(g.balance>0||!g.actual&&g.vencimiento>=dia())));
+ $('statementTotals').replaceChildren(finBox('Estimado según registros',sumMoney(filtered,g=>g.estimated)),finBox('Extractos conciliados',sumMoney(filtered,g=>g.actual?.importeReal||0)),finBox('Pagos registrados',sumMoney(filtered,g=>g.paid),'ok'),finBox('Pendiente estimado/real',sumMoney(filtered,g=>g.balance),'warn'));
+ $('statementUnassigned').textContent=unassigned.length?unassigned.length+' compra(s) de crédito sin calendario completo · '+gs(sumMoney(unassigned,c=>c.monto-c.desc))+' no se asignan automáticamente. Editá la compra para elegir su tarjeta.':'';
+ $('statementCount').textContent=filtered.length+' extracto(s)';$('statementLimit').hidden=filtered.length<=statementLimit;
+ const ready=cloudReady&&statementReady&&creditReady&&!statementBusy,container=$('statementList');container.replaceChildren();
+ const manual=btn('Conciliar un extracto sin compras cargadas',()=>openManualStatement());manual.disabled=!ready||!creditCards.length;container.append(manual);
+ for(const g of filtered.slice(0,statementLimit)){
+  const box=el('article',null,'box statement-card'),heading=el('div',null,'row'),tag=statementStatus(g);heading.append(el('b',statementName(g)),el('span',tag,'fin-tag '+(g.balance===0&&g.actual?'ok':g.vencimiento<dia()&&g.balance>0?'bad':'warn')));
+  box.append(heading,el('div',statementPeriod(g.anio,g.mes)+' · Cierre '+fmt(g.cierre)+' · Vence '+fmt(g.vencimiento),'mu'),el('div','Consumos '+gs(g.totalCharges)+' · Reintegros acreditados '+gs(g.totalCredits),'mu'),el('div','Estimación neta: '+gs(g.estimated)));
+  if(g.actual)box.append(el('div','Importe del extracto: '+gs(g.amount)+' · Pagado: '+gs(g.paid)),el('div','Diferencia vs. estimación: '+gs(g.amount-g.estimated),'mu'));
+  box.append(el('strong','Saldo '+gs(g.balance),g.balance?'warn':'ok'));
+  if(g.estimated<0&&!g.actual)box.append(el('p','Saldo a favor estimado; no se traslada a otro ciclo sin conciliar.','mu'));
+  const acts=el('div',null,'acts'),reconcile=btn(g.actual?'Editar conciliación':'Conciliar extracto',()=>openStatement(g));reconcile.disabled=!ready||!g.card;acts.append(reconcile);
+  if(g.actual&&g.balance>0){const pay=btn('Registrar pago',()=>openStatementPayment(g),'pri');pay.disabled=!ready;acts.append(pay)}box.append(acts);
+  const d=el('details'),summary=el('summary','Detalle del extracto ('+(g.charges.length+g.credits.length)+')');d.append(summary);
+  for(const c of g.charges){const r=el('div',null,'stage-compact row');r.append(el('span',c.local+' · '+fmt(c.fecha)+(c.cuotas>1?' · Cuota '+c.cuota+'/'+c.cuotas:'')),el('b',gs(c.importe)));d.append(r)}
+  for(const r of g.credits){const row=el('div',null,'stage-compact row');row.append(el('span','Reintegro · '+r.local+' · '+fmt(r.fecha)),el('b','− '+gs(r.importe),'ok'));d.append(row)}
+  if(!g.charges.length&&!g.credits.length)d.append(el('p','Sin movimientos registrados para esta tarjeta y ciclo.','mu'));box.append(d);
+  const payments=statementPayments.filter(p=>p.extractoId===g.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));if(payments.length){const pd=el('details');pd.append(el('summary','Pagos de tarjeta ('+payments.length+')'));for(const p of payments){const r=el('div',null,'stage-compact');r.append(el('b',gs(p.importe)),el('div',fmt(p.fecha)+' · '+p.bancoOrigen+' · Comprobante '+p.comprobante,'mu'));pd.append(r)}box.append(pd)}
+  container.append(box);
+ }
+ if(!filtered.length)container.append(el('p','No hay extractos para mostrar con estos filtros.','mu'));
+}
+function statementFormCards(value=''){const select=$('statementFormCard');select.replaceChildren(new Option('Elegir tarjeta',''),...creditCards.map(c=>new Option(c.banco+' · '+c.nombre,c.id)));select.value=value}
+function fillStatementCycle(){
+ const card=creditCards.find(c=>c.id===$('statementFormCard').value),[y,m]=$('statementFormMonth').value.split('-').map(Number);if(!card||!creditYear(y)||!creditMonth(m))return;const existing=statementDocs.find(s=>s.id===statementId(card.id,y,m));const c=existing||creditCycleForMonth(card,y,m);$('statementClose').value=c.cierre;$('statementDue').value=c.vencimiento;$('statementReal').value=existing?existing.importeReal:'';
+ $('statementFormHint').textContent=existing?'Pagos registrados: '+gs(existing.pagado):'Ingresá el monto real del extracto del banco. No se realizará ningún pago bancario.';
+}
+function openManualStatement(){openStatement(null)}
+function openStatement(g){
+ if(!cloudReady||!statementReady||!creditReady||statementBusy)return;statementTarget=g?.id||null;statementFormCards(g?.tarjetaId||'');$('statementFormCard').disabled=!!g;$('statementFormMonth').disabled=!!g;
+ $('statementFormMonth').value=g?statementPeriod(g.anio,g.mes):dia().slice(0,7);$('statementClose').value=g?.cierre||'';$('statementDue').value=g?.vencimiento||'';$('statementReal').value=g?.actual?g.actual.importeReal:'';
+ $('statementFormHint').textContent=g?'Estimación según compras: '+gs(g.estimated)+' · Pagos registrados: '+gs(g.paid):'Seleccioná tarjeta y período.';$('statementFormError').hidden=true;$('statementFormSave').disabled=false;$('statementFormClose').disabled=false;$('statementDialog').showModal();
+}
+async function saveStatement(values){
+ const owner=needStatements(),token=epoch,id=statementId(values.tarjetaId,values.anio,values.mes),r=stageStatementRef(owner,'extractosTarjeta',id);
+ if(!creditCards.some(c=>c.id===values.tarjetaId)||!validStatement({...values,id,pagado:0,ultimoPagoId:''}))failure('Revisá tarjeta, cierre, vencimiento e importe real.');
+ return F.runTransaction(db,async t=>{
+  if(epoch!==token||auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
+  const s=await t.get(r),old=s.exists()?s.data():null;if(old&&values.importeReal<old.pagado)failure('El importe real no puede ser inferior a los pagos registrados.');
+  t.set(r,{tarjetaId:values.tarjetaId,anio:values.anio,mes:values.mes,cierre:creditTimestamp(values.cierre),vencimiento:creditTimestamp(values.vencimiento),importeReal:values.importeReal,pagado:old?.pagado||0,ultimoPagoId:old?.ultimoPagoId||'',creadoEn:old?.creadoEn||F.serverTimestamp(),actualizadoEn:F.serverTimestamp()});
+ });
+}
+function paymentBankOptions(){
+ const sel=$('statementPayBank'),old=sel.value;sel.replaceChildren(new Option('Elegir origen',''),...activeBankNames().map(n=>new Option(n,n)),new Option('Efectivo / caja','__cash'),new Option('Otra entidad','__other'));if([...sel.options].some(o=>o.value===old))sel.value=old;
+}
+function openStatementPayment(g){
+ if(!g.actual||g.balance<=0||!statementReady||!cloudReady||statementBusy)return;statementTarget=g.id;$('statementPayForm').reset();paymentBankOptions();$('statementPayOtherPanel').hidden=true;$('statementPayDate').value=dia();$('statementPayDate').max=dia();$('statementPayAmount').value=g.balance;$('statementPayAmount').max=g.balance;$('statementPayHint').textContent=statementName(g)+' · '+statementPeriod(g.anio,g.mes)+' · Saldo '+gs(g.balance);$('statementPayError').hidden=true;$('statementPaySave').disabled=false;$('statementPayClose').disabled=false;$('statementPaymentDialog').showModal();
+}
+async function postStatementPayment(id,m){
+ const owner=needStatements(),token=epoch,ar=stageStatementRef(owner,'extractosTarjeta',id);
+ if(!money(m.importe)||m.importe<=0||!validDate(m.fecha)||m.fecha>dia()||!short(m.bancoOrigen,100,1)||!short(m.comprobante,100,1)||m.bancoOrigen!==m.bancoOrigen.trim()||m.bancoOrigen.includes('|')||m.comprobante!==m.comprobante.trim())failure('Completá monto, fecha, banco de origen y comprobante.');
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+'|'+key(m.bancoOrigen)+'|'+key(m.comprobante))),mid='pt'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join(''),mr=stageStatementRef(owner,'pagosTarjeta',mid);
+ return F.runTransaction(db,async t=>{
+  if(epoch!==token||auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
+  const [s,p]=await Promise.all([t.get(ar),t.get(mr)]);if(!s.exists())failure('Primero conciliá el extracto.');
+  if(p.exists())failure('Ya existe un pago con ese banco y comprobante para este extracto.');
+  const a=s.data();if(m.importe>a.importeReal-a.pagado)failure('El monto supera el saldo del extracto.');
+  t.set(ar,{...a,pagado:a.pagado+m.importe,ultimoPagoId:mid,actualizadoEn:F.serverTimestamp()});
+  t.set(mr,{extractoId:id,tarjetaId:a.tarjetaId,importe:m.importe,fecha:m.fecha,bancoOrigen:m.bancoOrigen,comprobante:m.comprobante,creadoEn:F.serverTimestamp()});
+ });
+}
+function renderRefunds(){
+ const all=activePurchases().filter(c=>c.rein>0),q=key($('refundSearch').value),status=$('refundStatus').value;
+ const rows=all.filter(c=>(!q||key(c.local+' '+c.banco).includes(q))&&(status==='all'||status==='pending'&&c.est==='p'||status==='credited'&&c.est==='a'||status==='late'&&c.est==='p'&&c.reinFechaPrevista&&c.reinFechaPrevista<dia())).sort((a,b)=>(a.reinFechaPrevista||a.fecha).localeCompare(b.reinFechaPrevista||b.fecha));
+ $('refundTotals').replaceChildren(finBox('Pendiente total',sumMoney(all.filter(c=>c.est==='p'),c=>c.rein),'warn'),finBox('Acreditado total',sumMoney(all.filter(c=>c.est==='a'),c=>c.rein),'ok'),finBox('Pendiente fuera de fecha',sumMoney(all.filter(c=>c.est==='p'&&c.reinFechaPrevista&&c.reinFechaPrevista<dia()),c=>c.rein),'bad'));
+ $('refundCount').textContent=rows.length+' reintegro(s)';$('refundList').replaceChildren(...rows.map(c=>{
+  const b=el('article',null,'box'),h=el('div',null,'row');h.append(el('b',c.local),el('b',gs(c.rein),c.est==='a'?'ok':'warn'));b.append(h,el('div',fmt(c.fecha)+' · '+(c.banco||'Sin entidad')+' · '+(c.est==='a'?'Acreditado':'Pendiente'),'mu'),el('div','Previsto: '+(c.reinFechaPrevista?fmt(c.reinFechaPrevista):'Sin fecha')));
+  if(c.est==='a')b.append(el('div','Acreditación: '+(c.reinFechaReal?fmt(c.reinFechaReal):'Sin fecha registrada')+' · '+(c.reinDestino==='tarjeta'?'Extracto '+(creditDate(c.reinCierre)||'Sin ciclo').slice(0,7):c.reinDestino==='otro'?'Fuera de tarjeta':'Destino no registrado'),'mu'));
+  const a=el('div',null,'acts'),editBtn=btn('Ver compra',()=>load(c)),creditBtn=btn(c.est==='a'?'Editar acreditación':'Registrar acreditación',()=>openRefund(c));creditBtn.disabled=!cloudReady||refundBusy;a.append(editBtn,creditBtn);
+  if(c.est==='a'){const undo=btn('Volver a pendiente',async()=>{if(!confirm('¿Volver a marcar este reintegro como pendiente? Dejará de descontarse del extracto estimado.'))return;try{await saveRefund(c.id,null,null);msg('Reintegro pendiente')}catch(e){msg(finError(e),'bad')}},'bad');undo.disabled=!cloudReady||refundBusy;a.append(undo)}b.append(a);return b;
+ }));if(!rows.length)$('refundList').append(el('p','Sin reintegros para estos filtros.','mu'));
+}
+function openRefund(c){
+ if(!cloudReady||refundBusy||!c.rein||purchaseHidden(c))return;refundTarget=c.id;$('refundDialogDetail').textContent=c.local+' · '+gs(c.rein);$('refundDialogDate').value=c.reinFechaReal||dia();$('refundDialogDate').min=c.fecha;$('refundDialogDate').max=dia();$('refundDialogDestination').value=c.reinDestino||'';$('refundDialogDestination').options[1].disabled=c.pago!=='Crédito'||!c.tarjetaId;$('refundDialogError').hidden=true;$('refundDialogSave').disabled=false;$('refundDialogClose').disabled=false;$('refundDialog').showModal();
+}
+async function saveRefund(id,date,destination){
+ const owner=requireCloud(),token=epoch,r=ref('compras',id,owner);if(refundBusy)failure('Esperá el guardado.');refundBusy=true;
+ try{await F.runTransaction(db,async t=>{
+  if(epoch!==token||auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
+  const s=await t.get(r);if(!s.exists()||purchaseHidden(s.data())||!s.data().rein)failure('La compra no está disponible.');
+  const old=s.data(),c={...old,finVersion:1,est:date?'a':'p'};for(const k of ['reinFechaReal','reinDestino','reinCierre','reinVencimiento'])delete c[k];
+  if(date){if(!validDate(date)||date<old.fecha||date>dia()||!['tarjeta','otro'].includes(destination))failure('Revisá fecha y destino.');c.reinFechaReal=date;c.reinDestino=destination;if(destination==='tarjeta'){if(!creditReady||!old.tarjetaId)failure('La compra no tiene una tarjeta sincronizada.');Object.assign(c,refundCycleMeta(old.tarjetaId,date,old))}}
+  const err=stagePurchaseError(c);if(err)failure(err);t.set(r,changes('compras',c,s));
+ })}finally{if(epoch===token){refundBusy=false;renderRefunds()}}
+}
+function initStage1(){
+ CATS.forEach(c=>$('summaryCategory').add(new Option(c,c)));PAGOS.forEach(p=>$('summaryMode').add(new Option(p,p)));
+ $('summaryYear').value=dia().slice(0,4);$('statementMonth').value=dia().slice(0,7);
+ for(const id of ['summaryPeriod','summaryYear','summaryCategory','summaryBank','summaryMode'])$(id).onchange=renderAdvancedSummary;
+ $('purchaseInstallments').oninput=syncStageFields;$('purchaseInstallmentValue').oninput=syncStageFields;$('est').onchange=syncStageFields;$('refundDestination').onchange=syncStageFields;
+ for(const id of ['statementScope','statementMonth','statementCard'])$(id).onchange=()=>{statementLimit=24;renderStatements()};
+ $('statementLimit').onclick=()=>{statementLimit+=24;renderStatements()};$('statementRetry').onclick=()=>{if(uid)startStatements(uid,epoch)};
+ $('summaryOpenStatements').onclick=()=>go('extractos');$('summaryOpenRefunds').onclick=()=>go('reintegros');$('statementManageCards').onclick=()=>go('tarjetas');
+ $('statementFormCard').onchange=fillStatementCycle;$('statementFormMonth').onchange=fillStatementCycle;
+ $('statementFormClose').onclick=()=>$('statementDialog').close();$('statementPayClose').onclick=()=>$('statementPaymentDialog').close();$('refundDialogClose').onclick=()=>$('refundDialog').close();
+ $('statementPayBank').onchange=()=>{$('statementPayOtherPanel').hidden=$('statementPayBank').value!=='__other'};
+ for(const [id,close] of [['statementDialog','statementFormClose'],['statementPaymentDialog','statementPayClose'],['refundDialog','refundDialogClose']])$(id).addEventListener('cancel',e=>{if($(close).disabled)e.preventDefault()});
+ $('statementForm').onsubmit=async e=>{e.preventDefault();if($('statementFormSave').disabled)return;const token=epoch,[anio,mes]=$('statementFormMonth').value.split('-').map(Number),v={tarjetaId:$('statementFormCard').value,anio,mes,cierre:$('statementClose').value,vencimiento:$('statementDue').value,importeReal:Number($('statementReal').value)};if($('statementReal').value===''){$('statementFormError').textContent='Ingresá el importe real del extracto.';$('statementFormError').hidden=false;return}
+  $('statementFormSave').disabled=$('statementFormClose').disabled=true;try{const task=saveStatement(v);statementBusy=true;await task;if(epoch===token){$('statementDialog').close();msg('Extracto conciliado')}}catch(x){if(epoch===token){$('statementFormError').textContent=finError(x);$('statementFormError').hidden=false}}finally{if(epoch===token){statementBusy=false;$('statementFormSave').disabled=$('statementFormClose').disabled=false;renderStatements()}}};
+ $('statementPayForm').onsubmit=async e=>{e.preventDefault();if($('statementPaySave').disabled||!statementTarget)return;const token=epoch,id=statementTarget,b=$('statementPayBank').value,m={importe:Number($('statementPayAmount').value),fecha:$('statementPayDate').value,bancoOrigen:b==='__other'?$('statementPayOther').value.trim():b==='__cash'?'Efectivo / caja':b,comprobante:$('statementPayReceipt').value.trim()};
+  $('statementPaySave').disabled=$('statementPayClose').disabled=true;try{const task=postStatementPayment(id,m);statementBusy=true;await task;if(epoch===token){$('statementPaymentDialog').close();msg('Pago de tarjeta registrado')}}catch(x){if(epoch===token){$('statementPayError').textContent=finError(x);$('statementPayError').hidden=false}}finally{if(epoch===token){statementBusy=false;$('statementPaySave').disabled=$('statementPayClose').disabled=false;renderStatements()}}};
+ $('refundStatus').onchange=renderRefunds;$('refundSearch').oninput=renderRefunds;
+ $('refundDialogForm').onsubmit=async e=>{e.preventDefault();if($('refundDialogSave').disabled||!refundTarget)return;const token=epoch,id=refundTarget,date=$('refundDialogDate').value,destination=$('refundDialogDestination').value;if(!date||!destination){$('refundDialogError').textContent='Completá fecha y destino.';$('refundDialogError').hidden=false;return}$('refundDialogSave').disabled=$('refundDialogClose').disabled=true;try{await saveRefund(id,date,destination);if(epoch===token){$('refundDialog').close();msg('Reintegro acreditado')}}catch(x){if(epoch===token){$('refundDialogError').textContent=finError(x);$('refundDialogError').hidden=false}}finally{if(epoch===token)$('refundDialogSave').disabled=$('refundDialogClose').disabled=false}};
+}
+
 (async()=>{
- $('mes').value=dia().slice(0,7);reset();go('new');
+ initStage1();$('mes').value=dia().slice(0,7);reset();go('new');
  try{
   const base='https://www.gstatic.com/firebasejs/13.5.1/';
   const [appSDK,authSDK,firestoreSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
@@ -1936,3 +2212,4 @@ $('sharePurchase').onchange=()=>{historyAmountManual=false;historyDueManual=fals
 </script>
 </body>
 </html>
+
