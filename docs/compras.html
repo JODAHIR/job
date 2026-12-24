@@ -298,6 +298,17 @@ dialog .fin-title{margin-top:20px}
 #creditCardPanel .credit-affinity-manual{grid-column:1/-1;min-height:44px;text-align:center;font-size:.82rem}
 @media(max-width:520px){.credit-affinity-grid{grid-template-columns:minmax(0,1fr)}}
 
+/* Ayudas permanentes y aviso de inactividad. */
+.form-legend{display:block;color:var(--mu);font-size:.8rem;font-weight:450;line-height:1.4;margin:0 0 7px;overflow-wrap:anywhere}
+#directSharePanel>label{margin-bottom:4px}
+#accountAccordion>summary .account-summary-title{display:grid;gap:3px;flex:1 1 160px;min-width:0}
+#accountAccordion>summary .form-legend{margin:0;font-size:.77rem}
+#accountSummary{flex:0 1 auto;min-width:0;max-width:35%;overflow-wrap:anywhere}
+#idleWarning{max-width:430px}
+#idleWarning h2{color:var(--warn)}
+.idle-countdown{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:12px;line-height:1.4;font-size:.88rem}
+.idle-countdown strong{font-size:1.45rem;font-variant-numeric:tabular-nums}
+@media(max-width:365px){#accountAccordion>summary .account-summary-title{flex-basis:140px}#accountSummary{max-width:50%}}
 </style>
 </head>
 <body>
@@ -351,12 +362,12 @@ dialog .fin-title{margin-top:20px}
 <div><label for="rein">Reintegro (%)</label><input id="rein" inputmode="decimal" placeholder="0"><div class="mu" id="rg"></div></div></div>
 <div id="reinState" hidden><label for="est">Estado del reintegro</label><select id="est"><option value="p">Pendiente</option><option value="a">Acreditado</option></select></div>
 <div class="box" style="margin-top:14px">Costo final<strong id="neto">Gs. 0</strong></div>
-<div id="directSharePanel" class="box"><label for="directShareLink">Vincular compra con</label><select id="directShareLink"><option value="">Compra personal (sin compartir)</option></select>
+<div id="directSharePanel" class="box"><label for="directShareLink">Vincular compra con</label><p class="form-legend" id="directShareLegend">Para compartir compras y sincronizar cuentas con otro usuario vinculado a la aplicación.</p><select id="directShareLink" aria-describedby="directShareLegend directShareHint"><option value="">Compra personal (sin compartir)</option></select>
 <p id="directShareHint" class="mu" role="status"></p><button type="button" id="directLinkManage">Administrar vinculaciones</button>
 <div id="directShareFields" hidden><label for="directShareKind">Qué compartir</label><select id="directShareKind"><option value="solo">Solo datos de la compra</option><option value="cobrar">Me debe reembolsar (por cobrar)</option><option value="pagar">Debo reembolsarle (por pagar)</option></select>
 <div id="directShareAmountFields" hidden><div class="two"><div><label for="directShareAmount">Importe acordado (Gs.)</label><input id="directShareAmount" type="number" min="1" max="1000000000000" step="1" aria-describedby="directAmountHint"><p class="mu" id="directAmountHint"></p><button type="button" class="credit-small" id="directUseFinal">Usar costo final</button></div><div><label for="directShareDue">Vencimiento</label><input id="directShareDue" type="date" aria-describedby="directDueHint"><p class="mu" id="directDueHint"></p><button type="button" class="credit-small" id="directUseDue">Usar fecha calculada</button></div></div><p class="mu">La otra persona debe aceptar la cuenta. No se generará una deuda privada duplicada.</p></div>
 <p class="mu">Solo se comparte local, fecha, monto y costo final; nunca tu entidad bancaria. Para agregar cuentas privadas a esta compra, dejá este selector en Compra personal y compartila después desde Historial.</p></div></div>
-<details id="accountAccordion"><summary><span>Cuentas asociadas a la compra</span><span id="accountSummary"></span></summary><div class="account-body"><div id="linkedAccounts"></div>
+<details id="accountAccordion"><summary><span class="account-summary-title"><span>Cuentas asociadas a la compra</span><small class="form-legend">Para registrar deudas privadas, incluso con personas que no utilizan la aplicación.</small></span><span id="accountSummary"></span></summary><div class="account-body"><div id="linkedAccounts"></div>
 <label for="accountMode">Nuevas cuentas</label><select id="accountMode"><option value="propia">Sin nuevas cuentas</option><option value="cobrar">Por cobrar (me deben reembolsar)</option><option value="pagar">Por pagar (debo reembolsar o pagar)</option></select>
 <div id="accountDrafts"></div><datalist id="personOptions"></datalist>
 <div class="acts"><button type="button" id="addCobrar" hidden>+ Otro cobro</button><button type="button" id="addPagar" hidden>+ Otro pago</button></div>
@@ -405,6 +416,7 @@ dialog .fin-title{margin-top:20px}
 <dialog id="sharedMoveDialog" class="fin-dialog"><h2>Proponer cobro o pago</h2><p id="sharedMoveDetail" class="mu"></p><form id="sharedMoveForm"><p id="sharedMoveError" class="bad" role="alert" hidden></p><label for="sharedMoveAmount">Importe (Gs.)</label><input id="sharedMoveAmount" type="number" min="1" step="1" required><label for="sharedMoveDate">Fecha</label><input id="sharedMoveDate" type="date" required><label for="sharedMoveMethod">Medio</label><select id="sharedMoveMethod"></select><label for="sharedMoveNote">Observación</label><textarea id="sharedMoveNote" maxlength="400" rows="2"></textarea><p class="mu">El saldo se actualizará únicamente cuando la otra persona confirme este movimiento.</p><div class="acts"><button id="sharedMoveClose" type="button">Cancelar</button><button id="sharedMoveSave">Proponer movimiento</button></div></form></dialog>
 <dialog id="financeDialog" class="fin-dialog"><h2 id="financeTitle"></h2><div id="financeDetail" class="mu"></div><p id="financeError" class="bad" role="alert" hidden></p><form id="financeForm"><label for="finAmount">Importe (Gs.)</label><input id="finAmount" type="number" min="1" max="1000000000000" step="1" required><label for="finDate" id="finDateLabel">Fecha</label><input id="finDate" type="date" required><div id="moveFields"><label for="finMethod">Medio de pago</label><select id="finMethod"></select><label for="finNote">Observación</label><textarea id="finNote" maxlength="400" rows="2"></textarea></div><div class="acts"><button type="button" id="financeClose">Cerrar</button><button id="financeSave">Guardar</button></div></form><div class="acts"><button type="button" id="historyClose" >Cerrar historial</button></div><h2 class="fin-title">Historial de movimientos</h2><div id="finHistory"></div></dialog>
 <div id="msg" role="status" hidden></div>
+<dialog id="idleWarning" aria-labelledby="idleWarningTitle" aria-describedby="idleWarningText"><h2 id="idleWarningTitle">Tu sesión está por finalizar</h2><p id="idleWarningText">Por seguridad, se cerrará automáticamente si no registrás actividad. Los datos guardados se conservan; los formularios sin guardar se perderán.</p><div class="idle-countdown" aria-live="off"><strong id="idleSeconds">60</strong><span> segundos para cerrar la sesión</span></div><div class="acts"><button type="button" class="pri" id="idleContinue">Continuar sesión</button></div></dialog>
 <dialog id="localPickerDialog" aria-labelledby="localPickerTitle"><h2 id="localPickerTitle">Elegir local</h2><label for="localSearch">Buscar por nombre o categoría</label><input type="search" id="localSearch" placeholder="Buscar local" autocomplete="off"><p id="localPickerStatus" class="mu dialog-status" role="status"></p><div id="localPickerList" class="picker-list"></div><div class="acts"><button type="button" id="localPickerRetry" hidden>Reintentar catálogo</button><button type="button" id="localPickerClose">Cerrar</button></div></dialog>
 <dialog id="pdg" aria-labelledby="paymentTitle"><h2 id="paymentTitle">Elegir modo de pago</h2><div id="pago" class="bgrid"></div><div class="acts"><button type="button" id="pagoClose">Cerrar</button></div></dialog>
 <dialog id="bdlg" aria-labelledby="bt"><h2 id="bt">Elegir entidad bancaria</h2><div id="bankSelectPanel"><p id="bankStatus" class="mu dialog-status" role="status"></p><div id="bg" class="bgrid"></div></div><div id="bankAdminPanel" hidden><p class="mu">Los cambios se aplican a todos los usuarios. El nombre registrado en las compras anteriores se conserva.</p><p id="bankAdminStatus" class="mu" role="status"></p><button id="bankNew" type="button" style="width:100%">+ Nueva entidad</button><div id="bankAdminList"></div><form id="bankForm" class="box" hidden><h2 id="bankFormTitle">Nueva entidad</h2><label for="bankName">Nombre</label><input id="bankName" maxlength="100" required autocomplete="off"><label for="bankActive">Estado</label><select id="bankActive"><option value="true">Activa</option><option value="false">Inactiva</option></select><label for="bankLogo">Logo (opcional)</label><input id="bankLogo" type="file" accept="image/*"><div id="bankLogoPreview" class="mu"></div><button id="bankRemoveLogo" type="button">Quitar logo compartido</button><p id="bankFormStatus" class="mu" role="status"></p><div class="acts"><button id="bankCancel" type="button">Cancelar</button><button id="bankSave" type="submit">Guardar entidad</button></div></form></div><div class="acts"><button type="button" id="bankRetry" hidden>Reintentar catálogo</button><button type="button" id="bmode" hidden>Administrar entidades</button><button type="button" id="bclose">Cerrar</button></div></dialog>
@@ -953,6 +965,108 @@ $('authCopyLink').onclick=async()=>{
  }
  status.hidden=false;
 };
+// Cierre por inactividad de la sesión de esta aplicación (por usuario y navegador).
+// Se usa tiempo real transcurrido: no depende de la frecuencia del temporizador en segundo plano.
+const IDLE_LIMIT_MS=5*60*1000,IDLE_WARN_MS=60*1000,IDLE_CLOSED='Tu sesión se cerró por 5 minutos de inactividad. Iniciá sesión nuevamente.';
+let idleOwner=null,idleLast=0,idleMarkedExpired=false,idleTimer=null,idlePointerAt=0;
+let idleNotice=false,idleSawSignOut=false,idleLoginPending=false,idlePendingOwner=null,idleSignOutBusy=false,idleChannel=null;
+const idleKey=owner=>'compras:sesion-inactiva:v1:'+owner;
+function idleRecord(v){return v&&Number.isFinite(v.at)&&v.at>0&&typeof v.expired==='boolean'?{at:v.at,expired:v.expired}:null}
+function idleRead(owner){
+ if(!owner)return null;
+ let shared=null,fallback=null;
+ try{shared=idleRecord(JSON.parse(localStorage.getItem(idleKey(owner))))}catch{}
+ try{fallback=idleRecord(JSON.parse(sessionStorage.getItem(idleKey(owner))))}catch{}
+ if(!shared)return fallback;if(!fallback)return shared;
+ return fallback.at>shared.at||fallback.at===shared.at&&fallback.expired?fallback:shared;
+}
+function idlePublish(owner,record){
+ try{localStorage.setItem(idleKey(owner),JSON.stringify(record))}catch{try{sessionStorage.setItem(idleKey(owner),JSON.stringify(record))}catch{}}
+ try{idleChannel?.postMessage({owner,record})}catch{}
+}
+function idleApply(record){
+ const r=idleRecord(record);if(!r)return;
+ const at=r.at,now=Date.now();
+ if(at>now){idleLast=now;idleMarkedExpired=true;return}
+ if(at>idleLast){idleLast=at;idleMarkedExpired=r.expired}
+ else if(at===idleLast&&r.expired)idleMarkedExpired=true;
+}
+function idleHideWarning(){const d=$('idleWarning');if(d.open)d.close()}
+function idleStop(){
+ clearTimeout(idleTimer);idleTimer=null;idleOwner=null;idleLast=0;idleMarkedExpired=false;idlePointerAt=0;idleHideWarning();
+}
+function idleShowWarning(remaining){
+ if(document.visibilityState==='hidden')return;
+ const d=$('idleWarning');$('idleSeconds').textContent=String(Math.max(1,Math.ceil(remaining/1000)));
+ if(!d.open)try{d.showModal()}catch{if(!d.open)d.show?.()}
+}
+function idleSchedule(){
+ clearTimeout(idleTimer);idleTimer=null;if(!idleOwner)return;
+ const left=IDLE_LIMIT_MS-(Date.now()-idleLast);
+ const delay=left<=IDLE_WARN_MS?Math.min(1000,left):left-IDLE_WARN_MS;
+ idleTimer=setTimeout(idleCheck,Math.max(0,delay));
+}
+function idleCheck(){
+ if(!idleOwner)return false;
+ if(!auth?.currentUser||auth.currentUser.uid!==idleOwner){if(!auth?.currentUser&&idleRead(idleOwner)?.expired)idleNotice=true;idleStop();return false}
+ idleApply(idleRead(idleOwner));
+ // Un retroceso del reloj no debe prolongar indefinidamente la sesión.
+ if(idleLast>Date.now()){idleLast=Date.now();idleMarkedExpired=true}
+ const left=IDLE_LIMIT_MS-(Date.now()-idleLast);
+ if(idleMarkedExpired||left<=0){idleExpire(idleOwner);return false}
+ if(left<=IDLE_WARN_MS)idleShowWarning(left);else idleHideWarning();
+ idleSchedule();return true;
+}
+function idleStart(owner,fresh=false){
+ const old=idleOwner===owner?{at:idleLast,expired:idleMarkedExpired}:null;
+ idleStop();idleOwner=owner;
+ if(!fresh){idleApply(old);idleApply(idleRead(owner))}
+ if(fresh||!idleLast){idleLast=Date.now();idleMarkedExpired=false;idlePublish(owner,{at:idleLast,expired:false})}
+ return idleCheck();
+}
+function idleRenew(){
+ if(!idleCheck())return false;
+ idleLast=Date.now();idleMarkedExpired=false;idlePublish(idleOwner,{at:idleLast,expired:false});idleHideWarning();idleSchedule();return true;
+}
+function idleActivity(e){
+ if(!idleOwner||!e.isTrusted||document.visibilityState==='hidden')return;
+ const now=Date.now();if(e.type==='pointermove'&&now-idlePointerAt<500)return;if(e.type==='pointermove')idlePointerAt=now;
+ if(!idleRenew()){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation?.()}
+}
+async function idleSignOut(owner){
+ if(idleSignOutBusy||!owner)return;
+ if(!auth?.currentUser||auth.currentUser.uid!==owner)return;
+ idleSignOutBusy=true;
+ try{
+  await A.signOut(auth);
+  if(!auth.currentUser&&idleNotice){idlePendingOwner=null;displayGate(IDLE_CLOSED,true)}
+ }catch(e){
+  if(auth?.currentUser?.uid===owner&&idlePendingOwner===owner)displayGate('Sesión bloqueada por inactividad. Reintentá cerrar la sesión para volver a ingresar.',false,true,{error:true});
+ }finally{idleSignOutBusy=false}
+}
+function idleExpire(owner){
+ if(!owner||owner!==idleOwner)return;
+ idleNotice=true;idlePendingOwner=owner;idleMarkedExpired=true;
+ idlePublish(owner,{at:idleLast,expired:true});idleStop();
+ // Bloqueo inmediato de acceso y de escrituras nuevas, incluso si signOut falla.
+ displayGate('Cerrando sesión por inactividad…');
+ try{clearSession()}catch(e){console.error('Limpieza de sesión:',e);cloudReady=false;uid=null;epoch++}
+ finally{displayGate('Cerrando sesión por inactividad…');void idleSignOut(owner)}
+}
+for(const type of ['pointerdown','pointermove','keydown','wheel','touchstart','click','input'])document.addEventListener(type,idleActivity,true);
+document.addEventListener('visibilitychange',()=>{if(idleOwner)idleCheck()});
+window.addEventListener('focus',()=>{if(idleOwner)idleCheck()});
+window.addEventListener('pageshow',()=>{if(idleOwner)idleCheck()});
+window.addEventListener('storage',e=>{if(idleOwner&&e.key===idleKey(idleOwner)){idleApply(idleRead(idleOwner));idleCheck()}});
+try{
+ if(typeof BroadcastChannel==='function'){
+  idleChannel=new BroadcastChannel('compras-sesion-inactiva-v1');
+  idleChannel.onmessage=e=>{const m=e.data;if(idleOwner&&m?.owner===idleOwner){idleApply(m.record);try{sessionStorage.setItem(idleKey(idleOwner),JSON.stringify({at:idleLast,expired:idleMarkedExpired}))}catch{}idleCheck()}};
+ }
+}catch{}
+$('idleContinue').onclick=()=>idleRenew();
+$('idleWarning').addEventListener('cancel',e=>{e.preventDefault();idleRenew()});
+
 function clearSession(){
  clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
@@ -961,8 +1075,17 @@ function clearSession(){
  reset();lreset();resetLocalAccordion();render();$('sessionActions').hidden=true;
 }
 async function openSession(user){
- clearSession();if(!user){displayGate('Iniciá sesión para acceder a tus compras.',true);return;}
- const token=epoch;uid=user.uid;displayGate('Cargando tus compras…');
+ if(!user){
+  const expired=idleNotice||Boolean(idleOwner&&idleRead(idleOwner)?.expired);
+  idleStop();idleNotice=expired;idleSawSignOut=true;idlePendingOwner=null;
+  clearSession();displayGate(expired?IDLE_CLOSED:'Iniciá sesión para acceder a tus compras.',true);return;
+ }
+ if(idlePendingOwner===user.uid&&!idleLoginPending&&!idleSawSignOut){
+  clearSession();displayGate('Sesión bloqueada por inactividad. Reintentá cerrar la sesión para volver a ingresar.',false,true,{error:true});void idleSignOut(user.uid);return;
+ }
+ const fresh=idleLoginPending||idleSawSignOut;idleSawSignOut=false;idleNotice=false;idlePendingOwner=null;
+ clearSession();const token=epoch;uid=user.uid;displayGate('Cargando tus compras…');
+ if(!idleStart(user.uid,fresh))return;
  try{
   const blocked=await F.getDocFromServer(F.doc(db,'bloqueosUsuarios',user.uid));
   if(token!==epoch)return;
@@ -1004,6 +1127,7 @@ $('login').onclick=async()=>{
  $('who').textContent=$('authStatus').textContent;
  $('authHint').textContent='Elegí la cuenta que querés usar. Si aparece un error de estado inicial o la ventana no avanza, cerrá la ventana de Google y seguí la ayuda de abajo.';$('authHint').hidden=false;
  const warning=authBrowserWarning();$('authBrowserNote').textContent=warning;$('authBrowserNote').hidden=!warning;if(warning)$('authHelp').open=true;
+ idleLoginPending=true;
  try{
   const provider=new A.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
@@ -1011,10 +1135,10 @@ $('login').onclick=async()=>{
   // onAuthStateChanged conserva el acceso por UID y la sincronización existentes.
  }catch(e){
   if(!auth.currentUser){const [message,hint]=describeAuthError(e);displayGate(message,true,false,{error:true,hint})}
- }finally{button.disabled=false;button.removeAttribute('aria-busy');button.textContent='Iniciar sesión con Google'}
+ }finally{idleLoginPending=false;button.disabled=false;button.removeAttribute('aria-busy');button.textContent='Iniciar sesión con Google'}
 };
 $('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
-$('retry').onclick=()=>{if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate('Iniciá sesión para acceder a tus compras.',true);else location.reload()};
+$('retry').onclick=()=>{if(idlePendingOwner&&auth?.currentUser?.uid===idlePendingOwner)void idleSignOut(idlePendingOwner);else if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate(idleNotice?IDLE_CLOSED:'Iniciá sesión para acceder a tus compras.',true);else location.reload()};
 window.addEventListener('offline',()=>{cloudReady=false;shareReady=false;shareStatus='Sin conexión, solo lectura';myNameReady=false;adminNamesReady=false;renderMyName();renderAdmin();renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
 window.addEventListener('online',()=>{if(uid&&!$('authGate').hidden)openSession(auth.currentUser)});
 
