@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Compras</title>
+<title>Registro de compras</title>
+<link rel="icon" href="favicon.ico" sizes="any">
 <meta name="Compras" content="">
-<meta name="compras-version" content="1.1.0">
+<meta name="compras-version" content="1.1.1">
 <style>
 /* Registro de compras — sistema visual responsive */
 :root{
@@ -94,8 +95,8 @@ button.bad:not(:disabled):hover{border-color:var(--bad);background:var(--bad-sof
 .fin-grid,.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
 .fin-grid .box,.cards .box{margin:0;min-width:0}
 #cards .box{border-top:3px solid var(--primary);color:var(--mu);font-size:.84rem;font-weight:620;background:var(--bg)}
-#cards .box:nth-child(3){border-top-color:var(--ok)}
-#cards .box:nth-child(4){border-top-color:var(--warn)}
+#cards .box:has(strong.ok){border-top-color:var(--ok)}
+#cards .box:has(strong.warn){border-top-color:var(--warn)}
 #cards .box strong{color:var(--tx)}
 #cards .box strong.ok{color:var(--ok)}
 #cards .box strong.warn{color:var(--warn)}
@@ -344,6 +345,9 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 /* Resumen interactivo y versiones */
 .app-title-group{grid-area:title;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 #pageTitle{min-width:0}
+.app-brand{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%}
+.app-brand-icon{width:34px;height:34px;object-fit:contain;flex:none;border-radius:8px}
+@media(max-width:520px){.app-brand{gap:6px}.app-brand-icon{width:30px;height:30px}#pageTitle{font-size:1.05rem}}
 #versionInfo{min-height:30px;border:1px solid #ffffff40;color:#dce8ff;background:#ffffff12;font-size:.72rem;padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none;font-weight:600}
 #versionInfo:hover,#versionInfo:focus-visible{background:#ffffff26;border-color:#ffffff80}
 #versionInfo[data-update="true"]{color:#fff5d5;border-color:#f4c45c;background:#61470d}
@@ -391,7 +395,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 </style>
 </head>
 <body>
-<header><div class="app-title-group"><h1 id="pageTitle">Registro de compras</h1><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.1.0</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
+<header><div class="app-title-group"><div class="app-brand"><img src="favicon.ico" width="34" height="34" alt="" class="app-brand-icon"><h1 id="pageTitle">Registro de compras</h1></div><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.1.1</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
 <main id="authGate" aria-label="Acceso"><div class="box">
 <h2>Acceso a tus compras</h2>
 <p id="authStatus" role="status" aria-live="polite">Conectando con Firebase…</p>
@@ -420,6 +424,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <button type="button" id="newPurchaseFab" aria-label="Agregar compra" title="Agregar compra" hidden><span aria-hidden="true">+</span></button>
 <main id="appMain" hidden>
 <section id="res">
+<h2>Resumen</h2>
 <div class="box stage-filter">
 <div><label for="summaryPeriod">Período</label><select id="summaryPeriod"><option value="month">Mensual</option><option value="year">Anual</option></select></div>
 <div id="summaryMonthPanel"><label for="mes">Mes</label><input type="month" id="mes" min="2000-01" max="2199-12"></div>
@@ -474,6 +479,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 </section>
 
 <section id="his" hidden>
+<h2>Historial de compras</h2>
 <div id="visibilityFilterPanel" hidden><label for="visibilityFilter">Estado de la compra</label><select id="visibilityFilter"><option value="active">Activas</option><option value="hidden">Ocultas</option><option value="all">Todas</option></select></div>
 <input id="q" type="search" placeholder="Buscar local" aria-label="Buscar local">
 <div class="two" style="margin:8px 0"><input type="date" id="desde" aria-label="Desde"><input type="date" id="hasta" aria-label="Hasta">
@@ -486,13 +492,15 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <textarea id="txt" hidden rows="6" style="width:100%" aria-label="Datos para copiar"></textarea>
 </section>
 <section id="loc" hidden>
+<h2>Locales</h2>
 <form id="lf" class="box" novalidate><h2 id="lt">Nuevo local</h2><p class="mu" id="catalogNotice">Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.</p>
 <label for="lname">Nombre</label><input id="lname" autocomplete="off"><label for="lcat">Categoría</label><select id="lcat"></select>
 <div class="acts"><button type="button" id="lclean">Limpiar</button><button id="lsave">Guardar local</button></div></form>
 <p id="catalogStatus" class="mu" role="status">Conectando catálogo compartido…</p><button id="catalogRetry" type="button" hidden>Reintentar catálogo</button><label for="mes2">Comprado en el mes</label><input type="month" id="mes2">
 <select id="fc" aria-label="Filtrar por categoría" style="margin:8px 0"></select><div id="llist"></div>
 </section>
-<section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden><div id="myProfile" class="box"><h2>Mi perfil</h2><b id="myName">Nombre no registrado</b><p id="myNameStatus" class="mu" role="status"></p><button type="button" id="editMyName" disabled>Editar mi nombre</button></div><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Las compras de otros usuarios se pueden consultar, ocultar y restaurar; las cuentas son de solo consulta. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="visibilityMigrationPanel"><p id="visibilityMigrationStatus" class="mu" role="status">Verificación de compras anteriores pendiente.</p><button type="button" id="visibilityMigrate">Verificar compras anteriores</button></div><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
+<section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden>
+<h2>Personas</h2><div id="myProfile" class="box"><h2>Mi perfil</h2><b id="myName">Nombre no registrado</b><p id="myNameStatus" class="mu" role="status"></p><button type="button" id="editMyName" disabled>Editar mi nombre</button></div><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Las compras de otros usuarios se pueden consultar, ocultar y restaurar; las cuentas son de solo consulta. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="visibilityMigrationPanel"><p id="visibilityMigrationStatus" class="mu" role="status">Verificación de compras anteriores pendiente.</p><button type="button" id="visibilityMigrate">Verificar compras anteriores</button></div><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
 <section id="vinculados" hidden><h2>Usuarios vinculados</h2><p class="mu">Solo se comparte lo que autorices de forma individual. Tu historial privado no se comparte.</p><p id="shareConnection" class="mu"></p>
 <form id="inviteForm" class="box"><h2>Invitar usuario</h2><label for="inviteEmail">Correo de Google del otro usuario</label><input id="inviteEmail" type="email" maxlength="254" required autocomplete="off"><div class="acts"><button id="inviteSave">Enviar solicitud</button></div><p class="mu">La invitación aparecerá en Usuarios vinculados del destinatario al iniciar sesión con ese correo.</p></form>
 <h2 class="fin-title">Solicitudes recibidas</h2><div id="inviteReceived"></div><h2 class="fin-title">Mis solicitudes</h2><div id="inviteSent"></div><h2 class="fin-title">Vinculaciones</h2><div id="linksList"></div></section>
@@ -514,7 +522,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <section id="reintegros" hidden><h2>Control de reintegros</h2><p class="mu">Registrá la fecha y el destino de la acreditación; solo un reintegro acreditado en la tarjeta reduce su extracto estimado.</p><div id="refundTotals" class="fin-grid"></div><div class="box stage-filter"><div><label for="refundStatus">Estado</label><select id="refundStatus"><option value="pending">Pendientes</option><option value="credited">Acreditados</option><option value="late">Fuera de fecha</option><option value="all">Todos</option></select></div><div><label for="refundSearch">Buscar comercio o banco</label><input id="refundSearch" type="search"></div></div><p id="refundCount" class="mu"></p><div id="refundList"></div></section>
 </main>
 <dialog id="calendarDayDialog" class="fin-dialog" aria-labelledby="calendarDayTitle"><h2 id="calendarDayTitle">Compras del día</h2><p id="calendarDayCount" class="mu"></p><div id="calendarDayTotal" class="calendar-total"></div><div id="calendarDayPurchases"></div><div class="acts"><button type="button" id="calendarDayClose" class="pri">Cerrar</button></div></dialog>
-<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.1.0</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
+<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.1.1</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
 <dialog id="statementDialog" class="fin-dialog" aria-labelledby="statementTitle"><h2 id="statementTitle">Conciliar extracto</h2><form id="statementForm" novalidate><label for="statementFormCard">Tarjeta</label><select id="statementFormCard"></select><label for="statementFormMonth">Mes de cierre</label><input id="statementFormMonth" type="month" min="2000-01" max="2199-12"><div class="two"><div><label for="statementClose">Fecha de cierre</label><input id="statementClose" type="date"></div><div><label for="statementDue">Vencimiento</label><input id="statementDue" type="date"></div></div><label for="statementReal">Importe real del extracto (Gs.)</label><input id="statementReal" type="number" min="0" max="1000000000000" step="1" inputmode="numeric"><p id="statementFormHint" class="mu"></p><p id="statementFormError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementFormClose" type="button">Cancelar</button><button id="statementFormSave" class="pri">Guardar conciliación</button></div></form></dialog>
 <dialog id="statementPaymentDialog" class="fin-dialog" aria-labelledby="statementPayTitle"><h2 id="statementPayTitle">Registrar pago de tarjeta</h2><p id="statementPayHint" class="mu"></p><form id="statementPayForm" novalidate><div class="two"><div><label for="statementPayDate">Fecha del pago</label><input id="statementPayDate" type="date"></div><div><label for="statementPayAmount">Monto (Gs.)</label><input id="statementPayAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric"></div></div><label for="statementPayBank">Banco de origen</label><select id="statementPayBank"></select><div id="statementPayOtherPanel" hidden><label for="statementPayOther">Otra entidad</label><input id="statementPayOther" maxlength="100"></div><label for="statementPayReceipt">Número de comprobante</label><input id="statementPayReceipt" maxlength="100" autocomplete="off"><p class="mu">Registra un pago ya realizado. No efectúa transferencias ni modifica cuentas compartidas.</p><p id="statementPayError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementPayClose" type="button">Cancelar</button><button id="statementPaySave" class="pri">Registrar pago</button></div></form></dialog>
 <dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
@@ -569,7 +577,7 @@ let currentView='new',homeChosen=false;
 function syncViewHeader(){
  const visible=!$('appMain').hidden;
  const title=visible?(currentView==='new'&&edit?'Editar compra':pageTitles[currentView]):'Registro de compras';
- $('pageTitle').textContent=title;document.title=visible?title+' · Registro de compras':'Registro de compras';
+ $('pageTitle').textContent='Registro de compras';document.title=visible?title+' · Registro de compras':'Registro de compras';
  $('who').hidden=!visible;$('newPurchaseFab').hidden=!visible||currentView==='new';
 }
 function chooseInitialHome(){if(homeChosen)return;homeChosen=true;go(activePurchases().length?'res':'new')}
@@ -2071,7 +2079,7 @@ function stageSummaryPeriod(){if($('summaryPeriod').value==='year')return credit
 function stageFilter(c){return (!$('summaryCategory').value||localCategory(c.local)===$('summaryCategory').value)&&(!$('summaryBank').value||($('summaryBank').value==='__none'?!c.banco:c.banco===$('summaryBank').value))&&(!$('summaryMode').value||c.pago===$('summaryMode').value)}
 function pickOptions(sel,items,all){const old=sel.value;sel.replaceChildren(new Option(all,''),...items.map(([v,label])=>new Option(label,v)));if(items.some(x=>x[0]===old))sel.value=old}
 const categoryChartColors={'Supermercado':'#16a34a','Proveedor':'#2563eb','Carnicería':'#dc2626','Panadería':'#d97706','Verdulería':'#65a30d','Bebidas':'#9333ea','Combustible':'#ea580c','Farmacia':'#0891b2','Otros':'#475569','Sin categoría':'#94a3b8'};
-const paymentChartColors={'Efectivo':'#16a34a','Débito':'#0891b2','Crédito':'#7c3aed','QR':'#2563eb','Transferencia':'#d97706','Billetera':'#db2777'};
+const paymentChartColors={'Efectivo':'#64748b','Débito':'#dc2626','Crédito':'#2563eb','QR':'#16a34a','Transferencia':'#ea580c','Billetera':'#db2777'};
 function chartRows(target,rows,empty){
  const box=$(target),max=Math.max(1,...rows.map(r=>Math.abs(r[1])));box.replaceChildren();
  if(!rows.length){box.append(el('p',empty,'mu'));return}
@@ -2082,9 +2090,9 @@ function chartRows(target,rows,empty){
 function renderAdvancedSummary(){
  const rows=activePurchases(),period=stageSummaryPeriod();$('summaryMonthPanel').hidden=$('summaryPeriod').value==='year';$('summaryYearPanel').hidden=$('summaryPeriod').value!=='year';
  pickOptions($('summaryBank'),[...new Set(rows.map(c=>c.banco).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(b=>[b,b]).concat([['__none','Sin entidad']]),'Todas las entidades');
- const all=rows.filter(stageFilter),m=all.filter(c=>c.fecha.startsWith(period)),total=sumMoney(m,c=>c.monto),desc=sumMoney(m,c=>c.desc),credited=sumMoney(m.filter(c=>c.est==='a'),c=>c.rein),pending=sumMoney(m.filter(c=>c.est==='p'),c=>c.rein),difference=sumMoney(m,financeDifference);
+ const all=rows.filter(stageFilter),m=all.filter(c=>c.fecha.startsWith(period)),total=sumMoney(m,c=>c.monto),desc=sumMoney(m,c=>c.desc),credited=sumMoney(m.filter(c=>c.est==='a'),c=>c.rein),pending=sumMoney(m.filter(c=>c.est==='p'),c=>c.rein);
  $('cards').replaceChildren(...[
- ['Total comprado',total,''],['Costo final previsto',sumMoney(m,projectedCost),''],['Costo con reintegros acreditados',sumMoney(m,realizedCost),''],['Ahorro realizado',desc+credited,'ok'],['Reintegros pendientes del período',pending,'warn'],['Diferencia de financiación',difference,difference>0?'warn':'']
+ ['Total comprado',total,''],['Costo final previsto',sumMoney(m,projectedCost),''],['Ahorro realizado',desc+credited,'ok'],['Reintegros pendientes del período',pending,'warn']
  ].map(([l,v,k])=>finBox(l,v,k)));
  $('summaryCount').textContent=m.length+' compra(s) · Se contabilizan una vez, por fecha de compra.';
  chartRows('modos',PAGOS.map(p=>[p,sumMoney(m.filter(c=>c.pago===p),projectedCost)]).filter(x=>x[1]),'Sin compras para estos filtros.');
@@ -2297,6 +2305,7 @@ function initPurchaseCalendar(){
 
 // Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
 const RELEASE_HISTORY=[
+ {version:'1.1.1',date:'2026-12-24',title:'Identidad visual y resumen simplificado',changes:['Colores fijos: crédito azul, débito rojo, QR verde, transferencia naranja, efectivo gris y billetera rosado.','Resumen con cuatro indicadores; se mantienen los cálculos financieros.','Cabecera con Registro de compras, favicon JO y títulos de sección dentro de la página.']},
  {version:'1.1.0',date:'2026-12-24',title:'Calendario y resumen interactivo',changes:['Colores fijos por categoría y modo de pago.','Calendario mensual con detalle de compras por día; evolución anual conservada.','Compromisos de tarjetas en acordeón.','Versionador con historial y aviso de nuevas publicaciones.']},
  {version:'1.0.0',date:'2026-12-24',title:'Etapa 1 · versión base (numeración retrospectiva)',changes:['Resumen financiero avanzado.','Compras en cuotas, extractos, conciliación y pagos de tarjeta.','Control de reintegros por fecha y destino.'],commit:'84b847c074433a1d1f49aaf93dda8a89d6032174'}
 ];
