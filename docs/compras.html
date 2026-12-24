@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Compras</title>
 <meta name="Compras" content="">
+<meta name="compras-version" content="1.1.0">
 <style>
 /* Registro de compras — sistema visual responsive */
 :root{
@@ -339,10 +340,58 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 .stage-compact .row>*,.statement-card .row>*{min-width:0;overflow-wrap:anywhere}
 #statementList>button{width:100%;margin-bottom:10px}
 @media(max-width:480px){.stage-filter{grid-template-columns:1fr}.stage-chart-row .row{font-size:.88rem}.statement-card .acts{flex-wrap:wrap}.statement-card .acts button{flex:1 1 130px}}
+
+/* Resumen interactivo y versiones */
+.app-title-group{grid-area:title;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#pageTitle{min-width:0}
+#versionInfo{min-height:30px;border:1px solid #ffffff40;color:#dce8ff;background:#ffffff12;font-size:.72rem;padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none;font-weight:600}
+#versionInfo:hover,#versionInfo:focus-visible{background:#ffffff26;border-color:#ffffff80}
+#versionInfo[data-update="true"]{color:#fff5d5;border-color:#f4c45c;background:#61470d}
+#modos .stage-chart-row,#summaryCategories .stage-chart-row{min-width:0}
+#modos{display:block}
+.stage-chart-row .chart-label{display:flex;gap:7px;align-items:center;min-width:0}
+.stage-chart-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
+.calendar-toolbar h3{margin:0;font-size:1.05rem;line-height:1.25;text-transform:capitalize;text-align:center}
+.calendar-toolbar button{width:44px;min-height:44px;padding:6px;flex:none;font-size:1.2rem}
+.calendar-week,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1vw,8px);min-width:0}
+.calendar-week{margin-bottom:5px;text-align:center;font-size:.75rem;color:var(--mu);font-weight:650}
+.calendar-day,.calendar-empty{min-width:0;min-height:58px}
+.calendar-day{padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1;font-size:.9rem;font-variant-numeric:tabular-nums;background:var(--panel);border:1px solid var(--ln);border-radius:9px}
+.calendar-day[data-has-purchases="true"]{background:var(--primary-soft);color:var(--navy);border-color:var(--primary);font-weight:750}
+.calendar-day[aria-current="date"]{box-shadow:inset 0 0 0 2px var(--navy)}
+.calendar-day:not(:disabled):hover{border-color:var(--navy);background:var(--primary-soft)}
+.calendar-count{background:var(--primary);color:var(--on);display:inline-flex;justify-content:center;align-items:center;min-width:20px;min-height:17px;padding:1px 4px;border-radius:999px;font-size:.69rem;line-height:1;font-weight:700}
+.calendar-key{display:flex;align-items:center;gap:7px;margin:10px 0 0}
+.calendar-key>i{width:10px;height:10px;border-radius:50%;background:var(--primary);flex:none}
+.calendar-purchase{padding:12px 0;border-bottom:1px solid var(--ln)}
+.calendar-purchase:last-child{border-bottom:0}
+.calendar-purchase .row{align-items:flex-start}
+.calendar-purchase .row>b:last-child{white-space:nowrap}
+.calendar-purchase .calendar-meta{margin:4px 0}
+.calendar-total{padding:12px;background:var(--panel);border:1px solid var(--ln);border-radius:10px;margin-bottom:10px}
+#summaryCardAccordion{padding:0}
+#summaryCardAccordion>summary{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:62px;padding:clamp(12px,2vw,18px);list-style:none}
+#summaryCardAccordion>summary::-webkit-details-marker{display:none}
+#summaryCardAccordion>summary>span:first-child{font-weight:750;flex:1;min-width:0}
+#summaryCardAccordion>summary>strong{margin:0;font-size:1.05rem;white-space:nowrap}
+#summaryCardAccordion .summary-chevron{flex:none;color:var(--mu);font-size:1rem}
+#summaryCardAccordion[open] .summary-chevron{transform:rotate(90deg)}
+#summaryCardAccordion[open]>summary{border-bottom:1px solid var(--ln)}
+.summary-card-body{padding:clamp(12px,2vw,18px)}
+.summary-card-body>#summaryCardHint{margin-top:0}
+#releaseDialog .release-entry{padding:12px 0;border-bottom:1px solid var(--ln)}
+#releaseDialog .release-entry:last-child{border-bottom:0}
+#releaseDialog .release-entry ul{padding-inline-start:20px;margin:6px 0 4px}
+#releaseDialog a{color:var(--primary);overflow-wrap:anywhere}
+#releaseDialog .release-status{padding:12px;border-radius:10px;background:var(--panel);border:1px solid var(--ln)}
+#releaseDialog .release-status[data-update="true"]{background:var(--warn-soft);border-color:var(--warn)}
+@media(max-width:520px){.app-title-group{gap:4px 7px}#versionInfo{font-size:.68rem;min-height:27px}.calendar-day,.calendar-empty{min-height:46px}.calendar-day{font-size:.82rem}.calendar-count{font-size:.65rem;min-width:17px;min-height:15px;padding:1px 3px}#summaryCardAccordion>summary{gap:7px}#summaryCardAccordion>summary>strong{font-size:.9rem}.calendar-toolbar h3{font-size:.9rem}}
+@media(max-width:365px){#summaryCardAccordion>summary{flex-wrap:wrap}#summaryCardAccordion>summary>span:first-child{flex-basis:100%}#summaryCardAccordion>summary>strong{flex:1}.calendar-day{border-radius:6px}.calendar-toolbar button{width:38px;min-height:38px}}
 </style>
 </head>
 <body>
-<header><h1 id="pageTitle">Registro de compras</h1><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
+<header><div class="app-title-group"><h1 id="pageTitle">Registro de compras</h1><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.1.0</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
 <main id="authGate" aria-label="Acceso"><div class="box">
 <h2>Acceso a tus compras</h2>
 <p id="authStatus" role="status" aria-live="polite">Conectando con Firebase…</p>
@@ -373,15 +422,22 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <section id="res">
 <div class="box stage-filter">
 <div><label for="summaryPeriod">Período</label><select id="summaryPeriod"><option value="month">Mensual</option><option value="year">Anual</option></select></div>
-<div id="summaryMonthPanel"><label for="mes">Mes</label><input type="month" id="mes"></div>
+<div id="summaryMonthPanel"><label for="mes">Mes</label><input type="month" id="mes" min="2000-01" max="2199-12"></div>
 <div id="summaryYearPanel" hidden><label for="summaryYear">Año</label><input type="number" id="summaryYear" min="2000" max="2199" step="1"></div>
 <div><label for="summaryCategory">Categoría</label><select id="summaryCategory"><option value="">Todas las categorías</option></select></div>
 <div><label for="summaryBank">Entidad bancaria</label><select id="summaryBank"><option value="">Todas las entidades</option></select></div>
 <div><label for="summaryMode">Modo de pago</label><select id="summaryMode"><option value="">Todos los modos</option></select></div></div>
 <p id="summaryCount" class="mu" role="status"></p><div class="cards" id="cards"></div>
 <div class="stage-chart-grid"><div class="box"><h2>Gasto por modo de pago</h2><div id="modos"></div></div><div class="box"><h2>Gasto por categoría</h2><div id="summaryCategories"></div></div></div>
-<div class="box"><h2>Evolución mensual · costo previsto</h2><div id="summaryTrend"></div></div>
-<div class="box"><h2>Compromisos de tarjetas</h2><strong id="summaryCardBalance"></strong><p class="mu" id="summaryCardHint"></p><div id="summaryCommitments"></div><div class="acts"><button id="summaryOpenStatements" type="button">Ver extractos</button><button id="summaryOpenRefunds" type="button">Ver reintegros</button></div></div>
+<div id="summaryTrendPanel" class="box" hidden><h2>Evolución mensual · costo previsto</h2><div id="summaryTrend"></div></div>
+<div class="box" id="summaryCalendar"><h2>Calendario de compras</h2>
+<div id="calendarYearMonthPanel" hidden><label for="calendarYearMonth">Mes del calendario</label><select id="calendarYearMonth" aria-label="Mes del calendario"></select></div>
+<div class="calendar-toolbar"><button type="button" id="calendarPrev" aria-label="Mes anterior">‹</button><h3 id="calendarMonthTitle" aria-live="polite"></h3><button type="button" id="calendarNext" aria-label="Mes siguiente">›</button></div>
+<div class="calendar-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+<div id="calendarGrid" class="calendar-grid" role="group" aria-label="Días del mes"></div>
+<p class="mu calendar-key"><i aria-hidden="true"></i> Día con compras · Tocá un día para ver el detalle.</p>
+<p id="calendarCount" class="mu"></p></div>
+<details id="summaryCardAccordion" class="box"><summary><span>Compromisos de tarjetas</span><strong id="summaryCardBalance">Gs. 0</strong><span class="summary-chevron" aria-hidden="true">▸</span></summary><div class="summary-card-body"><p class="mu" id="summaryCardHint"></p><div id="summaryCommitments"></div><div class="acts"><button id="summaryOpenStatements" type="button">Ver extractos</button><button id="summaryOpenRefunds" type="button">Ver reintegros</button></div></div></details>
 <h2 class="fin-title">Cuentas de todas las compras</h2><p class="mu">Saldos de terceros de todos los períodos, independientes de los pagos de tarjetas y reintegros.</p><div id="finSummary" class="fin-grid"></div></section>
 
 <section id="new" hidden>
@@ -457,6 +513,8 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 </section>
 <section id="reintegros" hidden><h2>Control de reintegros</h2><p class="mu">Registrá la fecha y el destino de la acreditación; solo un reintegro acreditado en la tarjeta reduce su extracto estimado.</p><div id="refundTotals" class="fin-grid"></div><div class="box stage-filter"><div><label for="refundStatus">Estado</label><select id="refundStatus"><option value="pending">Pendientes</option><option value="credited">Acreditados</option><option value="late">Fuera de fecha</option><option value="all">Todos</option></select></div><div><label for="refundSearch">Buscar comercio o banco</label><input id="refundSearch" type="search"></div></div><p id="refundCount" class="mu"></p><div id="refundList"></div></section>
 </main>
+<dialog id="calendarDayDialog" class="fin-dialog" aria-labelledby="calendarDayTitle"><h2 id="calendarDayTitle">Compras del día</h2><p id="calendarDayCount" class="mu"></p><div id="calendarDayTotal" class="calendar-total"></div><div id="calendarDayPurchases"></div><div class="acts"><button type="button" id="calendarDayClose" class="pri">Cerrar</button></div></dialog>
+<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.1.0</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
 <dialog id="statementDialog" class="fin-dialog" aria-labelledby="statementTitle"><h2 id="statementTitle">Conciliar extracto</h2><form id="statementForm" novalidate><label for="statementFormCard">Tarjeta</label><select id="statementFormCard"></select><label for="statementFormMonth">Mes de cierre</label><input id="statementFormMonth" type="month" min="2000-01" max="2199-12"><div class="two"><div><label for="statementClose">Fecha de cierre</label><input id="statementClose" type="date"></div><div><label for="statementDue">Vencimiento</label><input id="statementDue" type="date"></div></div><label for="statementReal">Importe real del extracto (Gs.)</label><input id="statementReal" type="number" min="0" max="1000000000000" step="1" inputmode="numeric"><p id="statementFormHint" class="mu"></p><p id="statementFormError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementFormClose" type="button">Cancelar</button><button id="statementFormSave" class="pri">Guardar conciliación</button></div></form></dialog>
 <dialog id="statementPaymentDialog" class="fin-dialog" aria-labelledby="statementPayTitle"><h2 id="statementPayTitle">Registrar pago de tarjeta</h2><p id="statementPayHint" class="mu"></p><form id="statementPayForm" novalidate><div class="two"><div><label for="statementPayDate">Fecha del pago</label><input id="statementPayDate" type="date"></div><div><label for="statementPayAmount">Monto (Gs.)</label><input id="statementPayAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric"></div></div><label for="statementPayBank">Banco de origen</label><select id="statementPayBank"></select><div id="statementPayOtherPanel" hidden><label for="statementPayOther">Otra entidad</label><input id="statementPayOther" maxlength="100"></div><label for="statementPayReceipt">Número de comprobante</label><input id="statementPayReceipt" maxlength="100" autocomplete="off"><p class="mu">Registra un pago ya realizado. No efectúa transferencias ni modifica cuentas compartidas.</p><p id="statementPayError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementPayClose" type="button">Cancelar</button><button id="statementPaySave" class="pri">Registrar pago</button></div></form></dialog>
 <dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
@@ -1125,7 +1183,7 @@ $('idleContinue').onclick=()=>idleRenew();
 $('idleWarning').addEventListener('cancel',e=>{e.preventDefault();idleRenew()});
 
 function clearSession(){
- homeChosen=false;clearStatements();
+ homeChosen=false;clearStatements();clearCalendarDetail();$('summaryCardAccordion').open=false;$('calendarYearMonth').value=String(Number(dia().slice(5,7)));if($('releaseDialog').open)$('releaseDialog').close();
  clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog','creditBankDialog'])if($(id).open)$(id).close();
@@ -2009,14 +2067,16 @@ function syncStageFields(){
  const cardOption=$('refundDestination').options[1];if(cardOption)cardOption.disabled=pago!=='Crédito'||!$('creditCardSelect').value;
  $('refundFormHint').textContent=active&&$('refundDestination').value==='tarjeta'?'Solo se descontará del extracto del ciclo de acreditación.':active?'Indicá el destino real. Las acreditaciones anteriores sin fecha no se imputan automáticamente.':'';
 }
-function stageSummaryPeriod(){return $('summaryPeriod').value==='year'?(creditYear(Number($('summaryYear').value))?$('summaryYear').value:dia().slice(0,4)):($('mes').value||dia().slice(0,7))}
+function stageSummaryPeriod(){if($('summaryPeriod').value==='year')return creditYear(Number($('summaryYear').value))?$('summaryYear').value:dia().slice(0,4);const v=$('mes').value,[y,m]=v.split('-').map(Number);return creditYear(y)&&creditMonth(m)?v:dia().slice(0,7)}
 function stageFilter(c){return (!$('summaryCategory').value||localCategory(c.local)===$('summaryCategory').value)&&(!$('summaryBank').value||($('summaryBank').value==='__none'?!c.banco:c.banco===$('summaryBank').value))&&(!$('summaryMode').value||c.pago===$('summaryMode').value)}
 function pickOptions(sel,items,all){const old=sel.value;sel.replaceChildren(new Option(all,''),...items.map(([v,label])=>new Option(label,v)));if(items.some(x=>x[0]===old))sel.value=old}
+const categoryChartColors={'Supermercado':'#16a34a','Proveedor':'#2563eb','Carnicería':'#dc2626','Panadería':'#d97706','Verdulería':'#65a30d','Bebidas':'#9333ea','Combustible':'#ea580c','Farmacia':'#0891b2','Otros':'#475569','Sin categoría':'#94a3b8'};
+const paymentChartColors={'Efectivo':'#16a34a','Débito':'#0891b2','Crédito':'#7c3aed','QR':'#2563eb','Transferencia':'#d97706','Billetera':'#db2777'};
 function chartRows(target,rows,empty){
  const box=$(target),max=Math.max(1,...rows.map(r=>Math.abs(r[1])));box.replaceChildren();
  if(!rows.length){box.append(el('p',empty,'mu'));return}
  for(const [name,value] of rows){
-  const line=el('div',null,'stage-chart-row'),h=el('div',null,'row'),track=el('div',null,'stage-chart-track'),bar=el('div',null,'stage-chart-bar');h.append(el('span',name),el('b',gs(value)));bar.style.width=(Math.abs(value)/max*100)+'%';track.append(bar);track.setAttribute('aria-hidden','true');line.append(h,track);box.append(line);
+  const line=el('div',null,'stage-chart-row'),h=el('div',null,'row'),track=el('div',null,'stage-chart-track'),bar=el('div',null,'stage-chart-bar');const color=(target==='modos'?paymentChartColors:target==='summaryCategories'?categoryChartColors:{})[name];let label=el('span',name);if(color){label=el('span',null,'chart-label');const dot=el('i',null,'stage-chart-dot');dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');label.append(dot,el('span',name));bar.style.backgroundColor=color}h.append(label,el('b',gs(value)));bar.style.width=(Math.abs(value)/max*100)+'%';track.append(bar);track.setAttribute('aria-hidden','true');line.append(h,track);box.append(line);
  }
 }
 function renderAdvancedSummary(){
@@ -2030,9 +2090,8 @@ function renderAdvancedSummary(){
  chartRows('modos',PAGOS.map(p=>[p,sumMoney(m.filter(c=>c.pago===p),projectedCost)]).filter(x=>x[1]),'Sin compras para estos filtros.');
  const groups=new Map();for(const c of m){const cat=localCategory(c.local);groups.set(cat,(groups.get(cat)||0)+projectedCost(c))}
  chartRows('summaryCategories',[...groups.entries()].sort((a,b)=>b[1]-a[1]),'Sin gastos por categoría.');
- let months=[];if(period.length===4){months=Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0'))}
- else{const [y,mo]=period.split('-').map(Number);if(Number.isFinite(y)&&Number.isFinite(mo))for(let i=-5;i<=0;i++){const [sy,sm]=creditMonthOffset(y,mo,i);months.push(sy+'-'+String(sm).padStart(2,'0'))}}
- chartRows('summaryTrend',months.map(k=>[k,sumMoney(all.filter(c=>c.fecha.startsWith(k)),projectedCost)]),'Sin evolución disponible.');
+ const annual=period.length===4;$('summaryTrendPanel').hidden=!annual;const months=annual?Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0')):[];
+ chartRows('summaryTrend',months.map(k=>[k,sumMoney(all.filter(c=>c.fecha.startsWith(k)),projectedCost)]),'Sin evolución disponible.');renderPurchaseCalendar(all,period);
  renderSummaryCommitments();
 }
 function statementId(cardId,y,m){return creditPeriodID(cardId,y,m)}
@@ -2179,9 +2238,111 @@ async function saveRefund(id,date,destination){
   const err=stagePurchaseError(c);if(err)failure(err);t.set(r,changes('compras',c,s));
  })}finally{if(epoch===token){refundBusy=false;renderRefunds()}}
 }
+
+// Calendario: se usan fechas ISO del registro (sin conversiones de zona horaria) y los mismos filtros del resumen.
+const CALENDAR_MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+let calendarDetailDate=null;
+function calendarMonthKey(period=stageSummaryPeriod()){
+ if(period.length!==4)return period;
+ const n=Number($('calendarYearMonth').value);return period+'-'+String(creditMonth(n)?n:Number(dia().slice(5,7))).padStart(2,'0');
+}
+function calendarDays(period){
+ const [y,m]=period.split('-').map(Number);if(!creditYear(y)||!creditMonth(m))return {leading:0,days:[]};
+ const first=new Date(Date.UTC(y,m-1,1)),n=new Date(Date.UTC(y,m,0)).getUTCDate();return {leading:(first.getUTCDay()+6)%7,days:Array.from({length:n},(_,i)=>period+'-'+String(i+1).padStart(2,'0'))};
+}
+function renderPurchaseCalendar(rows=activePurchases().filter(stageFilter),period=stageSummaryPeriod()){
+ const annual=period.length===4,monthKey=calendarMonthKey(period),[y,m]=monthKey.split('-').map(Number);$('calendarYearMonthPanel').hidden=!annual;
+ const grid=$('calendarGrid'),focusDate=grid.contains(document.activeElement)?document.activeElement?.dataset?.date:null;grid.replaceChildren();if(!creditYear(y)||!creditMonth(m)){$('calendarMonthTitle').textContent='Elegí un mes válido';$('calendarCount').textContent='';return}
+ $('calendarMonthTitle').textContent=CALENDAR_MONTHS[m-1]+' de '+y;
+ const prev=creditMonthOffset(y,m,-1),next=creditMonthOffset(y,m,1);
+ $('calendarPrev').disabled=annual?m===1:!creditYear(prev[0]);$('calendarNext').disabled=annual?m===12:!creditYear(next[0]);
+ const monthly=rows.filter(c=>c.fecha.startsWith(monthKey+'-')),groups=new Map();
+ for(const c of monthly){if(!groups.has(c.fecha))groups.set(c.fecha,[]);groups.get(c.fecha).push(c)}
+ const {leading,days}=calendarDays(monthKey);for(let i=0;i<leading;i++){const spacer=el('span',null,'calendar-empty');spacer.setAttribute('aria-hidden','true');grid.append(spacer)}
+ for(const date of days){
+  const items=groups.get(date)||[],number=Number(date.slice(-2)),label=fmt(date)+' · '+items.length+' compra'+(items.length===1?'':'s')+(items.length?' · '+gs(sumMoney(items,projectedCost)):'');
+  const day=btn('',()=>openCalendarDetail(date),'calendar-day');day.setAttribute('data-has-purchases',String(!!items.length));day.setAttribute('aria-label',label);day.title=label;day.dataset.date=date;day.append(el('span',String(number)));
+  if(date===dia())day.setAttribute('aria-current','date');if(items.length){const count=el('span',items.length>99?'99+':String(items.length),'calendar-count');count.setAttribute('aria-hidden','true');day.append(count)}grid.append(day);if(focusDate===date)day.focus({preventScroll:true});
+ }
+ $('calendarCount').textContent=monthly.length+' compra'+(monthly.length===1?'':'s')+' en '+groups.size+' día'+(groups.size===1?'':'s')+' · Costo previsto '+gs(sumMoney(monthly,projectedCost));
+ if(calendarDetailDate&&$('calendarDayDialog').open){if(!calendarDetailDate.startsWith(monthKey+'-'))clearCalendarDetail();else drawCalendarDetail(calendarDetailDate)}
+}
+function moveCalendarMonth(delta){
+ const annual=$('summaryPeriod').value==='year',[y,m]=calendarMonthKey().split('-').map(Number);if(!creditYear(y)||!creditMonth(m))return;
+ if(annual){const n=m+delta;if(creditMonth(n)){$('calendarYearMonth').value=String(n);renderPurchaseCalendar()}return}
+ const [ny,nm]=creditMonthOffset(y,m,delta);if(!creditYear(ny))return;$('mes').value=String(ny)+'-'+String(nm).padStart(2,'0');render();
+}
+function clearCalendarDetail(){calendarDetailDate=null;if($('calendarDayDialog').open)$('calendarDayDialog').close();$('calendarDayPurchases').replaceChildren();$('calendarDayCount').textContent='';$('calendarDayTotal').replaceChildren();$('calendarDayTitle').textContent='Compras del día'}
+function openCalendarDetail(date){if(!uid||$('appMain').hidden||!validDate(date)||!date.startsWith(calendarMonthKey()+'-'))return;calendarDetailDate=date;drawCalendarDetail(date);if(!$('calendarDayDialog').open)$('calendarDayDialog').showModal()}
+function drawCalendarDetail(date){
+ const rows=activePurchases().filter(c=>c.fecha===date&&stageFilter(c)).sort((a,b)=>a.local.localeCompare(b.local,'es'));
+ $('calendarDayTitle').textContent='Compras del '+fmt(date);$('calendarDayCount').textContent=rows.length+' compra'+(rows.length===1?'':'s')+' según los filtros activos.';
+ const total=el('div',null,'row');total.append(el('span','Monto comprado'),el('b',gs(sumMoney(rows,c=>c.monto))));const net=el('div',null,'row');net.append(el('span','Costo final previsto'),el('b',gs(sumMoney(rows,projectedCost))));$('calendarDayTotal').replaceChildren(total,net);
+ const container=$('calendarDayPurchases');container.replaceChildren();
+ for(const c of rows){
+  const category=localCategory(c.local),card=creditCards.find(card=>card.id===c.tarjetaId),item=el('article',null,'calendar-purchase'),head=el('div',null,'row');
+  head.append(el('b',(LOCAL_ICONS[category]||LOCAL_ICONS['Sin categoría'])+' '+c.local),el('b',gs(c.monto)));item.append(head,el('p',category+' · '+c.pago+(c.banco?' · '+c.banco:'')+(card?' · '+card.nombre:''),'mu calendar-meta'));
+  if(c.desc)item.append(el('div','Descuento: '+gs(c.desc),'ok'));if(c.rein)item.append(el('div','Reintegro '+(c.est==='a'?'acreditado':'pendiente')+': '+gs(c.rein),c.est==='a'?'ok':'warn'));
+  if(installments(c)>1)item.append(el('div',installments(c)+' cuotas de '+gs(c.valorCuota),'mu'));
+  const result=el('div',null,'row');result.append(el('span','Costo final previsto'),el('b',gs(projectedCost(c))));item.append(result);container.append(item);
+ }
+ if(!rows.length)container.append(el('p','No hay compras en esta fecha con los filtros seleccionados.','mu'));
+}
+function initPurchaseCalendar(){
+ const select=$('calendarYearMonth');select.replaceChildren(...CALENDAR_MONTHS.map((n,i)=>new Option(n,String(i+1))));select.value=String(Number(dia().slice(5,7)));
+ select.onchange=()=>renderPurchaseCalendar();$('calendarPrev').onclick=()=>moveCalendarMonth(-1);$('calendarNext').onclick=()=>moveCalendarMonth(1);
+ $('calendarDayClose').onclick=clearCalendarDetail;$('calendarDayDialog').onclose=()=>{calendarDetailDate=null;$('calendarDayPurchases').replaceChildren();$('calendarDayCount').textContent='';$('calendarDayTotal').replaceChildren();$('calendarDayTitle').textContent='Compras del día'};
+}
+
+
+// Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
+const RELEASE_HISTORY=[
+ {version:'1.1.0',date:'2026-12-24',title:'Calendario y resumen interactivo',changes:['Colores fijos por categoría y modo de pago.','Calendario mensual con detalle de compras por día; evolución anual conservada.','Compromisos de tarjetas en acordeón.','Versionador con historial y aviso de nuevas publicaciones.']},
+ {version:'1.0.0',date:'2026-12-24',title:'Etapa 1 · versión base (numeración retrospectiva)',changes:['Resumen financiero avanzado.','Compras en cuotas, extractos, conciliación y pagos de tarjeta.','Control de reintegros por fecha y destino.'],commit:'84b847c074433a1d1f49aaf93dda8a89d6032174'}
+];
+const APP_VERSION=RELEASE_HISTORY[0].version;
+let publishedVersion=null,releaseChecking=false,releaseLastCheck=0,releaseCheckMessage='Buscá actualizaciones disponibles.';
+function versionParts(value){return typeof value==='string'&&/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(value)?value.split('.').map(Number):null}
+function compareAppVersion(a,b){const x=versionParts(a),y=versionParts(b);if(!x||!y)return null;for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1}return 0}
+function readAppVersion(markup){const meta=markup.match(/<meta\s+name=["']compras-version["']\s+content=["']([^"']+)["']\s*\/?>/i);return meta&&versionParts(meta[1])?meta[1]:null}
+function hasAppUpdate(){return compareAppVersion(publishedVersion,APP_VERSION)===1}
+function drawReleaseStatus(){
+ const newer=hasAppUpdate(),button=$('versionInfo');button.textContent='v'+APP_VERSION+(newer?' ↑':'');button.setAttribute('data-update',String(newer));button.title=newer?'Nueva versión '+publishedVersion+' disponible. Ver versiones.':'Versión '+APP_VERSION+' · historial y actualizaciones';
+ $('releaseInstalled').textContent=APP_VERSION;$('releaseCheckStatus').textContent=releaseChecking?'Comprobando versión publicada…':releaseCheckMessage;$('releaseStatusBox').setAttribute('data-update',String(newer));$('releaseCheck').disabled=releaseChecking;$('releaseUpdate').hidden=!newer;
+}
+function drawReleaseHistory(){
+ const box=$('releaseHistory');box.replaceChildren();for(const r of RELEASE_HISTORY){const entry=el('article',null,'release-entry'),header=el('div',null,'row');header.append(el('b','v'+r.version+' · '+r.title),el('span',fmt(r.date),'mu'));entry.append(header);const list=el('ul');for(const change of r.changes)list.append(el('li',change));entry.append(list);if(r.commit){const link=el('a','Ver versión base en GitHub','mu');link.href='https://github.com/JODAHIR/job/commit/'+r.commit;link.target='_blank';link.rel='noopener noreferrer';entry.append(link)}box.append(entry)}
+}
+async function checkAppVersion(force=false){
+ if(releaseChecking||!force&&(document.visibilityState==='hidden'||Date.now()-releaseLastCheck<120000))return;
+ if(!navigator.onLine){releaseCheckMessage='Sin conexión. Volvé a intentar cuando tengas internet.';drawReleaseStatus();return}
+ releaseChecking=true;releaseLastCheck=Date.now();drawReleaseStatus();
+ try{
+  // El número está en el propio HTML publicado: no se consulta Firebase, la API de GitHub ni datos de sesión.
+  const url=new URL(location.pathname,location.origin);url.searchParams.set('version-check',String(Date.now()));
+  const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});if(!response.ok)throw Error('Sin respuesta');
+  const version=readAppVersion(await response.text());if(!version)throw Error('Versión no disponible');
+  publishedVersion=version;const result=compareAppVersion(publishedVersion,APP_VERSION);
+  releaseCheckMessage=result===1?'Disponible: v'+publishedVersion+'. Actualizá cuando hayas terminado de registrar tus datos.':result===0?'Estás utilizando la versión más reciente.':'La versión publicada es anterior a la instalada. Volvé a comprobar más tarde.';
+ }catch(e){releaseCheckMessage=hasAppUpdate()?'Se detectó v'+publishedVersion+' anteriormente. No se pudo confirmar la publicación actual.':'No se pudo comprobar la versión. La aplicación seguirá funcionando.'}
+ finally{releaseChecking=false;drawReleaseStatus()}
+}
+function requestAppUpdate(){
+ if(!hasAppUpdate()||!navigator.onLine)return;
+ if(purchaseSaving||statementBusy||refundBusy||creditBusy||visibilityBusy||bankBusy||shareBusy||adminBusy||nameBusy||visibilityMigrationBusy){msg('Esperá a que termine el guardado antes de actualizar.','warn');return}
+ if(!confirm('¿Actualizar a v'+publishedVersion+'? Se recargará la aplicación; los datos guardados se conservan, pero los formularios sin guardar se perderán.'))return;
+ const url=new URL(location.pathname,location.origin);url.searchParams.set('v',publishedVersion);location.assign(url.href);
+}
+function initVersioner(){
+ drawReleaseStatus();drawReleaseHistory();$('versionInfo').onclick=()=>{$('releaseDialog').showModal();void checkAppVersion()};$('releaseClose').onclick=()=>$('releaseDialog').close();$('releaseCheck').onclick=()=>void checkAppVersion(true);$('releaseUpdate').onclick=requestAppUpdate;
+ window.addEventListener('focus',()=>void checkAppVersion());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void checkAppVersion()});window.addEventListener('online',()=>void checkAppVersion());setInterval(()=>void checkAppVersion(),120000);
+ // Un chequeo al abrir la aplicación y otro cuando lo solicite el usuario, sin recarga automática.
+ void checkAppVersion(true);
+}
+
 function initStage1(){
  CATS.forEach(c=>$('summaryCategory').add(new Option(c,c)));PAGOS.forEach(p=>$('summaryMode').add(new Option(p,p)));
- $('summaryYear').value=dia().slice(0,4);$('statementMonth').value=dia().slice(0,7);
+ $('summaryYear').value=dia().slice(0,4);$('statementMonth').value=dia().slice(0,7);initPurchaseCalendar();
  for(const id of ['summaryPeriod','summaryYear','summaryCategory','summaryBank','summaryMode'])$(id).onchange=renderAdvancedSummary;
  $('purchaseInstallments').oninput=syncStageFields;$('purchaseInstallmentValue').oninput=syncStageFields;$('est').onchange=syncStageFields;$('refundDestination').onchange=syncStageFields;
  for(const id of ['statementScope','statementMonth','statementCard'])$(id).onchange=()=>{statementLimit=24;renderStatements()};
@@ -2200,7 +2361,7 @@ function initStage1(){
 }
 
 (async()=>{
- initStage1();$('mes').value=dia().slice(0,7);reset();go('new');
+ initStage1();$('mes').value=dia().slice(0,7);reset();go('new');initVersioner();
  try{
   const base='https://www.gstatic.com/firebasejs/13.5.1/';
   const [appSDK,authSDK,firestoreSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
