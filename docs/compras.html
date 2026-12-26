@@ -6,7 +6,7 @@
 <title>Mohenda</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta name="Compras" content="">
-<meta name="compras-version" content="1.1.2">
+<meta name="compras-version" content="1.2.0">
 <style>
 /* Mohenda — sistema visual responsive */
 :root{
@@ -392,10 +392,30 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 #releaseDialog .release-status[data-update="true"]{background:var(--warn-soft);border-color:var(--warn)}
 @media(max-width:520px){.app-title-group{gap:4px 7px}#versionInfo{font-size:.68rem;min-height:27px}.calendar-day,.calendar-empty{min-height:46px}.calendar-day{font-size:.82rem}.calendar-count{font-size:.65rem;min-width:17px;min-height:15px;padding:1px 3px}#summaryCardAccordion>summary{gap:7px}#summaryCardAccordion>summary>strong{font-size:.9rem}.calendar-toolbar h3{font-size:.9rem}}
 @media(max-width:365px){#summaryCardAccordion>summary{flex-wrap:wrap}#summaryCardAccordion>summary>span:first-child{flex-basis:100%}#summaryCardAccordion>summary>strong{flex:1}.calendar-day{border-radius:6px}.calendar-toolbar button{width:38px;min-height:38px}}
+
+/* Catálogo de categorías administrable */
+.category-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+.category-tools button{min-height:40px;font-size:.82rem}
+.category-tools .mu{margin:0}
+#categoryDialog{max-width:600px}
+#categoryDialog>.row>h2{margin:0}
+#categoryClose{flex:none;min-height:40px}
+.category-form-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#categoryColor{padding:5px;min-height:46px;cursor:pointer}
+.category-preview{display:flex;align-items:center;gap:8px;background:var(--panel);padding:10px;border:1px solid var(--ln);border-radius:10px;margin-top:10px;min-width:0;overflow-wrap:anywhere}
+.category-dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--ln)}
+.category-admin-list{display:grid;gap:8px;margin-top:10px}
+.category-admin-item{padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);min-width:0}
+.category-admin-item .row{align-items:center;gap:8px}
+.category-admin-name{display:flex;align-items:center;gap:7px;min-width:0}
+.category-admin-name b{overflow-wrap:anywhere;min-width:0}
+.category-admin-item .acts{margin:9px 0 0}
+.category-admin-item .acts button{min-height:40px}
+
 </style>
 </head>
 <body>
-<header><div class="app-title-group"><div class="app-brand"><img src="favicon.ico" width="34" height="34" alt="" class="app-brand-icon"><h1 id="pageTitle">Mohenda</h1></div><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.1.2</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
+<header><div class="app-title-group"><div class="app-brand"><img src="favicon.ico" width="34" height="34" alt="" class="app-brand-icon"><h1 id="pageTitle">Mohenda</h1></div><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.2.0</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
 <main id="authGate" aria-label="Acceso"><div class="box">
 <h2>Acceso a tus compras</h2>
 <p id="authStatus" role="status" aria-live="polite">Conectando con Firebase…</p>
@@ -494,7 +514,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <section id="loc" hidden>
 <h2>Locales</h2>
 <form id="lf" class="box" novalidate><h2 id="lt">Nuevo local</h2><p class="mu" id="catalogNotice">Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.</p>
-<label for="lname">Nombre</label><input id="lname" autocomplete="off"><label for="lcat">Categoría</label><select id="lcat"></select>
+<label for="lname">Nombre</label><input id="lname" autocomplete="off"><label for="lcat">Categoría</label><select id="lcat"></select><div class="category-tools"><button type="button" id="categoryManage" hidden>Administrar categorías</button><span id="categoryConnection" class="mu" role="status" hidden></span><button type="button" id="categoryRetry" hidden>Reintentar categorías</button></div>
 <div class="acts"><button type="button" id="lclean">Limpiar</button><button id="lsave">Guardar local</button></div></form>
 <p id="catalogStatus" class="mu" role="status">Conectando catálogo compartido…</p><button id="catalogRetry" type="button" hidden>Reintentar catálogo</button><label for="mes2">Comprado en el mes</label><input type="month" id="mes2">
 <select id="fc" aria-label="Filtrar por categoría" style="margin:8px 0"></select><div id="llist"></div>
@@ -521,8 +541,15 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 </section>
 <section id="reintegros" hidden><h2>Control de reintegros</h2><p class="mu">Registrá la fecha y el destino de la acreditación; solo un reintegro acreditado en la tarjeta reduce su extracto estimado.</p><div id="refundTotals" class="fin-grid"></div><div class="box stage-filter"><div><label for="refundStatus">Estado</label><select id="refundStatus"><option value="pending">Pendientes</option><option value="credited">Acreditados</option><option value="late">Fuera de fecha</option><option value="all">Todos</option></select></div><div><label for="refundSearch">Buscar comercio o banco</label><input id="refundSearch" type="search"></div></div><p id="refundCount" class="mu"></p><div id="refundList"></div></section>
 </main>
+<dialog id="categoryDialog" class="fin-dialog" aria-labelledby="categoryDialogTitle"><div class="row"><h2 id="categoryDialogTitle">Administrar categorías</h2><button type="button" id="categoryClose">Cerrar</button></div>
+<p id="categoryAdminStatus" class="mu" role="status"></p>
+<form id="categoryForm" class="box" novalidate><h2 id="categoryFormTitle">Nueva categoría</h2><label for="categoryName">Nombre</label><input id="categoryName" maxlength="60" placeholder="Ej. Regalos" autocomplete="off" required>
+<div class="category-form-row"><div><label for="categoryIcon">Icono</label><select id="categoryIcon"></select></div><div><label for="categoryColor">Color</label><input id="categoryColor" type="color" value="#2563eb"></div></div>
+<div id="categoryPreview" class="category-preview"></div><p class="mu">El nombre se conserva para no modificar el historial de los locales. Podés cambiar el icono y color o desactivar la categoría.</p>
+<p id="categoryError" class="bad" role="alert" hidden></p><div class="acts"><button id="categoryCancelEdit" type="button">Cancelar edición</button><button id="categorySave" class="pri" type="submit">Agregar categoría</button></div></form>
+<label for="categorySearch">Buscar categoría</label><input id="categorySearch" type="search" placeholder="Nombre de la categoría"><div id="categoryAdminList" class="category-admin-list"></div></dialog>
 <dialog id="calendarDayDialog" class="fin-dialog" aria-labelledby="calendarDayTitle"><h2 id="calendarDayTitle">Compras del día</h2><p id="calendarDayCount" class="mu"></p><div id="calendarDayTotal" class="calendar-total"></div><div id="calendarDayPurchases"></div><div class="acts"><button type="button" id="calendarDayClose" class="pri">Cerrar</button></div></dialog>
-<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.1.2</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
+<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.2.0</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
 <dialog id="statementDialog" class="fin-dialog" aria-labelledby="statementTitle"><h2 id="statementTitle">Conciliar extracto</h2><form id="statementForm" novalidate><label for="statementFormCard">Tarjeta</label><select id="statementFormCard"></select><label for="statementFormMonth">Mes de cierre</label><input id="statementFormMonth" type="month" min="2000-01" max="2199-12"><div class="two"><div><label for="statementClose">Fecha de cierre</label><input id="statementClose" type="date"></div><div><label for="statementDue">Vencimiento</label><input id="statementDue" type="date"></div></div><label for="statementReal">Importe real del extracto (Gs.)</label><input id="statementReal" type="number" min="0" max="1000000000000" step="1" inputmode="numeric"><p id="statementFormHint" class="mu"></p><p id="statementFormError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementFormClose" type="button">Cancelar</button><button id="statementFormSave" class="pri">Guardar conciliación</button></div></form></dialog>
 <dialog id="statementPaymentDialog" class="fin-dialog" aria-labelledby="statementPayTitle"><h2 id="statementPayTitle">Registrar pago de tarjeta</h2><p id="statementPayHint" class="mu"></p><form id="statementPayForm" novalidate><div class="two"><div><label for="statementPayDate">Fecha del pago</label><input id="statementPayDate" type="date"></div><div><label for="statementPayAmount">Monto (Gs.)</label><input id="statementPayAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric"></div></div><label for="statementPayBank">Banco de origen</label><select id="statementPayBank"></select><div id="statementPayOtherPanel" hidden><label for="statementPayOther">Otra entidad</label><input id="statementPayOther" maxlength="100"></div><label for="statementPayReceipt">Número de comprobante</label><input id="statementPayReceipt" maxlength="100" autocomplete="off"><p class="mu">Registra un pago ya realizado. No efectúa transferencias ni modifica cuentas compartidas.</p><p id="statementPayError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementPayClose" type="button">Cancelar</button><button id="statementPaySave" class="pri">Registrar pago</button></div></form></dialog>
 <dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
@@ -673,11 +700,122 @@ function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions
 async function persist(id,c){await saveCloud('compras',id,c)}
 
 let locales=[],led=null,catalog=[],catalogMine=new Set(),catalogUnsubs=[],catalogReady=false,catalogReadReady=false,catalogReadError=false,catalogOwnerError=false,catalogRun=0,catalogMigrating=false,catalogMigrationFailed=false,catalogLoadError=false,catalogMigratedNames=new Set();
-const CATS=['Supermercado','Proveedor','Carnicería','Panadería','Verdulería','Bebidas','Combustible','Farmacia','Otros','Sin categoría'];
+const CATEGORY_DEFAULTS=[["Supermercado","🛒","#16a34a"],["Proveedor","📦","#2563eb"],["Carnicería","🥩","#dc2626"],["Panadería","🥖","#d97706"],["Verdulería","🥦","#65a30d"],["Bebidas","🥤","#9333ea"],["Combustible","⛽","#ea580c"],["Farmacia","💊","#0891b2"],["Otros","🏬","#475569"],["Sin categoría","🏪","#94a3b8"],["Restaurante","🍽️","#ea580c"],["Vestimenta","👕","#9333ea"],["Hogar","🏠","#0d9488"],["Ferretería","🔨","#64748b"],["Tecnología","📱","#2563eb"],["Vehículos","🚗","#475569"],["Salud","🏥","#dc2626"],["Educación","📚","#ca8a04"],["Servicios básicos","💡","#0284c7"],["Cuidado personal","✂️","#db2777"],["Entretenimiento","🎬","#7c3aed"],["Viajes","✈️","#0891b2"],["Mascotas","🐾","#a16207"],["Deportes","🏋️","#16a34a"],["Construcción","🏗️","#c2410c"]];
+const CATEGORY_ICONS=["🛒","📦","🥩","🥖","🥦","🥤","⛽","💊","🏬","🏪","🍽️","👕","🏠","🔨","📱","🚗","🏥","📚","💡","✂️","🎬","✈️","🐾","🏋️","🏗️","🏷️","🎁","🧾","🧰","💻","🚌","🚲","🛠️","🎵","🌱","🎓","🧴","🛍️","🍎","☕","💳","🧳","📌"];
 const key=s=>s.trim().toLowerCase();
-const LOCAL_ICONS={'Supermercado':'🛒','Proveedor':'📦','Carnicería':'🥩','Panadería':'🥖','Verdulería':'🥦','Bebidas':'🥤','Combustible':'⛽','Farmacia':'💊','Otros':'🏬','Sin categoría':'🏪'};
+const categoryCollection='categoriasCompartidas',fallbackCategory='Sin categoría';
+const categoryDefaults=new Map(CATEGORY_DEFAULTS.map(([nombre,icono,color])=>[nombre,{nombre,icono,color,activo:true}]));
+let categoryOverrides=new Map(),categoryOff=null,categoryRun=0,categoryReady=false,categoryError=false,categoryBusy=false,categoryEditing=null;
+const categoryName=v=>typeof v==='string'&&v===v.trim()&&/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9][A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .&()_-]{0,59}$/.test(v);
+const normalizeCategory=v=>v.trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function validCategory(v){return !!v&&categoryName(v.nombre)&&CATEGORY_ICONS.includes(v.icono)&&typeof v.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(v.color)&&typeof v.activo==='boolean'&&(v.nombre!==fallbackCategory||v.activo)}
+function categoryRecords(){const rows=new Map(categoryDefaults);for(const [name,v] of categoryOverrides)rows.set(name,v);return [...rows.values()]}
+function categoryByName(name){return categoryOverrides.get(name)||categoryDefaults.get(name)}
+function categoryIcon(name){return categoryByName(name)?.icono||'🏪'}
+function categoryColor(name){return categoryByName(name)?.color||'#94a3b8'}
+function categoryAssignable(name){return !!categoryByName(name)?.activo}
+function categoryCanSaveLocal(name,editing,nombre){return categoryAssignable(name)||!!(editing?.shared&&editing.cat===name&&key(editing.nombre)===key(nombre))}
+function categoryFilterNames(){return [...new Set([...categoryRecords().map(v=>v.nombre),...catalog.map(v=>v.cat),...locales.map(v=>v.cat)].filter(categoryName))]}
+function syncCategorySelect(select,items,preferred,allLabel=''){
+ const old=preferred===undefined?select.value:preferred;
+ const entries=[...(allLabel?[['',allLabel]]:[]),...items];
+ const signature=JSON.stringify(entries);
+ if(select.dataset.categorySignature!==signature){select.replaceChildren(...entries.map(([v,label])=>new Option(label,v)));select.dataset.categorySignature=signature}
+ if(entries.some(([v])=>v===old))select.value=old;
+ else select.value=entries[0]?.[0]||'';
+}
+function refreshCategoryChoices(preferred){
+ const active=categoryRecords().filter(v=>v.activo).map(v=>[v.nombre,v.nombre]);
+ if(led?.shared&&categoryName(led.cat)&&!active.some(([n])=>n===led.cat))active.push([led.cat,led.cat+' (inactiva · actual)']);
+ syncCategorySelect($('lcat'),active,preferred);
+ const filters=categoryFilterNames().map(n=>[n,n+(categoryByName(n)?.activo===false?' (inactiva)':'')]);
+ syncCategorySelect($('fc'),filters,undefined,'Todas las categorías');
+ syncCategorySelect($('summaryCategory'),filters,undefined,'Todas las categorías');
+}
+function canManageCategories(){return !!uid&&isAdminUser()&&auth.currentUser?.uid===uid}
+function categoryWriteReady(){return canManageCategories()&&cloudReady&&categoryReady&&navigator.onLine&&!categoryBusy}
+function refreshCategoryStatus(){
+ $('categoryManage').hidden=!canManageCategories();
+ $('categoryManage').disabled=!categoryWriteReady();
+ $('categoryConnection').hidden=!uid||categoryReady;
+ $('categoryConnection').textContent=categoryError?'No se pudo sincronizar el catálogo de categorías. Reintentá para guardar locales.':'Sincronizando categorías…';
+ $('categoryRetry').hidden=!uid||categoryReady||!navigator.onLine;
+ if($('categoryDialog').open)renderCategoryAdmin();
+}
+function startCategoryCatalog(owner,token){
+ if(categoryOff)categoryOff();const run=++categoryRun;categoryReady=false;categoryError=false;
+ const current=()=>token===epoch&&run===categoryRun&&uid===owner;
+ categoryOff=F.onSnapshot(F.collection(db,categoryCollection),{includeMetadataChanges:true},snap=>{
+  if(!current())return;
+  const rows=new Map();for(const d of snap.docs){const v=d.data();if(validCategory(v))rows.set(v.nombre,{nombre:v.nombre,icono:v.icono,color:v.color,activo:v.activo})}
+  categoryOverrides=rows;categoryReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&navigator.onLine;categoryError=false;
+  refreshCategoryChoices();refreshCatalogStatus();if(cloudReady){render();maybeMigrateCatalog(token)}
+ },e=>{if(!current())return;categoryReady=false;categoryError=true;refreshCatalogStatus();console.warn('Categorías:',e.code)});
+ refreshCatalogStatus();
+}
+function clearCategoryCatalog(){
+ categoryRun++;if(categoryOff)categoryOff();categoryOff=null;categoryReady=false;categoryError=false;categoryBusy=false;categoryOverrides=new Map();categoryEditing=null;
+ if($('categoryDialog').open)$('categoryDialog').close();$('categorySearch').value='';resetCategoryForm();refreshCategoryChoices();refreshCategoryStatus();
+}
+function resetCategoryForm(v=null){
+ categoryEditing=v?{...v}:null;$('categoryForm').reset();$('categoryName').value=v?.nombre||'';$('categoryName').readOnly=!!v;$('categoryIcon').value=v?.icono||'🏷️';$('categoryColor').value=v?.color||'#2563eb';
+ $('categoryFormTitle').textContent=v?'Editar presentación':'Nueva categoría';$('categorySave').textContent=v?'Guardar cambios':'Agregar categoría';$('categoryError').hidden=true;$('categoryError').textContent='';renderCategoryPreview();
+}
+function renderCategoryPreview(){
+ const p=$('categoryPreview');p.replaceChildren();const dot=el('span',null,'category-dot');dot.style.backgroundColor=$('categoryColor').value;p.append(el('span',$('categoryIcon').value||'🏷️'),dot,el('span',$('categoryName').value.trim()||'Vista previa'));
+}
+function renderCategoryAdmin(){
+ if(!canManageCategories()){if($('categoryDialog').open)$('categoryDialog').close();return}
+ const ready=categoryWriteReady(),q=normalizeCategory($('categorySearch').value),records=categoryRecords();
+ $('categoryAdminStatus').textContent=categoryReady?records.filter(v=>v.activo).length+' activas · '+records.filter(v=>!v.activo).length+' inactivas':categoryError?'No se pudo sincronizar. Cerrá y reintentá.':'Sincronizando categorías…';
+ $('categorySave').disabled=!ready;$('categoryCancelEdit').disabled=categoryBusy;$('categoryClose').disabled=categoryBusy;
+ $('categoryName').disabled=categoryBusy;$('categoryIcon').disabled=categoryBusy;$('categoryColor').disabled=categoryBusy;
+ const matches=records.filter(v=>normalizeCategory(v.nombre).includes(q));
+ $('categoryAdminList').replaceChildren(...(matches.length?matches.map(v=>{
+  const row=el('div',null,'category-admin-item'),head=el('div',null,'row'),name=el('span',null,'category-admin-name'),dot=el('span',null,'category-dot');dot.style.backgroundColor=v.color;name.append(el('span',v.icono),dot,el('b',v.nombre));head.append(name,el('span',v.activo?'Activa':'Inactiva',v.activo?'ok':'mu'));
+  const actions=el('div',null,'acts'),editButton=btn('Editar',()=>{resetCategoryForm(v);renderCategoryAdmin();$('categoryForm').scrollIntoView({block:'start'})}),toggle=btn(v.activo?'Desactivar':'Reactivar',()=>{if(v.activo&&!confirm('¿Desactivar '+v.nombre+'? Los locales y compras anteriores conservarán esta categoría.'))return;void changeCategoryState(v)},v.activo?'bad':'');
+  editButton.disabled=!ready;toggle.disabled=!ready||v.nombre===fallbackCategory;actions.append(editButton,toggle);row.append(head,actions);return row;
+ }):[el('p','No hay categorías con esa búsqueda.','mu')]));
+}
+async function writeCategory(value,editing=null){
+ const owner=requireCloud(),token=epoch,v={nombre:value.nombre,icono:value.icono,color:value.color,activo:value.activo};
+ if(!categoryWriteReady())throw Error('Esperá la sincronización y verificá tus permisos.');
+ if(!validCategory(v))throw Error('Nombre, icono, color o estado inválido.');
+ if(editing&&editing.nombre!==v.nombre)throw Error('El nombre no se cambia para conservar los registros históricos.');
+ const duplicate=categoryRecords().find(r=>normalizeCategory(r.nombre)===normalizeCategory(v.nombre));
+ if(duplicate&&(!editing||duplicate.nombre!==editing.nombre))throw Error('Ya existe una categoría con ese nombre.');
+ const id=key(v.nombre),r=F.doc(db,categoryCollection,id);
+ const assertSession=()=>{if(epoch!==token||uid!==owner||!canManageCategories())throw Error('La sesión cambió. Volvé a intentar.')};
+ assertSession();
+ return F.runTransaction(db,async t=>{
+  assertSession();const snap=await t.get(r);assertSession();
+  if(!editing&&snap.exists())throw Error('Ya existe una categoría con ese nombre.');
+  if(editing){const current=snap.exists()?snap.data():categoryDefaults.get(v.nombre);if(!current||['nombre','icono','color','activo'].some(k=>current[k]!==editing[k]))throw Error('La categoría cambió. Volvé a abrirla antes de editar.')}
+  t.set(r,v);
+ });
+}
+async function changeCategoryState(v){
+ if(!categoryWriteReady()||v.nombre===fallbackCategory)return;
+ await submitCategory({...v,activo:!v.activo},v,false);
+}
+async function submitCategory(v,editing,resetForm=true){
+ if(!categoryWriteReady())return;
+ const token=epoch; $('categoryError').hidden=true;
+ try{const task=writeCategory(v,editing);categoryBusy=true;renderCategoryAdmin();await task;if(epoch===token){if(resetForm||categoryEditing?.nombre===v.nombre)resetCategoryForm();msg('Categoría guardada')}}
+ catch(e){if(epoch===token){$('categoryError').textContent=e?.code?'No se pudo guardar la categoría. Verificá los permisos y la conexión.':e.message||'No se pudo guardar la categoría.';$('categoryError').hidden=false}}
+ finally{if(epoch===token){categoryBusy=false;refreshCategoryStatus()}}
+}
+function initCategories(){
+ $('categoryIcon').replaceChildren(...CATEGORY_ICONS.map(i=>new Option(i,i)));resetCategoryForm();refreshCategoryChoices();refreshCategoryStatus();
+ $('categoryManage').onclick=()=>{if(!categoryWriteReady())return;resetCategoryForm();$('categorySearch').value='';$('categoryDialog').showModal();renderCategoryAdmin()};
+ $('categoryClose').onclick=()=>{if(!categoryBusy)$('categoryDialog').close()};$('categoryDialog').addEventListener('cancel',e=>{if(categoryBusy)e.preventDefault()});
+ $('categoryRetry').onclick=()=>{if(uid&&auth.currentUser?.uid===uid)startCategoryCatalog(uid,epoch)};
+ $('categoryCancelEdit').onclick=()=>{if(!categoryBusy){resetCategoryForm();renderCategoryAdmin()}};
+ $('categorySearch').oninput=renderCategoryAdmin;for(const id of ['categoryName','categoryIcon','categoryColor'])$(id).oninput=renderCategoryPreview;
+ $('categoryForm').onsubmit=e=>{e.preventDefault();if(!categoryWriteReady())return;const nombre=categoryEditing?.nombre||$('categoryName').value.trim().replace(/\s+/g,' ');void submitCategory({nombre,icono:$('categoryIcon').value,color:$('categoryColor').value.toLowerCase(),activo:categoryEditing?.activo??true},categoryEditing)};
+}
 function localCategory(name){const k=key(name),shared=catalog.find(l=>key(l.nombre)===k);return shared?(shared.activo?shared.cat:'Sin categoría'):(locales.find(l=>key(l.nombre)===k)?.cat||'Sin categoría')}
-function showLocalIcon(){const cat=localCategory($('local').value);$('localIcon').textContent=LOCAL_ICONS[cat]||LOCAL_ICONS['Sin categoría'];$('localCategoryDesc').textContent='Categoría: '+cat}
+function showLocalIcon(){const cat=localCategory($('local').value);$('localIcon').textContent=categoryIcon(cat);$('localCategoryDesc').textContent='Categoría: '+cat}
 $('local').addEventListener('input',showLocalIcon);$('local').addEventListener('change',showLocalIcon);
 function todos(){
  const m=new Map(),registered=new Set(catalog.map(l=>key(l.nombre)));
@@ -694,9 +832,9 @@ function renderLocalPicker(){
  const q=key($('localSearch').value),items=localChoices().filter(r=>key(r.nombre+' '+r.cat).includes(q));
  $('localPickerStatus').textContent=(catalogReadError?'Catálogo común no disponible. ':catalogReadReady?count+' locales compartidos. ':'Sincronizando catálogo común. ')+items.length+' resultados.';
  $('localPickerRetry').hidden=!catalogReadError&&!catalogOwnerError&&!catalogMigrationFailed;
- $('localPickerList').replaceChildren(...(items.length?items.map(r=>{const b=btn('',()=>{$('local').value=r.nombre;showLocalIcon();$('localPickerDialog').close();$('monto').focus()});const icon=el('span',LOCAL_ICONS[r.cat]||'🏪','local-pick-icon');icon.setAttribute('aria-hidden','true');const title=el('span');title.append(el('b',r.nombre),el('div',r.cat+(r.shared?'':' · Solo tus registros'),'mu'));b.append(icon,title);return b}):[el('p','No hay locales con esta búsqueda. Podés ingresar el nombre manualmente.','mu')]));
+ $('localPickerList').replaceChildren(...(items.length?items.map(r=>{const b=btn('',()=>{$('local').value=r.nombre;showLocalIcon();$('localPickerDialog').close();$('monto').focus()});const icon=el('span',categoryIcon(r.cat),'local-pick-icon');icon.setAttribute('aria-hidden','true');const title=el('span');title.append(el('b',r.nombre),el('div',r.cat+(r.shared?'':' · Solo tus registros'),'mu'));b.append(icon,title);return b}):[el('p','No hay locales con esta búsqueda. Podés ingresar el nombre manualmente.','mu')]));
 }
-function lreset(){led=null;$('lf').reset();$('lt').textContent='Nuevo local';$('catalogNotice').textContent='Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.'}
+function lreset(){led=null;$('lf').reset();refreshCategoryChoices();$('lt').textContent='Nuevo local';$('catalogNotice').textContent='Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.'}
 const localOpenCats=new Set();
 let lastLocalFilter='';
 function resetLocalAccordion(){
@@ -721,7 +859,7 @@ function locView(){
  let restoreFocus=null;
  const sections=[...groups].map(([cat,items])=>{
   const group=el('details',null,'local-category');group.dataset.cat=cat;group.open=localOpenCats.has(cat);
-  const summary=el('summary'),icon=el('span',LOCAL_ICONS[cat]||LOCAL_ICONS['Sin categoría'],'local-category-icon');
+  const summary=el('summary'),icon=el('span',categoryIcon(cat),'local-category-icon');
   icon.setAttribute('aria-hidden','true');
   const title=el('span',null,'local-category-title');
   title.append(el('b',cat),el('span',items.length+' '+(items.length===1?'local':'locales'),'mu'));
@@ -731,7 +869,7 @@ function locView(){
    const d=el('div',null,'box'),h=el('div',null,'row'),a=el('div',null,'acts');h.append(el('b',r.l.nombre),el('b',gs(r.t)));
    const mine=r.l.shared&&catalogMine.has(r.l.id);
    if(mine||!r.l.shared&&!r.l.legacy&&!catalog.some(l=>key(l.nombre)===key(r.l.nombre))){
-    const editButton=btn(mine?'Editar':'Agregar al catálogo',()=>{led=r.l;$('lt').textContent=mine?'Editar local compartido':'Nuevo local compartido';$('lname').value=r.l.nombre;$('lcat').value=r.l.cat;$('catalogNotice').textContent=mine?'Los cambios se reflejan para todos. Renombrar no cambia las compras históricas de ningún usuario.':'Se compartirá únicamente el nombre y la categoría.';$('lf').scrollIntoView()});editButton.disabled=!cloudReady||!catalogReady;a.append(editButton);
+    const editButton=btn(mine?'Editar':'Agregar al catálogo',()=>{led=r.l;$('lt').textContent=mine?'Editar local compartido':'Nuevo local compartido';$('lname').value=r.l.nombre;refreshCategoryChoices(r.l.cat);$('catalogNotice').textContent=mine?'Los cambios se reflejan para todos. Renombrar no cambia las compras históricas de ningún usuario.':'Se compartirá únicamente el nombre y la categoría.';$('lf').scrollIntoView()});editButton.disabled=!cloudReady||!catalogReady||!categoryReady;a.append(editButton);
    }
    if(mine){const delButton=btn('Eliminar',()=>{$('dq').textContent=`¿Retirar ${r.l.nombre} del catálogo común? Dejará de ofrecerse a todos los usuarios, sin borrar ni modificar las compras registradas.`;$('si').onclick=async()=>{$('dlg').close();try{await retireCatalogLocal(r.l);lreset();msg('Local retirado del catálogo')}catch(e){msg(catalogError(e),'bad')}};$('dlg').showModal()},'bad');delButton.disabled=!cloudReady||!catalogReady;a.append(delButton)}
    if(r.l.shared&&!mine)a.append(el('span','Catálogo compartido','mu'));
@@ -746,10 +884,10 @@ function locView(){
  list.replaceChildren(...sections);
  if(restoreFocus)restoreFocus.focus({preventScroll:true});
 }
-function render(){locView();renderAdvancedSummary();renderStatements();renderRefunds();
+function render(){refreshCategoryChoices();locView();renderAdvancedSummary();renderStatements();renderRefunds();
  const locs=[...new Set(activePurchases().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>c.local))];
  renderLocalPicker();syncBankOptions();
- $('rec').replaceChildren(...locs.slice(0,3).map(l=>{const b=btn('',()=>{$('local').value=l;showLocalIcon()}),icon=el('span',LOCAL_ICONS[localCategory(l)]||LOCAL_ICONS['Sin categoría'],'recent-category-icon');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',l));return b}));showLocalIcon();
+ $('rec').replaceChildren(...locs.slice(0,3).map(l=>{const b=btn('',()=>{$('local').value=l;showLocalIcon()}),icon=el('span',categoryIcon(localCategory(l)),'recent-category-icon');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',l));return b}));showLocalIcon();
  list();renderFinance()}
 
 function filtered(forceActive=false){
@@ -848,12 +986,13 @@ $('limpiar').onclick=reset;$('no').onclick=()=>$('dlg').close();$('mes').oninput
 $('copiar').onclick=async()=>{if(isAdminUser()&&$('visibilityFilter').value==='hidden')return;const t=['Fecha\tLocal\tMonto\tPago\tEntidad\tDescuento\tDescuento %\tReintegro\tReintegro %\tEstado\tCosto final',...filtered(true).map(c=>[fmt(c.fecha),c.local.replace(/^[=+\-@]/,"'$&"),c.monto,c.pago,c.banco,c.desc,ver(c.dp??deriva(c.desc,c.monto)),c.rein,ver(c.rp??deriva(c.rein,c.monto-c.desc)),c.rein?(c.est==='p'?'Pendiente':'Acreditado'):'',neto(c)].join('\t'))].join('\n');
  try{await navigator.clipboard.writeText(t);msg('Copiado. Pegalo en Excel.')}catch(e){$('txt').hidden=false;$('txt').value=t;$('txt').select();msg('Copiá el texto de abajo','warn')}};
 
-CATS.forEach(x=>$('lcat').add(new Option(x,x)));$('fc').add(new Option('Todas las categorías',''));CATS.forEach(x=>$('fc').add(new Option(x,x)));
+
 $('fc').onchange=locView;$('mes2').oninput=()=>{$('mes').value=$('mes2').value;render()};$('lclean').onclick=lreset;
 $('lf').onsubmit=async e=>{e.preventDefault();
  if($('lsave').disabled)return;
  const nombre=$('lname').value.trim(),cat=$('lcat').value;
  if(!validLocal({nombre,cat}))return msg('Escribí un nombre de local de hasta 200 caracteres y elegí la categoría.','bad');
+ if(!categoryCanSaveLocal(cat,led,nombre))return msg('Seleccioná una categoría activa.','bad');
  const target=led&&led.shared?led:null,old=target&&key(target.nombre);
  if(catalog.some(l=>l.activo&&key(l.nombre)===key(nombre)&&key(l.nombre)!==old))return msg('Ese local ya existe en el catálogo común.','bad');
  $('lsave').disabled=true;
@@ -875,7 +1014,8 @@ const validDate=v=>{if(!short(v,10,10)||!/^\d{4}-\d{2}-\d{2}$/.test(v))return fa
 const money=v=>Number.isSafeInteger(v)&&v>=0&&v<=1000000000000;
 const percent=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
 function validPurchase(c){return validDate(c.fecha)&&short(c.local,200,1)&&money(c.monto)&&c.monto>0&&PAGOS.includes(c.pago)&&short(c.banco,100)&&money(c.desc)&&c.desc<=c.monto&&money(c.rein)&&c.rein<=c.monto-c.desc&&percent(c.dp)&&percent(c.rp)&&['p','a'].includes(c.est)&&cardSnapshotValid(c)&&!stagePurchaseError(c)}
-function validLocal(c){return short(c.nombre,200,1)&&CATS.includes(c.cat)}
+function validLocalShape(c){return short(c.nombre,200,1)&&categoryName(c.cat)}
+function validLocal(c){return validLocalShape(c)&&!!categoryByName(c.cat)}
 function validLogo(c){return TODOS.includes(c.banco)&&short(c.src,100000,23)&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.src)}
 function clean(type,c){
  if(type==='compras'){
@@ -917,7 +1057,7 @@ function catalogValue(v,activo=true){return {nombre:v.nombre.trim(),cat:v.cat,ac
 function checkCatalogOwner(owner){if(uid!==owner||auth.currentUser?.uid!==owner)catalogFail('La sesión cambió. Volvé a intentar.')}
 function putCatalogPair(t,owner,id,v){t.set(catalogRef(id),catalogValue(v));t.set(catalogOwnerRef(owner,id),{creadoEn:F.serverTimestamp()})}
 async function copyLegacyCatalogLocal(owner,v){
- const value=catalogValue(v);if(!validLocal(value))return false;
+ const value=catalogValue(v);if(!categoryReady||!validLocal(value)||!categoryAssignable(value.cat))return false;
  const id=await catalogId(value.nombre);checkCatalogOwner(owner);
  return F.runTransaction(db,async t=>{
   checkCatalogOwner(owner);
@@ -929,7 +1069,7 @@ async function copyLegacyCatalogLocal(owner,v){
 }
 async function saveCatalogLocal(value,editing=null){
  const owner=requireCatalog(),v=catalogValue(value);
- if(!validLocal(v))catalogFail('Datos del local inválidos.');
+ if(!categoryReady||!validLocal(v)||!categoryCanSaveLocal(v.cat,editing,v.nombre))catalogFail('Esperá la sincronización y elegí una categoría activa.');
  const id=await catalogId(v.nombre);checkCatalogOwner(owner);
  if(editing&&!catalogMine.has(editing.id))catalogFail('Solo el creador puede editar este local.');
  return F.runTransaction(db,async t=>{
@@ -961,7 +1101,7 @@ async function retireCatalogLocal(local){
  });
 }
 function refreshCatalogStatus(){
- $('lsave').disabled=!(cloudReady&&catalogReady&&uid);
+ $('lsave').disabled=!(cloudReady&&catalogReady&&categoryReady&&uid);refreshCategoryStatus();
  let text='Conectando catálogo compartido…';
  if(catalogReadError)text='Catálogo compartido no disponible. Tus compras y datos privados siguen protegidos.';else if(catalogOwnerError)text='El catálogo común puede consultarse; no se pudo verificar qué locales podés editar. Reintentá.';
  else if(catalogMigrationFailed)text='Algunos locales anteriores aún no se copiaron al catálogo. Podés reintentar.';
@@ -974,14 +1114,14 @@ function clearCatalog(){
  catalogRun++;for(const off of catalogUnsubs)off();catalogUnsubs=[];catalog=[];catalogMine=new Set();catalogReady=false;catalogReadReady=false;catalogReadError=false;catalogOwnerError=false;catalogMigrating=false;catalogMigrationFailed=false;catalogLoadError=false;catalogMigratedNames=new Set();refreshCatalogStatus();
 }
 async function maybeMigrateCatalog(token){
- if(token!==epoch||!uid||!cloudReady||!catalogReady||catalogMigrating||catalogMigrationFailed)return;
- const owner=uid,rows=locales.filter(l=>validLocal(l)&&!catalogMigratedNames.has(key(l.nombre)));
+ if(token!==epoch||!uid||!cloudReady||!catalogReady||!categoryReady||catalogMigrating||catalogMigrationFailed)return;
+ const owner=uid,rows=locales.filter(l=>validLocal(l)&&categoryAssignable(l.cat)&&!catalogMigratedNames.has(key(l.nombre)));
  if(!rows.length)return;
  catalogMigrating=true;refreshCatalogStatus();
  try{
   for(const l of rows){
    if(token!==epoch||uid!==owner)return;
-   if(!catalogReady||!cloudReady)catalogFail('Esperá la conexión.');
+   if(!catalogReady||!cloudReady||!categoryReady)catalogFail('Esperá la conexión.');
    await copyLegacyCatalogLocal(owner,l);
    if(token!==epoch||uid!==owner)return;
    catalogMigratedNames.add(key(l.nombre));
@@ -998,7 +1138,7 @@ function startCatalog(owner,token){
  const paths=[[catalogCollection,F.collection(db,catalogCollection)],[catalogOwnerCollection,F.collection(db,'usuarios',owner,catalogOwnerCollection)]];
  for(const [type,path] of paths)catalogUnsubs.push(F.onSnapshot(path,{includeMetadataChanges:true},snap=>{
   if(!current())return;
-  if(type===catalogCollection){catalog=snap.docs.map(d=>({...d.data(),id:d.id})).filter(v=>validLocal(v)&&typeof v.activo==='boolean');catalogReadError=false;catalogReadReady=!snap.metadata.fromCache&&navigator.onLine}
+  if(type===catalogCollection){catalog=snap.docs.map(d=>({...d.data(),id:d.id})).filter(v=>validLocalShape(v)&&typeof v.activo==='boolean');catalogReadError=false;catalogReadReady=!snap.metadata.fromCache&&navigator.onLine}
   else{catalogMine=new Set(snap.docs.map(d=>d.id));catalogOwnerError=false}
   if(!snap.metadata.fromCache)online.add(type);else online.delete(type);
   catalogReady=online.size===paths.length&&navigator.onLine&&!catalogReadError&&!catalogOwnerError;catalogLoadError=catalogReadError||catalogOwnerError;
@@ -1192,7 +1332,7 @@ $('idleWarning').addEventListener('cancel',e=>{e.preventDefault();idleRenew()});
 
 function clearSession(){
  homeChosen=false;clearStatements();clearCalendarDetail();$('summaryCardAccordion').open=false;$('calendarYearMonth').value=String(Number(dia().slice(5,7)));if($('releaseDialog').open)$('releaseDialog').close();
- clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
+ clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCategoryCatalog();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog','creditBankDialog'])if($(id).open)$(id).close();
  $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
@@ -1219,7 +1359,7 @@ async function openSession(user){
   await F.runTransaction(db,async t=>{const doc=await t.get(parent);if(!doc.exists())t.set(parent,{creadoEn:F.serverTimestamp()})});
   if(token!==epoch)return;
   registerAdminProfile(user,token);startAdmin(user,token);startMyName(user,token);
-  startSharing(user,token);startCatalog(user.uid,token);startBankCatalog(user.uid,token);startCredit(user.uid,token);startStatements(user.uid,token);
+  startSharing(user,token);startCategoryCatalog(user.uid,token);startCatalog(user.uid,token);startBankCatalog(user.uid,token);startCredit(user.uid,token);startStatements(user.uid,token);
   const seen=new Set(),online=new Set();let failed=false;
   for(const type of collections){
    const base=F.collection(db,'usuarios',user.uid,type),c=type==='compras'&&!isAdminUser(user)?F.query(base,F.where('oculta','==',false)):base;
@@ -1263,7 +1403,7 @@ $('login').onclick=async()=>{
 };
 $('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
 $('retry').onclick=()=>{if(idlePendingOwner&&auth?.currentUser?.uid===idlePendingOwner)void idleSignOut(idlePendingOwner);else if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate(idleNotice?IDLE_CLOSED:'Iniciá sesión para acceder a tus compras.',true);else location.reload()};
-window.addEventListener('offline',()=>{cloudReady=false;statementReady=false;renderStatements();renderSummaryCommitments();shareReady=false;shareStatus='Sin conexión, solo lectura';myNameReady=false;adminNamesReady=false;renderMyName();renderAdmin();renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
+window.addEventListener('offline',()=>{cloudReady=false;statementReady=false;renderStatements();renderSummaryCommitments();shareReady=false;shareStatus='Sin conexión, solo lectura';myNameReady=false;adminNamesReady=false;renderMyName();renderAdmin();renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;categoryReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
 window.addEventListener('online',()=>{if(uid&&!$('authGate').hidden)openSession(auth.currentUser)});
 
 let people=[],accounts=[],movements=[],personEdit=null,financeTarget=null,draftRows=[];
@@ -2078,13 +2218,13 @@ function syncStageFields(){
 function stageSummaryPeriod(){if($('summaryPeriod').value==='year')return creditYear(Number($('summaryYear').value))?$('summaryYear').value:dia().slice(0,4);const v=$('mes').value,[y,m]=v.split('-').map(Number);return creditYear(y)&&creditMonth(m)?v:dia().slice(0,7)}
 function stageFilter(c){return (!$('summaryCategory').value||localCategory(c.local)===$('summaryCategory').value)&&(!$('summaryBank').value||($('summaryBank').value==='__none'?!c.banco:c.banco===$('summaryBank').value))&&(!$('summaryMode').value||c.pago===$('summaryMode').value)}
 function pickOptions(sel,items,all){const old=sel.value;sel.replaceChildren(new Option(all,''),...items.map(([v,label])=>new Option(label,v)));if(items.some(x=>x[0]===old))sel.value=old}
-const categoryChartColors={'Supermercado':'#16a34a','Proveedor':'#2563eb','Carnicería':'#dc2626','Panadería':'#d97706','Verdulería':'#65a30d','Bebidas':'#9333ea','Combustible':'#ea580c','Farmacia':'#0891b2','Otros':'#475569','Sin categoría':'#94a3b8'};
+
 const paymentChartColors={'Efectivo':'#64748b','Débito':'#dc2626','Crédito':'#2563eb','QR':'#16a34a','Transferencia':'#ea580c','Billetera':'#db2777'};
 function chartRows(target,rows,empty){
  const box=$(target),max=Math.max(1,...rows.map(r=>Math.abs(r[1])));box.replaceChildren();
  if(!rows.length){box.append(el('p',empty,'mu'));return}
  for(const [name,value] of rows){
-  const line=el('div',null,'stage-chart-row'),h=el('div',null,'row'),track=el('div',null,'stage-chart-track'),bar=el('div',null,'stage-chart-bar');const color=(target==='modos'?paymentChartColors:target==='summaryCategories'?categoryChartColors:{})[name];let label=el('span',name);if(color){label=el('span',null,'chart-label');const dot=el('i',null,'stage-chart-dot');dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');label.append(dot,el('span',name));bar.style.backgroundColor=color}h.append(label,el('b',gs(value)));bar.style.width=(Math.abs(value)/max*100)+'%';track.append(bar);track.setAttribute('aria-hidden','true');line.append(h,track);box.append(line);
+  const line=el('div',null,'stage-chart-row'),h=el('div',null,'row'),track=el('div',null,'stage-chart-track'),bar=el('div',null,'stage-chart-bar');const color=target==='modos'?paymentChartColors[name]:target==='summaryCategories'?categoryColor(name):undefined;let label=el('span',name);if(color){label=el('span',null,'chart-label');const dot=el('i',null,'stage-chart-dot');dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');label.append(dot,el('span',name));bar.style.backgroundColor=color}h.append(label,el('b',gs(value)));bar.style.width=(Math.abs(value)/max*100)+'%';track.append(bar);track.setAttribute('aria-hidden','true');line.append(h,track);box.append(line);
  }
 }
 function renderAdvancedSummary(){
@@ -2289,7 +2429,7 @@ function drawCalendarDetail(date){
  const container=$('calendarDayPurchases');container.replaceChildren();
  for(const c of rows){
   const category=localCategory(c.local),card=creditCards.find(card=>card.id===c.tarjetaId),item=el('article',null,'calendar-purchase'),head=el('div',null,'row');
-  head.append(el('b',(LOCAL_ICONS[category]||LOCAL_ICONS['Sin categoría'])+' '+c.local),el('b',gs(c.monto)));item.append(head,el('p',category+' · '+c.pago+(c.banco?' · '+c.banco:'')+(card?' · '+card.nombre:''),'mu calendar-meta'));
+  head.append(el('b',(categoryIcon(category))+' '+c.local),el('b',gs(c.monto)));item.append(head,el('p',category+' · '+c.pago+(c.banco?' · '+c.banco:'')+(card?' · '+card.nombre:''),'mu calendar-meta'));
   if(c.desc)item.append(el('div','Descuento: '+gs(c.desc),'ok'));if(c.rein)item.append(el('div','Reintegro '+(c.est==='a'?'acreditado':'pendiente')+': '+gs(c.rein),c.est==='a'?'ok':'warn'));
   if(installments(c)>1)item.append(el('div',installments(c)+' cuotas de '+gs(c.valorCuota),'mu'));
   const result=el('div',null,'row');result.append(el('span','Costo final previsto'),el('b',gs(projectedCost(c))));item.append(result);container.append(item);
@@ -2305,6 +2445,7 @@ function initPurchaseCalendar(){
 
 // Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
 const RELEASE_HISTORY=[
+ {version:'1.2.0',date:'2026-12-26',title:'Catálogo administrable de categorías',changes:['Quince categorías adicionales con icono y color.','ABM de categorías compartidas solo para el administrador, con alta, edición de presentación, desactivación y reactivación.','Filtros, locales, resumen y calendario sincronizados; los registros históricos se mantienen.']},
  {version:'1.1.2',date:'2026-12-24',title:'Identidad oficial Mohenda',changes:['El sistema adopta el nombre Mohenda en la cabecera, título del navegador y mensajes de acceso y asistencia.','Se mantienen el favicon JO, el historial de versiones, la dirección web y todas las funcionalidades.']},
  {version:'1.1.1',date:'2026-12-24',title:'Identidad visual y resumen simplificado',changes:['Colores fijos: crédito azul, débito rojo, QR verde, transferencia naranja, efectivo gris y billetera rosado.','Resumen con cuatro indicadores; se mantienen los cálculos financieros.','Cabecera con Registro de compras, favicon JO y títulos de sección dentro de la página.']},
  {version:'1.1.0',date:'2026-12-24',title:'Calendario y resumen interactivo',changes:['Colores fijos por categoría y modo de pago.','Calendario mensual con detalle de compras por día; evolución anual conservada.','Compromisos de tarjetas en acordeón.','Versionador con historial y aviso de nuevas publicaciones.']},
@@ -2351,7 +2492,7 @@ function initVersioner(){
 }
 
 function initStage1(){
- CATS.forEach(c=>$('summaryCategory').add(new Option(c,c)));PAGOS.forEach(p=>$('summaryMode').add(new Option(p,p)));
+ initCategories();PAGOS.forEach(p=>$('summaryMode').add(new Option(p,p)));
  $('summaryYear').value=dia().slice(0,4);$('statementMonth').value=dia().slice(0,7);initPurchaseCalendar();
  for(const id of ['summaryPeriod','summaryYear','summaryCategory','summaryBank','summaryMode'])$(id).onchange=renderAdvancedSummary;
  $('purchaseInstallments').oninput=syncStageFields;$('purchaseInstallmentValue').oninput=syncStageFields;$('est').onchange=syncStageFields;$('refundDestination').onchange=syncStageFields;
