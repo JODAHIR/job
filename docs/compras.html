@@ -6,7 +6,7 @@
 <title>Mohenda</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta name="Compras" content="">
-<meta name="compras-version" content="1.3.0">
+<meta name="compras-version" content="1.3.1">
 <style>
 /* Mohenda — sistema visual responsive */
 :root{
@@ -435,10 +435,47 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 .summary-bank-extra .stage-compact{overflow-wrap:anywhere}
 @media(max-width:480px){#summaryFilters>summary{gap:7px}#summaryFilterCaption{font-size:.78rem}.summary-bank{padding:9px}.summary-bank-heading strong{font-size:.96rem}}
 
+
+/* Historial: acordeones por entidad. Los totales corresponden a todo el filtro. */
+#list>.history-bank{margin:0 0 10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);overflow:hidden;min-width:0}
+#list .history-bank>summary{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:12px;min-height:64px;padding:12px;background:var(--panel);cursor:pointer;list-style:none;color:var(--tx)}
+#list .history-bank>summary::-webkit-details-marker{display:none}
+#list .history-bank>summary:focus-visible{outline-offset:-3px}
+#list .history-bank>summary::after{content:'▸';color:var(--mu);font-size:1.1rem}
+#list .history-bank[open]>summary::after{content:'▾'}
+#list .history-bank[open]>summary{border-bottom:1px solid var(--ln)}
+#list .history-bank-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;overflow:hidden;background:var(--bg);font-weight:750;color:var(--primary);font-size:.85rem}
+#list .history-bank-icon img{width:100%;height:100%;object-fit:contain}
+#list .history-bank-icon i{font-style:normal}
+#list .history-bank-title,#list .history-bank-value{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+#list .history-bank-title b{font-size:1rem}
+#list .history-bank-value{text-align:right;font-variant-numeric:tabular-nums}
+#list .history-bank-value strong{font-size:1rem}
+#list .history-bank-body{padding:10px 12px}
+#list .history-bank-body>.box:last-child{margin-bottom:0}
+#list .history-payment-title{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:4px 0 10px;font-size:.94rem}
+#list .history-payment-title:not(:first-child){margin-top:16px}
+#list .history-payment-title>span{font-size:.82rem;color:var(--mu);font-weight:500}
+#list .history-page-part{margin:0 0 12px}
+@media(max-width:480px){
+ #list .history-bank>summary{gap:7px;padding:10px 9px}
+ #list .history-bank-icon{width:30px;height:30px}
+ #list .history-bank-title b,#list .history-bank-value strong{font-size:.9rem}
+ #list .history-bank-value small{font-size:.68rem}
+ #list .history-bank-body{padding:8px}
+}
+@media(max-width:340px){
+ #list .history-bank>summary{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"icon title arrow" ". value arrow";gap:5px 8px}
+ #list .history-bank-icon{grid-area:icon}
+ #list .history-bank-title{grid-area:title}
+ #list .history-bank-value{grid-area:value;text-align:left}
+ #list .history-bank>summary::after{grid-area:arrow}
+}
+
 </style>
 </head>
 <body>
-<header><div class="app-title-group"><div class="app-brand"><img src="favicon.ico" width="34" height="34" alt="" class="app-brand-icon"><h1 id="pageTitle">Mohenda</h1></div><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.3.0</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
+<header><div class="app-title-group"><div class="app-brand"><img src="favicon.ico" width="34" height="34" alt="" class="app-brand-icon"><h1 id="pageTitle">Mohenda</h1></div><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.3.1</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
 <main id="authGate" aria-label="Acceso"><div class="box">
 <h2>Acceso a tus gastos</h2>
 <p id="authStatus" role="status" aria-live="polite">Conectando con Firebase…</p>
@@ -572,7 +609,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <p id="categoryError" class="bad" role="alert" hidden></p><div class="acts"><button id="categoryCancelEdit" type="button">Cancelar edición</button><button id="categorySave" class="pri" type="submit">Agregar categoría</button></div></form>
 <label for="categorySearch">Buscar categoría</label><input id="categorySearch" type="search" placeholder="Nombre de la categoría"><div id="categoryAdminList" class="category-admin-list"></div></dialog>
 <dialog id="calendarDayDialog" class="fin-dialog" aria-labelledby="calendarDayTitle"><h2 id="calendarDayTitle">Gastos del día</h2><p id="calendarDayCount" class="mu"></p><div id="calendarDayTotal" class="calendar-total"></div><div id="calendarDayPurchases"></div><div class="acts"><button type="button" id="calendarDayClose" class="pri">Cerrar</button></div></dialog>
-<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.3.0</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
+<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.3.1</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
 <dialog id="statementDialog" class="fin-dialog" aria-labelledby="statementTitle"><h2 id="statementTitle">Conciliar extracto</h2><form id="statementForm" novalidate><label for="statementFormCard">Tarjeta</label><select id="statementFormCard"></select><label for="statementFormMonth">Mes de cierre</label><input id="statementFormMonth" type="month" min="2000-01" max="2199-12"><div class="two"><div><label for="statementClose">Fecha de cierre</label><input id="statementClose" type="date"></div><div><label for="statementDue">Vencimiento</label><input id="statementDue" type="date"></div></div><label for="statementReal">Importe real del extracto (Gs.)</label><input id="statementReal" type="number" min="0" max="1000000000000" step="1" inputmode="numeric"><p id="statementFormHint" class="mu"></p><p id="statementFormError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementFormClose" type="button">Cancelar</button><button id="statementFormSave" class="pri">Guardar conciliación</button></div></form></dialog>
 <dialog id="statementPaymentDialog" class="fin-dialog" aria-labelledby="statementPayTitle"><h2 id="statementPayTitle">Registrar pago de tarjeta</h2><p id="statementPayHint" class="mu"></p><form id="statementPayForm" novalidate><div class="two"><div><label for="statementPayDate">Fecha del pago</label><input id="statementPayDate" type="date"></div><div><label for="statementPayAmount">Monto (Gs.)</label><input id="statementPayAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric"></div></div><label for="statementPayBank">Banco de origen</label><select id="statementPayBank"></select><div id="statementPayOtherPanel" hidden><label for="statementPayOther">Otra entidad</label><input id="statementPayOther" maxlength="100"></div><label for="statementPayReceipt">Número de comprobante</label><input id="statementPayReceipt" maxlength="100" autocomplete="off"><p class="mu">Registra un pago ya realizado. No efectúa transferencias ni modifica cuentas compartidas.</p><p id="statementPayError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementPayClose" type="button">Cancelar</button><button id="statementPaySave" class="pri">Registrar pago</button></div></form></dialog>
 <dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
@@ -918,17 +955,28 @@ function filtered(forceActive=false){
  return data.filter(c=>(mode==='all'||mode==='hidden'&&purchaseHidden(c)||mode==='active'&&!purchaseHidden(c))&&c.local.toLowerCase().includes(q)&&(!$('desde').value||c.fecha>=$('desde').value)&&(!$('hasta').value||c.fecha<=$('hasta').value)&&(!$('fp').value||c.pago===$('fp').value)&&(!$('fb').value||c.banco===$('fb').value||($('fb').value==='Otra'&&c.banco&&!bankRecords().some(r=>r.nombre===c.banco))))
  .sort((a,b)=>o==='m'?b.monto-a.monto:o==='l'?a.local.localeCompare(b.local):(o==='F'?1:-1)*a.fecha.localeCompare(b.fecha))}
 
-function list(){
- const r=filtered(),pages=Math.max(1,Math.ceil(r.length/10));page=Math.min(page,pages-1);$('visibilityFilterPanel').hidden=!isAdminUser();
- const agr=$('agr').getAttribute('aria-pressed')==='true',eb=c=>c.banco||'Sin entidad';
- if(agr)r.sort((a,b)=>eb(a).localeCompare(eb(b))||a.pago.localeCompare(b.pago));
- const titulo=(t,x,fn)=>{const g=r.filter(fn),active=g.filter(c=>!purchaseHidden(c));return el(t,`${x}: ${g.length} ${g.length===1?'gasto':'gastos'}, costo activo ${gs(active.reduce((s,c)=>s+neto(c),0))}`)};
- $('tot').textContent=`${r.length} gastos${r.some(purchaseHidden)?' · '+r.filter(purchaseHidden).length+' oculto(s)':''}, costo final activo ${gs(r.filter(c=>!purchaseHidden(c)).reduce((s,c)=>s+neto(c),0))}. Página ${page+1} de ${pages}.`; $('copiar').disabled=isAdminUser()&&$('visibilityFilter').value==='hidden';$('copiar').textContent=isAdminUser()&&$('visibilityFilter').value==='all'?'Copiar activos para Excel':'Copiar para Excel';
- $('ant').disabled=!page;$('sig').disabled=page>=pages-1;
- $('list').replaceChildren(...r.slice(page*10,page*10+10).flatMap((c,i,arr)=>{
-  const prev=arr[i-1],nb=!prev||eb(prev)!==eb(c),head=[];
-  if(agr&&nb)head.push(titulo('h2',eb(c),x=>eb(x)===eb(c)));
-  if(agr&&(nb||prev.pago!==c.pago))head.push(titulo('h3',c.pago,x=>eb(x)===eb(c)&&x.pago===c.pago));
+const historyOpenBanks=new Set();
+function resetHistoryAccordion(){historyOpenBanks.clear();$('list').replaceChildren()}
+const historyBankKey=c=>c.banco||'';
+const historyBankLabel=k=>k||'Sin entidad';
+function historyStats(rows){
+ const result={count:0,hidden:0,total:0};
+ for(const c of rows){result.count++;if(purchaseHidden(c))result.hidden++;else result.total+=neto(c)}
+ return result;
+}
+function historyCountText(st){return st.count+' '+(st.count===1?'gasto':'gastos')+(st.hidden?' · '+st.hidden+' '+(st.hidden===1?'oculto':'ocultos'):'')}
+function historyGroups(rows){
+ const groups=new Map();
+ for(const c of rows){
+  const key=historyBankKey(c);
+  if(!groups.has(key))groups.set(key,{rows:[],payments:new Map()});
+  const bank=groups.get(key);bank.rows.push(c);
+  if(!bank.payments.has(c.pago))bank.payments.set(c.pago,[]);
+  bank.payments.get(c.pago).push(c);
+ }
+ return groups;
+}
+function historyCard(c){
   const d=el('div',null,purchaseHidden(c)?'box purchase-hidden':'box'),h=el('div',null,'row');h.append(el('b',c.local),el('b',gs(c.monto)));
   d.append(h,el('div',[fmt(c.fecha),c.pago,c.banco].filter(Boolean).join(', '),'mu'));if(c.tarjetaId&&cardSnapshotValid(c)){const card=creditCards.find(x=>x.id===c.tarjetaId);d.append(el('div',(card?.nombre||'Tarjeta registrada')+' · Cierre '+fmt(creditDate(c.cierreTarjeta))+' · Vence '+fmt(creditDate(c.vencimientoTarjeta)),'mu'))}
   if(installments(c)>1)d.append(el('div',installments(c)+' cuotas de '+gs(c.valorCuota)+' · Total financiado '+gs(financed(c)),'mu'));
@@ -940,7 +988,49 @@ function list(){
    if(c.rein)a.append(btn(c.est==='a'?'Editar acreditación':'Acreditar reintegro',()=>openRefund(c)));
   }
   if(isAdminUser()){const v=btn(purchaseHidden(c)?'Restaurar gasto':'Ocultar gasto',()=>requestVisibility(uid,c,!purchaseHidden(c)),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v)}
-  d.append(a);return[...head,d]}))}
+  d.append(a);return d;
+}
+function list(){
+ const r=filtered(),pages=Math.max(1,Math.ceil(r.length/10));page=Math.min(page,pages-1);$('visibilityFilterPanel').hidden=!isAdminUser();
+ const container=$('list'),agr=$('agr').getAttribute('aria-pressed')==='true';
+ let focusedBank=null,restoreFocus=null;
+ if(agr){
+  for(const group of container.children){
+   if(group.tagName!=='DETAILS'||group.dataset.historyBank===undefined)continue;
+   const key=group.dataset.historyBank;
+   if(group.open)historyOpenBanks.add(key);else historyOpenBanks.delete(key);
+   if(group.firstElementChild===document.activeElement)focusedBank=key;
+  }
+  r.sort((a,b)=>historyBankLabel(historyBankKey(a)).localeCompare(historyBankLabel(historyBankKey(b)),'es')||historyBankKey(a).localeCompare(historyBankKey(b),'es')||a.pago.localeCompare(b.pago,'es'));
+ }else historyOpenBanks.clear();
+ $('tot').textContent=`${r.length} gastos${r.some(purchaseHidden)?' · '+r.filter(purchaseHidden).length+' oculto(s)':''}, costo final activo ${gs(r.filter(c=>!purchaseHidden(c)).reduce((s,c)=>s+neto(c),0))}. Página ${page+1} de ${pages}.`; $('copiar').disabled=isAdminUser()&&$('visibilityFilter').value==='hidden';$('copiar').textContent=isAdminUser()&&$('visibilityFilter').value==='all'?'Copiar activos para Excel':'Copiar para Excel';
+ $('ant').disabled=!page;$('sig').disabled=page>=pages-1;
+ const visible=r.slice(page*10,page*10+10);
+ if(!visible.length){container.replaceChildren(el('p','No hay gastos para estos filtros.','mu'));return}
+ if(!agr){container.replaceChildren(...visible.map(historyCard));return}
+ const all=historyGroups(r),current=historyGroups(visible);
+ const sections=[];
+ for(const [key,partial] of current){
+  const full=all.get(key),stats=historyStats(full.rows);
+  const group=el('details',null,'history-bank');group.dataset.historyBank=key;group.open=historyOpenBanks.has(key);
+  const summary=el('summary'),icon=el('span',null,'history-bank-icon');
+  icon.setAttribute('aria-hidden','true');icon.append(face(key));
+  const title=el('span',null,'history-bank-title');title.append(el('b',historyBankLabel(key)),el('small',historyCountText(stats),'mu'));
+  const value=el('span',null,'history-bank-value');value.append(el('small','Costo final activo','mu'),el('strong',gs(stats.total)));
+  summary.append(icon,title,value);
+  const body=el('div',null,'history-bank-body');
+  if(partial.rows.length<full.rows.length)body.append(el('p','En esta página: '+partial.rows.length+' de '+full.rows.length+' gastos de la entidad. El total incluye todo el filtro.','mu history-page-part'));
+  for(const [payment,items] of partial.payments){
+   const payStats=historyStats(full.payments.get(payment)),heading=el('h3',null,'history-payment-title');
+   heading.append(el('b',payment||'Sin modo de pago'),el('span',historyCountText(payStats)+' · '+gs(payStats.total)));
+   body.append(heading,...items.map(historyCard));
+  }
+  group.append(summary,body);sections.push(group);
+  if(focusedBank!==null&&key===focusedBank)restoreFocus=summary;
+ }
+ container.replaceChildren(...sections);
+ if(restoreFocus)restoreFocus.focus({preventScroll:true});
+}
 
 function load(c){if(purchaseHidden(c))return msg('Restaurá el gasto antes de editarlo.','warn');reset();edit=c.id;$('ft').textContent='Editar gasto';
  $('fecha').value=c.fecha;$('local').value=c.local;showLocalIcon();$('monto').value=c.monto.toLocaleString('es-PY');
@@ -1359,7 +1449,7 @@ function clearSession(){
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog','creditBankDialog'])if($(id).open)$(id).close();
  $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
- reset();lreset();resetLocalAccordion();render();$('sessionActions').hidden=true;
+ reset();lreset();resetLocalAccordion();resetHistoryAccordion();render();$('sessionActions').hidden=true;
 }
 async function openSession(user){
  if(!user){
@@ -2544,6 +2634,7 @@ function initPurchaseCalendar(){
 
 // Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
 const RELEASE_HISTORY=[
+ {version:'1.3.1',date:'2026-12-26',title:'Historial agrupado por entidad',changes:['Acordeones por entidad bancaria, cerrados inicialmente, con cantidad y total de gastos activos según los filtros.','Detalle por modo de pago, conservación de paginación, permisos y acciones originales.']},
  {version:'1.3.0',date:'2026-12-26',title:'Resumen de gastos y ciclos de tarjetas',changes:['Filtros en acordeón, resumen más compacto y terminología de gastos en toda la interfaz.','Consumo de tarjetas agrupado por entidad, afinidad y corte vigente; ciclos anteriores y gastos sin calendario separados.','Se conservan categorías, cierres, extractos, pagos y datos históricos.']},
  {version:'1.2.0',date:'2026-12-26',title:'Catálogo administrable de categorías',changes:['Quince categorías adicionales con icono y color.','ABM de categorías compartidas solo para el administrador, con alta, edición de presentación, desactivación y reactivación.','Filtros, locales, resumen y calendario sincronizados; los registros históricos se mantienen.']},
  {version:'1.1.2',date:'2026-12-24',title:'Identidad oficial Mohenda',changes:['El sistema adopta el nombre Mohenda en la cabecera, título del navegador y mensajes de acceso y asistencia.','Se mantienen el favicon JO, el historial de versiones, la dirección web y todas las funcionalidades.']},
