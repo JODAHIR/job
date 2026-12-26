@@ -6,7 +6,7 @@
 <title>Mohenda</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta name="Compras" content="">
-<meta name="compras-version" content="1.2.0">
+<meta name="compras-version" content="1.3.0">
 <style>
 /* Mohenda — sistema visual responsive */
 :root{
@@ -412,12 +412,35 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 .category-admin-item .acts{margin:9px 0 0}
 .category-admin-item .acts button{min-height:40px}
 
+
+#summaryFilters{padding:0;margin-bottom:12px}
+#summaryFilters>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:clamp(12px,2vw,18px);cursor:pointer;list-style:none}
+#summaryFilters>summary::-webkit-details-marker{display:none}
+#summaryFilters>summary>span:first-child{font-weight:750;flex:none}
+#summaryFilterCaption{min-width:0;flex:1;text-align:right;overflow-wrap:anywhere}
+#summaryFilters .summary-chevron{flex:none;color:var(--mu)}
+#summaryFilters[open] .summary-chevron{transform:rotate(90deg)}
+#summaryFilters[open]>summary{border-bottom:1px solid var(--ln)}
+#summaryFilters .summary-filter-body{padding:clamp(12px,2vw,18px);margin-bottom:0}
+.summary-bank{margin:12px 0;padding:12px;border:1px solid var(--ln);border-radius:12px}
+.summary-bank-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.summary-bank-heading .summary-bank-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.summary-bank-heading strong{white-space:nowrap}
+.summary-bank-card{padding:10px 0;border-top:1px solid var(--ln);margin-top:10px}
+.summary-bank-card .row{gap:8px;flex-wrap:wrap}
+.summary-bank-card .row>span:first-child{min-width:0;overflow-wrap:anywhere}
+.summary-bank-card .row>b{white-space:nowrap}
+.summary-bank-extra{margin-top:12px;border-top:1px solid var(--ln);padding-top:10px}
+.summary-bank-extra h3{font-size:1rem;margin:0 0 5px}
+.summary-bank-extra .stage-compact{overflow-wrap:anywhere}
+@media(max-width:480px){#summaryFilters>summary{gap:7px}#summaryFilterCaption{font-size:.78rem}.summary-bank{padding:9px}.summary-bank-heading strong{font-size:.96rem}}
+
 </style>
 </head>
 <body>
-<header><div class="app-title-group"><div class="app-brand"><img src="favicon.ico" width="34" height="34" alt="" class="app-brand-icon"><h1 id="pageTitle">Mohenda</h1></div><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.2.0</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
+<header><div class="app-title-group"><div class="app-brand"><img src="favicon.ico" width="34" height="34" alt="" class="app-brand-icon"><h1 id="pageTitle">Mohenda</h1></div><button type="button" id="versionInfo" aria-haspopup="dialog" aria-controls="releaseDialog" title="Versiones y actualizaciones">v1.3.0</button></div><span id="who" role="status" hidden></span><div id="sessionActions" hidden><button type="button" id="importLocal" hidden>Importar datos de este dispositivo</button><button type="button" id="logout">Cerrar sesión</button></div></header>
 <main id="authGate" aria-label="Acceso"><div class="box">
-<h2>Acceso a tus compras</h2>
+<h2>Acceso a tus gastos</h2>
 <p id="authStatus" role="status" aria-live="polite">Conectando con Firebase…</p>
 <p id="authHint" class="mu" hidden></p>
 <p id="authBrowserNote" hidden></p>
@@ -439,35 +462,35 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <p id="authCopyStatus" class="mu" role="status" hidden></p>
 </details>
 </div></main>
-<nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button><button data-v="tarjetas">Tarjetas</button><button data-v="extractos">Extractos de tarjetas</button><button data-v="reintegros">Reintegros</button></nav>
+<nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar gasto</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button><button data-v="tarjetas">Tarjetas</button><button data-v="extractos">Extractos de tarjetas</button><button data-v="reintegros">Reintegros</button></nav>
 <button type="button" id="menuToggle" aria-label="Abrir menú" aria-controls="appNav" aria-expanded="false" hidden><span id="menuGlyph" aria-hidden="true">☰</span><span id="menuBadge" aria-hidden="true" hidden></span></button>
-<button type="button" id="newPurchaseFab" aria-label="Agregar compra" title="Agregar compra" hidden><span aria-hidden="true">+</span></button>
+<button type="button" id="newPurchaseFab" aria-label="Agregar gasto" title="Agregar gasto" hidden><span aria-hidden="true">+</span></button>
 <main id="appMain" hidden>
 <section id="res">
 <h2>Resumen</h2>
-<div class="box stage-filter">
+<details id="summaryFilters" class="box"><summary><span>Filtros</span><span id="summaryFilterCaption" class="mu"></span><span class="summary-chevron" aria-hidden="true">▸</span></summary><div class="stage-filter summary-filter-body">
 <div><label for="summaryPeriod">Período</label><select id="summaryPeriod"><option value="month">Mensual</option><option value="year">Anual</option></select></div>
 <div id="summaryMonthPanel"><label for="mes">Mes</label><input type="month" id="mes" min="2000-01" max="2199-12"></div>
 <div id="summaryYearPanel" hidden><label for="summaryYear">Año</label><input type="number" id="summaryYear" min="2000" max="2199" step="1"></div>
 <div><label for="summaryCategory">Categoría</label><select id="summaryCategory"><option value="">Todas las categorías</option></select></div>
 <div><label for="summaryBank">Entidad bancaria</label><select id="summaryBank"><option value="">Todas las entidades</option></select></div>
-<div><label for="summaryMode">Modo de pago</label><select id="summaryMode"><option value="">Todos los modos</option></select></div></div>
-<p id="summaryCount" class="mu" role="status"></p><div class="cards" id="cards"></div>
+<div><label for="summaryMode">Modo de pago</label><select id="summaryMode"><option value="">Todos los modos</option></select></div></div></details>
+<div class="cards" id="cards"></div>
 <div class="stage-chart-grid"><div class="box"><h2>Gasto por modo de pago</h2><div id="modos"></div></div><div class="box"><h2>Gasto por categoría</h2><div id="summaryCategories"></div></div></div>
 <div id="summaryTrendPanel" class="box" hidden><h2>Evolución mensual · costo previsto</h2><div id="summaryTrend"></div></div>
-<div class="box" id="summaryCalendar"><h2>Calendario de compras</h2>
+<div class="box" id="summaryCalendar"><h2>Calendario de gastos</h2>
 <div id="calendarYearMonthPanel" hidden><label for="calendarYearMonth">Mes del calendario</label><select id="calendarYearMonth" aria-label="Mes del calendario"></select></div>
 <div class="calendar-toolbar"><button type="button" id="calendarPrev" aria-label="Mes anterior">‹</button><h3 id="calendarMonthTitle" aria-live="polite"></h3><button type="button" id="calendarNext" aria-label="Mes siguiente">›</button></div>
 <div class="calendar-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
 <div id="calendarGrid" class="calendar-grid" role="group" aria-label="Días del mes"></div>
-<p class="mu calendar-key"><i aria-hidden="true"></i> Día con compras · Tocá un día para ver el detalle.</p>
+<p class="mu calendar-key"><i aria-hidden="true"></i> Día con gastos · Tocá un día para ver el detalle.</p>
 <p id="calendarCount" class="mu"></p></div>
-<details id="summaryCardAccordion" class="box"><summary><span>Compromisos de tarjetas</span><strong id="summaryCardBalance">Gs. 0</strong><span class="summary-chevron" aria-hidden="true">▸</span></summary><div class="summary-card-body"><p class="mu" id="summaryCardHint"></p><div id="summaryCommitments"></div><div class="acts"><button id="summaryOpenStatements" type="button">Ver extractos</button><button id="summaryOpenRefunds" type="button">Ver reintegros</button></div></div></details>
-<h2 class="fin-title">Cuentas de todas las compras</h2><p class="mu">Saldos de terceros de todos los períodos, independientes de los pagos de tarjetas y reintegros.</p><div id="finSummary" class="fin-grid"></div></section>
+<details id="summaryCardAccordion" class="box"><summary><span>Uso de tarjetas por entidad</span><span class="summary-chevron" aria-hidden="true">▸</span></summary><div class="summary-card-body"><p class="mu" id="summaryCardHint"></p><div id="summaryCommitments"></div><div class="acts"><button id="summaryOpenStatements" type="button">Ver extractos</button><button id="summaryOpenRefunds" type="button">Ver reintegros</button></div></div></details>
+<h2 class="fin-title">Cuentas de todos los gastos</h2><p class="mu">Saldos de terceros de todos los períodos, independientes de los pagos de tarjetas y reintegros.</p><div id="finSummary" class="fin-grid"></div></section>
 
 <section id="new" hidden>
 <form id="f" novalidate>
-<h2 id="ft">Nueva compra</h2>
+<h2 id="ft">Nuevo gasto</h2>
 <label for="fecha">Fecha</label><input type="date" id="fecha">
 <div class="chips" style="margin-top:8px"><button type="button" data-d="0">Hoy</button><button type="button" data-d="1">Ayer</button></div>
 <label for="local">Local</label><div class="local-field"><span class="local-category-icon" id="localIcon" aria-hidden="true">🏪</span><input id="local" autocomplete="off" placeholder="Nombre del comercio" aria-describedby="localCategoryDesc localCatalogHint"><button type="button" id="localPicker" aria-label="Mostrar locales registrados" aria-haspopup="dialog" aria-controls="localPickerDialog">▾</button><span id="localCategoryDesc" class="local-sr">Sin categoría</span></div><p class="mu" id="localCatalogHint" role="status"></p>
@@ -484,23 +507,23 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <div id="refundExpectedPanel" hidden><label for="refundExpected">Fecha prevista de reintegro (opcional)</label><input id="refundExpected" type="date"></div>
 <div id="refundActualPanel" hidden><div class="two"><div><label for="refundActual">Fecha real de acreditación</label><input id="refundActual" type="date"></div><div><label for="refundDestination">Destino del reintegro</label><select id="refundDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select></div></div><p id="refundFormHint" class="mu"></p></div>
 <div class="box" style="margin-top:14px">Costo final<strong id="neto">Gs. 0</strong><p class="mu">Precio después de descuento y reintegro, sin financiación.</p></div>
-<div id="directSharePanel" class="box"><label for="directShareLink">Vincular compra con</label><p class="form-legend" id="directShareLegend">Para compartir compras y sincronizar cuentas con otro usuario vinculado a la aplicación.</p><select id="directShareLink" aria-describedby="directShareLegend directShareHint"><option value="">Compra personal (sin compartir)</option></select>
+<div id="directSharePanel" class="box"><label for="directShareLink">Vincular gasto con</label><p class="form-legend" id="directShareLegend">Para compartir gastos y sincronizar cuentas con otro usuario vinculado a la aplicación.</p><select id="directShareLink" aria-describedby="directShareLegend directShareHint"><option value="">Gasto personal (sin compartir)</option></select>
 <p id="directShareHint" class="mu" role="status"></p><button type="button" id="directLinkManage">Administrar vinculaciones</button>
-<div id="directShareFields" hidden><label for="directShareKind">Qué compartir</label><select id="directShareKind"><option value="solo">Solo datos de la compra</option><option value="cobrar">Me debe reembolsar (por cobrar)</option><option value="pagar">Debo reembolsarle (por pagar)</option></select>
+<div id="directShareFields" hidden><label for="directShareKind">Qué compartir</label><select id="directShareKind"><option value="solo">Solo datos del gasto</option><option value="cobrar">Me debe reembolsar (por cobrar)</option><option value="pagar">Debo reembolsarle (por pagar)</option></select>
 <div id="directShareAmountFields" hidden><div class="two"><div><label for="directShareAmount">Importe acordado (Gs.)</label><input id="directShareAmount" type="number" min="1" max="1000000000000" step="1" aria-describedby="directAmountHint"><p class="mu" id="directAmountHint"></p><button type="button" class="credit-small" id="directUseFinal">Usar costo final</button></div><div><label for="directShareDue">Vencimiento</label><input id="directShareDue" type="date" aria-describedby="directDueHint"><p class="mu" id="directDueHint"></p><button type="button" class="credit-small" id="directUseDue">Usar fecha calculada</button></div></div><p class="mu">La otra persona debe aceptar la cuenta. No se generará una deuda privada duplicada.</p></div>
-<p class="mu">Solo se comparte local, fecha, monto y costo final; nunca tu entidad bancaria. Para agregar cuentas privadas a esta compra, dejá este selector en Compra personal y compartila después desde Historial.</p></div></div>
-<details id="accountAccordion"><summary><span class="account-summary-title"><span>Cuentas asociadas a la compra</span><small class="form-legend">Para registrar deudas privadas, incluso con personas que no utilizan la aplicación.</small></span><span id="accountSummary"></span></summary><div class="account-body"><div id="linkedAccounts"></div>
+<p class="mu">Solo se comparte local, fecha, monto y costo final; nunca tu entidad bancaria. Para agregar cuentas privadas a este gasto, dejá este selector en Gasto personal y compartilo después desde Historial.</p></div></div>
+<details id="accountAccordion"><summary><span class="account-summary-title"><span>Cuentas asociadas al gasto</span><small class="form-legend">Para registrar deudas privadas, incluso con personas que no utilizan la aplicación.</small></span><span id="accountSummary"></span></summary><div class="account-body"><div id="linkedAccounts"></div>
 <label for="accountMode">Nuevas cuentas</label><select id="accountMode"><option value="propia">Sin nuevas cuentas</option><option value="cobrar">Por cobrar (me deben reembolsar)</option><option value="pagar">Por pagar (debo reembolsar o pagar)</option></select>
 <div id="accountDrafts"></div><datalist id="personOptions"></datalist>
 <div class="acts"><button type="button" id="addCobrar" hidden>+ Otro cobro</button><button type="button" id="addPagar" hidden>+ Otro pago</button></div>
 <p id="accountHelp" class="mu" hidden>Ingresá el importe acordado con cada persona. Podés registrar hasta 5 cuentas nuevas por guardado.</p></div></details>
-<div class="acts"><button type="button" id="limpiar">Cancelar</button><button class="pri" id="save" disabled>Compra</button></div>
+<div class="acts"><button type="button" id="limpiar">Cancelar</button><button class="pri" id="save" disabled>Gasto</button></div>
 </form>
 </section>
 
 <section id="his" hidden>
-<h2>Historial de compras</h2>
-<div id="visibilityFilterPanel" hidden><label for="visibilityFilter">Estado de la compra</label><select id="visibilityFilter"><option value="active">Activas</option><option value="hidden">Ocultas</option><option value="all">Todas</option></select></div>
+<h2>Historial de gastos</h2>
+<div id="visibilityFilterPanel" hidden><label for="visibilityFilter">Estado del gasto</label><select id="visibilityFilter"><option value="active">Activos</option><option value="hidden">Ocultos</option><option value="all">Todos</option></select></div>
 <input id="q" type="search" placeholder="Buscar local" aria-label="Buscar local">
 <div class="two" style="margin:8px 0"><input type="date" id="desde" aria-label="Desde"><input type="date" id="hasta" aria-label="Hasta">
 <select id="fp" aria-label="Filtrar por modo de pago"></select><select id="fb" aria-label="Filtrar por entidad"></select></div>
@@ -513,20 +536,20 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 </section>
 <section id="loc" hidden>
 <h2>Locales</h2>
-<form id="lf" class="box" novalidate><h2 id="lt">Nuevo local</h2><p class="mu" id="catalogNotice">Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.</p>
+<form id="lf" class="box" novalidate><h2 id="lt">Nuevo local</h2><p class="mu" id="catalogNotice">Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y los gastos son privados.</p>
 <label for="lname">Nombre</label><input id="lname" autocomplete="off"><label for="lcat">Categoría</label><select id="lcat"></select><div class="category-tools"><button type="button" id="categoryManage" hidden>Administrar categorías</button><span id="categoryConnection" class="mu" role="status" hidden></span><button type="button" id="categoryRetry" hidden>Reintentar categorías</button></div>
 <div class="acts"><button type="button" id="lclean">Limpiar</button><button id="lsave">Guardar local</button></div></form>
-<p id="catalogStatus" class="mu" role="status">Conectando catálogo compartido…</p><button id="catalogRetry" type="button" hidden>Reintentar catálogo</button><label for="mes2">Comprado en el mes</label><input type="month" id="mes2">
+<p id="catalogStatus" class="mu" role="status">Conectando catálogo compartido…</p><button id="catalogRetry" type="button" hidden>Reintentar catálogo</button><label for="mes2">Gastado en el mes</label><input type="month" id="mes2">
 <select id="fc" aria-label="Filtrar por categoría" style="margin:8px 0"></select><div id="llist"></div>
 </section>
 <section id="cobrar" hidden><h2>Cuentas por cobrar</h2><div id="cobrarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="cobrarQ">Persona o comercio</label><input id="cobrarQ" type="search" placeholder="Buscar"></div><div><label for="cobrarState">Estado</label><select id="cobrarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="cobrarFrom">Vencimiento desde</label><input type="date" id="cobrarFrom"></div><div><label for="cobrarTo">Vencimiento hasta</label><input type="date" id="cobrarTo"></div></div><p id="cobrarCount" class="mu"></p><div id="cobrarList"></div></section><section id="pagar" hidden><h2>Cuentas por pagar</h2><div id="pagarTotals" class="fin-grid"></div><div class="fin-filter"><div><label for="pagarQ">Persona o comercio</label><input id="pagarQ" type="search" placeholder="Buscar"></div><div><label for="pagarState">Estado</label><select id="pagarState"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencido</option><option>Cancelado</option><option>Anulada</option></select></div><div><label for="pagarFrom">Vencimiento desde</label><input type="date" id="pagarFrom"></div><div><label for="pagarTo">Vencimiento hasta</label><input type="date" id="pagarTo"></div></div><p id="pagarCount" class="mu"></p><div id="pagarList"></div></section><section id="personas" hidden>
-<h2>Personas</h2><div id="myProfile" class="box"><h2>Mi perfil</h2><b id="myName">Nombre no registrado</b><p id="myNameStatus" class="mu" role="status"></p><button type="button" id="editMyName" disabled>Editar mi nombre</button></div><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Las compras de otros usuarios se pueden consultar, ocultar y restaurar; las cuentas son de solo consulta. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="visibilityMigrationPanel"><p id="visibilityMigrationStatus" class="mu" role="status">Verificación de compras anteriores pendiente.</p><button type="button" id="visibilityMigrate">Verificar compras anteriores</button></div><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
+<h2>Personas</h2><div id="myProfile" class="box"><h2>Mi perfil</h2><b id="myName">Nombre no registrado</b><p id="myNameStatus" class="mu" role="status"></p><button type="button" id="editMyName" disabled>Editar mi nombre</button></div><div id="adminDirectory" class="box" hidden><h2>Administración de usuarios</h2><p class="mu">Directorio privado del administrador. Los gastos de otros usuarios se pueden consultar, ocultar y restaurar; las cuentas son de solo consulta. Los bloqueos conservan los datos.</p><label for="adminSearch">Buscar usuario</label><input id="adminSearch" type="search" placeholder="Nombre o correo"><p id="adminStatus" class="mu" role="status"></p><div id="visibilityMigrationPanel"><p id="visibilityMigrationStatus" class="mu" role="status">Verificación de gastos anteriores pendiente.</p><button type="button" id="visibilityMigrate">Verificar gastos anteriores</button></div><div id="adminUsers"></div></div><form id="personForm" class="box"><h2 id="personTitle">Nueva persona</h2><label for="personName">Nombre o razón social</label><input id="personName" required maxlength="150" autocomplete="off"><label for="personLink">Usuario vinculado (opcional)</label><select id="personLink"><option value="">Sin vincular</option></select><p class="mu">La vinculación identifica al usuario; no convierte cuentas privadas automáticamente.</p><div class="acts"><button type="button" id="personClear">Limpiar</button><button id="personSave">Guardar persona</button></div></form><label for="personSearch">Buscar persona</label><input id="personSearch" type="search"><div id="personList" style="margin-top:10px"></div></section>
 <section id="vinculados" hidden><h2>Usuarios vinculados</h2><p class="mu">Solo se comparte lo que autorices de forma individual. Tu historial privado no se comparte.</p><p id="shareConnection" class="mu"></p>
 <form id="inviteForm" class="box"><h2>Invitar usuario</h2><label for="inviteEmail">Correo de Google del otro usuario</label><input id="inviteEmail" type="email" maxlength="254" required autocomplete="off"><div class="acts"><button id="inviteSave">Enviar solicitud</button></div><p class="mu">La invitación aparecerá en Usuarios vinculados del destinatario al iniciar sesión con ese correo.</p></form>
 <h2 class="fin-title">Solicitudes recibidas</h2><div id="inviteReceived"></div><h2 class="fin-title">Mis solicitudes</h2><div id="inviteSent"></div><h2 class="fin-title">Vinculaciones</h2><div id="linksList"></div></section>
-<section id="compartidas" hidden><h2>Compras compartidas</h2><p id="shareConnection2" class="mu"></p><div class="acts"><button id="shareNew" type="button">+ Compartir una compra</button></div><p class="mu">Las compras compartidas son copias de los datos básicos en el momento de compartir. Las cuentas y movimientos acordados se sincronizan entre los dos usuarios.</p><h2 class="fin-title">Solicitudes y cuentas compartidas</h2><div id="sharedAccountList"></div><h2 class="fin-title">Compras visibles para ambos</h2><div id="sharedPurchaseList"></div></section>
+<section id="compartidas" hidden><h2>Gastos compartidos</h2><p id="shareConnection2" class="mu"></p><div class="acts"><button id="shareNew" type="button">+ Compartir un gasto</button></div><p class="mu">Los gastos compartidos son copias de los datos básicos en el momento de compartir. Las cuentas y movimientos acordados se sincronizan entre los dos usuarios.</p><h2 class="fin-title">Solicitudes y cuentas compartidas</h2><div id="sharedAccountList"></div><h2 class="fin-title">Gastos visibles para ambos</h2><div id="sharedPurchaseList"></div></section>
 <section id="tarjetas" hidden>
-<div class="credit-settings-title"><h2>Mis tarjetas de crédito</h2><button id="creditBack" type="button">Volver a compra</button></div>
+<div class="credit-settings-title"><h2>Mis tarjetas de crédito</h2><button id="creditBack" type="button">Volver al gasto</button></div>
 <p class="mu">Configuración privada. No ingreses números de tarjeta, códigos de seguridad ni credenciales. Los días habituales son estimaciones; registrá fechas específicas cuando conozcas el calendario real.</p>
 <p id="creditStatus" class="mu" role="status">Sincronizando configuración privada…</p><button type="button" id="creditRetry" hidden>Reintentar sincronización</button>
 <form id="creditForm" class="box" novalidate><h2 id="creditFormTitle">Nueva tarjeta</h2><label for="creditName">Nombre identificativo</label><input id="creditName" maxlength="80" placeholder="Ej. Visa personal" autocomplete="off" required><label for="creditBankBtn">Entidad bancaria</label><button type="button" id="creditBankBtn" class="bk picker-button" aria-haspopup="dialog" aria-controls="creditBankDialog"></button><input id="creditBank" type="hidden"><div id="creditBankOtherPanel" hidden><label for="creditBankOther">Nombre de otra entidad</label><input id="creditBankOther" maxlength="100" autocomplete="off" placeholder="Escribir nombre de la entidad"></div><div class="two"><div><label for="creditCloseDay">Día habitual de cierre</label><input id="creditCloseDay" type="number" min="1" max="31" step="1" required></div><div><label for="creditDueDay">Día habitual de vencimiento</label><input id="creditDueDay" type="number" min="1" max="31" step="1" required></div></div><p class="mu">Cuando un mes no tenga ese día, se usa su último día. Si el vencimiento no es posterior al cierre, se pasa al siguiente mes.</p><p id="creditFormError" role="alert" class="bad"></p><div class="acts"><button type="button" id="creditCardClear">Cancelar</button><button id="creditSave" disabled>Guardar tarjeta</button></div></form>
@@ -548,14 +571,14 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <div id="categoryPreview" class="category-preview"></div><p class="mu">El nombre se conserva para no modificar el historial de los locales. Podés cambiar el icono y color o desactivar la categoría.</p>
 <p id="categoryError" class="bad" role="alert" hidden></p><div class="acts"><button id="categoryCancelEdit" type="button">Cancelar edición</button><button id="categorySave" class="pri" type="submit">Agregar categoría</button></div></form>
 <label for="categorySearch">Buscar categoría</label><input id="categorySearch" type="search" placeholder="Nombre de la categoría"><div id="categoryAdminList" class="category-admin-list"></div></dialog>
-<dialog id="calendarDayDialog" class="fin-dialog" aria-labelledby="calendarDayTitle"><h2 id="calendarDayTitle">Compras del día</h2><p id="calendarDayCount" class="mu"></p><div id="calendarDayTotal" class="calendar-total"></div><div id="calendarDayPurchases"></div><div class="acts"><button type="button" id="calendarDayClose" class="pri">Cerrar</button></div></dialog>
-<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.2.0</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
+<dialog id="calendarDayDialog" class="fin-dialog" aria-labelledby="calendarDayTitle"><h2 id="calendarDayTitle">Gastos del día</h2><p id="calendarDayCount" class="mu"></p><div id="calendarDayTotal" class="calendar-total"></div><div id="calendarDayPurchases"></div><div class="acts"><button type="button" id="calendarDayClose" class="pri">Cerrar</button></div></dialog>
+<dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.3.0</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
 <dialog id="statementDialog" class="fin-dialog" aria-labelledby="statementTitle"><h2 id="statementTitle">Conciliar extracto</h2><form id="statementForm" novalidate><label for="statementFormCard">Tarjeta</label><select id="statementFormCard"></select><label for="statementFormMonth">Mes de cierre</label><input id="statementFormMonth" type="month" min="2000-01" max="2199-12"><div class="two"><div><label for="statementClose">Fecha de cierre</label><input id="statementClose" type="date"></div><div><label for="statementDue">Vencimiento</label><input id="statementDue" type="date"></div></div><label for="statementReal">Importe real del extracto (Gs.)</label><input id="statementReal" type="number" min="0" max="1000000000000" step="1" inputmode="numeric"><p id="statementFormHint" class="mu"></p><p id="statementFormError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementFormClose" type="button">Cancelar</button><button id="statementFormSave" class="pri">Guardar conciliación</button></div></form></dialog>
 <dialog id="statementPaymentDialog" class="fin-dialog" aria-labelledby="statementPayTitle"><h2 id="statementPayTitle">Registrar pago de tarjeta</h2><p id="statementPayHint" class="mu"></p><form id="statementPayForm" novalidate><div class="two"><div><label for="statementPayDate">Fecha del pago</label><input id="statementPayDate" type="date"></div><div><label for="statementPayAmount">Monto (Gs.)</label><input id="statementPayAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric"></div></div><label for="statementPayBank">Banco de origen</label><select id="statementPayBank"></select><div id="statementPayOtherPanel" hidden><label for="statementPayOther">Otra entidad</label><input id="statementPayOther" maxlength="100"></div><label for="statementPayReceipt">Número de comprobante</label><input id="statementPayReceipt" maxlength="100" autocomplete="off"><p class="mu">Registra un pago ya realizado. No efectúa transferencias ni modifica cuentas compartidas.</p><p id="statementPayError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementPayClose" type="button">Cancelar</button><button id="statementPaySave" class="pri">Registrar pago</button></div></form></dialog>
 <dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
 <dialog id="nameDialog" class="fin-dialog" aria-labelledby="nameDialogTitle"><h2 id="nameDialogTitle">Editar nombre</h2><p id="nameDialogEmail" class="mu"></p><form id="nameForm"><label for="customName">Nombre de presentación</label><input id="customName" maxlength="150" required autocomplete="name"><p id="nameError" class="bad" role="alert" hidden></p><div class="acts"><button type="button" id="nameCancel">Cancelar</button><button id="nameSave" type="submit">Guardar nombre</button></div></form></dialog>
-<dialog id="adminInspect" class="fin-dialog"><h2 id="adminInspectTitle">Compras y cuentas del usuario</h2><p id="adminInspectStatus" class="mu" role="status"></p><div id="adminInspectBody"></div><div class="acts"><button id="adminInspectClose" type="button">Cerrar</button></div></dialog>
-<dialog id="shareDialog" class="fin-dialog"><h2>Compartir compra</h2><form id="shareForm"><p id="shareError" class="bad" role="alert" hidden></p><label for="sharePurchase">Elegir mi compra</label><select id="sharePurchase" required></select><label for="shareLink">Usuario vinculado</label><select id="shareLink" required></select><label for="shareKind">Qué compartir</label><select id="shareKind"><option value="solo">Solo datos básicos de compra</option><option value="cobrar">Compra y cuenta por cobrar</option><option value="pagar">Compra y cuenta por pagar</option></select><div id="shareAmountFields" hidden><label for="shareAmount">Importe acordado (Gs.)</label><input id="shareAmount" type="number" min="1" max="1000000000000" step="1" aria-describedby="historyAmountHint"><p class="mu" id="historyAmountHint"></p><button type="button" id="historyUseFinal" class="credit-small">Usar costo final</button><label for="shareDue">Vencimiento</label><input id="shareDue" type="date" aria-describedby="historyDueHint"><p class="mu" id="historyDueHint"></p><button type="button" id="historyUseDue" class="credit-small">Usar fecha calculada</button><p class="mu">La otra persona deberá aceptar esta cuenta. No se crea ni modifica ninguna cuenta privada existente.</p></div><p class="mu">Se compartirán el comercio, fecha, monto y costo final; no tu entidad bancaria ni otras compras.</p><div class="acts"><button id="shareClose" type="button">Cancelar</button><button id="shareSave">Compartir</button></div></form></dialog>
+<dialog id="adminInspect" class="fin-dialog"><h2 id="adminInspectTitle">Gastos y cuentas del usuario</h2><p id="adminInspectStatus" class="mu" role="status"></p><div id="adminInspectBody"></div><div class="acts"><button id="adminInspectClose" type="button">Cerrar</button></div></dialog>
+<dialog id="shareDialog" class="fin-dialog"><h2>Compartir gasto</h2><form id="shareForm"><p id="shareError" class="bad" role="alert" hidden></p><label for="sharePurchase">Elegir mi gasto</label><select id="sharePurchase" required></select><label for="shareLink">Usuario vinculado</label><select id="shareLink" required></select><label for="shareKind">Qué compartir</label><select id="shareKind"><option value="solo">Solo datos básicos de gasto</option><option value="cobrar">Gasto y cuenta por cobrar</option><option value="pagar">Gasto y cuenta por pagar</option></select><div id="shareAmountFields" hidden><label for="shareAmount">Importe acordado (Gs.)</label><input id="shareAmount" type="number" min="1" max="1000000000000" step="1" aria-describedby="historyAmountHint"><p class="mu" id="historyAmountHint"></p><button type="button" id="historyUseFinal" class="credit-small">Usar costo final</button><label for="shareDue">Vencimiento</label><input id="shareDue" type="date" aria-describedby="historyDueHint"><p class="mu" id="historyDueHint"></p><button type="button" id="historyUseDue" class="credit-small">Usar fecha calculada</button><p class="mu">La otra persona deberá aceptar esta cuenta. No se crea ni modifica ninguna cuenta privada existente.</p></div><p class="mu">Se compartirán el comercio, fecha, monto y costo final; no tu entidad bancaria ni otros gastos.</p><div class="acts"><button id="shareClose" type="button">Cancelar</button><button id="shareSave">Compartir</button></div></form></dialog>
 <dialog id="sharedMoveDialog" class="fin-dialog" aria-labelledby="sharedMoveTitle"><h2 id="sharedMoveTitle">Registrar pago</h2><p id="sharedMoveDetail" class="mu"></p><form id="sharedMoveForm" novalidate><p id="sharedMoveError" class="bad" role="alert" hidden></p><div class="two"><div><label for="sharedMoveDate">Fecha del pago</label><input id="sharedMoveDate" type="date" required></div><div><label for="sharedMoveAmount">Monto (Gs.)</label><input id="sharedMoveAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric" required></div></div><label for="sharedMoveMethod">Medio de pago</label><select id="sharedMoveMethod" required></select><div id="sharedMoveBankPanel"><label for="sharedMoveBankBtn">Entidad bancaria de origen</label><button type="button" id="sharedMoveBankBtn" class="picker-button" aria-haspopup="dialog" aria-controls="sharedMoveBankDialog"></button><input id="sharedMoveBank" type="hidden"><div id="sharedMoveBankOtherPanel" hidden><label for="sharedMoveBankOther">Nombre de la entidad</label><input id="sharedMoveBankOther" maxlength="100" autocomplete="off"></div></div><label id="sharedMoveReceiptLabel" for="sharedMoveReceipt">Número de comprobante</label><input id="sharedMoveReceipt" maxlength="100" placeholder="Ej. 000125489" autocomplete="off" aria-describedby="sharedMoveReceiptHint"><p id="sharedMoveReceiptHint" class="mu">Solo número o referencia del comprobante. No ingreses datos de tarjetas, cuentas bancarias ni credenciales.</p><label for="sharedMoveNote">Observación (opcional)</label><textarea id="sharedMoveNote" maxlength="400" rows="2"></textarea><p class="mu">El registro se comparte con la otra persona. El saldo se actualizará únicamente cuando confirme el movimiento.</p><div class="acts"><button id="sharedMoveClose" type="button">Cancelar</button><button id="sharedMoveSave">Registrar pago</button></div></form></dialog>
 <dialog id="sharedMoveBankDialog" aria-labelledby="sharedMoveBankTitle"><h2 id="sharedMoveBankTitle">Elegir entidad de origen</h2><p id="sharedMoveBankStatus" class="mu dialog-status" role="status"></p><div id="sharedMoveBankGrid" class="bgrid"></div><div class="acts"><button type="button" id="sharedMoveBankRetry" hidden>Reintentar catálogo</button><button type="button" id="sharedMoveBankClose">Cerrar</button></div></dialog>
 <dialog id="financeDialog" class="fin-dialog"><h2 id="financeTitle"></h2><div id="financeDetail" class="mu"></div><p id="financeError" class="bad" role="alert" hidden></p><form id="financeForm"><label for="finAmount">Importe (Gs.)</label><input id="finAmount" type="number" min="1" max="1000000000000" step="1" required><label for="finDate" id="finDateLabel">Fecha</label><input id="finDate" type="date" required><div id="moveFields"><label for="finMethod">Medio de pago</label><select id="finMethod"></select><label for="finNote">Observación</label><textarea id="finNote" maxlength="400" rows="2"></textarea></div><div class="acts"><button type="button" id="financeClose">Cerrar</button><button id="financeSave">Guardar</button></div></form><div class="acts"><button type="button" id="historyClose" >Cerrar historial</button></div><h2 class="fin-title">Historial de movimientos</h2><div id="finHistory"></div></dialog>
@@ -563,7 +586,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <dialog id="idleWarning" aria-labelledby="idleWarningTitle" aria-describedby="idleWarningText"><h2 id="idleWarningTitle">Tu sesión está por finalizar</h2><p id="idleWarningText">Por seguridad, se cerrará automáticamente si no registrás actividad. Los datos guardados se conservan; los formularios sin guardar se perderán.</p><div class="idle-countdown" aria-live="off"><strong id="idleSeconds">60</strong><span> segundos para cerrar la sesión</span></div><div class="acts"><button type="button" class="pri" id="idleContinue">Continuar sesión</button></div></dialog>
 <dialog id="localPickerDialog" aria-labelledby="localPickerTitle"><h2 id="localPickerTitle">Elegir local</h2><label for="localSearch">Buscar por nombre o categoría</label><input type="search" id="localSearch" placeholder="Buscar local" autocomplete="off"><p id="localPickerStatus" class="mu dialog-status" role="status"></p><div id="localPickerList" class="picker-list"></div><div class="acts"><button type="button" id="localPickerRetry" hidden>Reintentar catálogo</button><button type="button" id="localPickerClose">Cerrar</button></div></dialog>
 <dialog id="pdg" aria-labelledby="paymentTitle"><h2 id="paymentTitle">Elegir modo de pago</h2><div id="pago" class="bgrid"></div><div class="acts"><button type="button" id="pagoClose">Cerrar</button></div></dialog>
-<dialog id="bdlg" aria-labelledby="bt"><h2 id="bt">Elegir entidad bancaria</h2><div id="bankSelectPanel"><p id="bankStatus" class="mu dialog-status" role="status"></p><div id="bg" class="bgrid"></div></div><div id="bankAdminPanel" hidden><p class="mu">Los cambios se aplican a todos los usuarios. El nombre registrado en las compras anteriores se conserva.</p><p id="bankAdminStatus" class="mu" role="status"></p><button id="bankNew" type="button" style="width:100%">+ Nueva entidad</button><div id="bankAdminList"></div><form id="bankForm" class="box" hidden><h2 id="bankFormTitle">Nueva entidad</h2><label for="bankName">Nombre</label><input id="bankName" maxlength="100" required autocomplete="off"><label for="bankActive">Estado</label><select id="bankActive"><option value="true">Activa</option><option value="false">Inactiva</option></select><label for="bankLogo">Logo (opcional)</label><input id="bankLogo" type="file" accept="image/*"><div id="bankLogoPreview" class="mu"></div><button id="bankRemoveLogo" type="button">Quitar logo compartido</button><p id="bankFormStatus" class="mu" role="status"></p><div class="acts"><button id="bankCancel" type="button">Cancelar</button><button id="bankSave" type="submit">Guardar entidad</button></div></form></div><div class="acts"><button type="button" id="bankRetry" hidden>Reintentar catálogo</button><button type="button" id="bmode" hidden>Administrar entidades</button><button type="button" id="bclose">Cerrar</button></div></dialog>
+<dialog id="bdlg" aria-labelledby="bt"><h2 id="bt">Elegir entidad bancaria</h2><div id="bankSelectPanel"><p id="bankStatus" class="mu dialog-status" role="status"></p><div id="bg" class="bgrid"></div></div><div id="bankAdminPanel" hidden><p class="mu">Los cambios se aplican a todos los usuarios. El nombre registrado en los gastos anteriores se conserva.</p><p id="bankAdminStatus" class="mu" role="status"></p><button id="bankNew" type="button" style="width:100%">+ Nueva entidad</button><div id="bankAdminList"></div><form id="bankForm" class="box" hidden><h2 id="bankFormTitle">Nueva entidad</h2><label for="bankName">Nombre</label><input id="bankName" maxlength="100" required autocomplete="off"><label for="bankActive">Estado</label><select id="bankActive"><option value="true">Activa</option><option value="false">Inactiva</option></select><label for="bankLogo">Logo (opcional)</label><input id="bankLogo" type="file" accept="image/*"><div id="bankLogoPreview" class="mu"></div><button id="bankRemoveLogo" type="button">Quitar logo compartido</button><p id="bankFormStatus" class="mu" role="status"></p><div class="acts"><button id="bankCancel" type="button">Cancelar</button><button id="bankSave" type="submit">Guardar entidad</button></div></form></div><div class="acts"><button type="button" id="bankRetry" hidden>Reintentar catálogo</button><button type="button" id="bmode" hidden>Administrar entidades</button><button type="button" id="bclose">Cerrar</button></div></dialog>
 <dialog id="creditBankDialog" aria-labelledby="creditBankTitle"><h2 id="creditBankTitle">Elegir entidad bancaria</h2><p id="creditBankStatus" class="mu dialog-status" role="status"></p><div id="creditBankGrid" class="bgrid"></div><div class="acts"><button type="button" id="creditBankRetry" hidden>Reintentar catálogo</button><button type="button" id="creditBankClose">Cerrar</button></div></dialog>
 <dialog id="dlg"><p id="dq"></p><div class="acts"><button id="no">Cancelar</button><button id="si" class="bad">Eliminar</button></div></dialog>
 <script>
@@ -576,7 +599,7 @@ const purchaseHidden=c=>c?.oculta===true;
 const activePurchases=()=>data.filter(c=>!purchaseHidden(c));
 let visibilityBusy=false,visibilityMigrationBusy=false,visibilityMigrationDone=false;
 function visibilityDate(v){try{return v?.toDate().toLocaleString('es-PY')||''}catch{return ''}}
-function visibilityLabel(c){return purchaseHidden(c)?'Oculta'+(c.visibilidadEn?' · '+visibilityDate(c.visibilidadEn):''):'Activa'}
+function visibilityLabel(c){return purchaseHidden(c)?'Oculto'+(c.visibilidadEn?' · '+visibilityDate(c.visibilidadEn):''):'Activo'}
 const gs=n=>'Gs. '+Math.round(n).toLocaleString('es-PY');
 const num=id=>Number($(id).value.replace(/\D/g,''))||0;
 const dia=(k=0)=>{const d=new Date();d.setDate(d.getDate()-k);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -599,17 +622,17 @@ $('menuToggle').addEventListener('click',()=>setMenuOpen($('menuToggle').getAttr
 document.addEventListener('pointerdown',e=>{if($('menuToggle').getAttribute('aria-expanded')==='true'&&!$('appNav').contains(e.target)&&!$('menuToggle').contains(e.target))setMenuOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menuToggle').getAttribute('aria-expanded')==='true'){e.preventDefault();setMenuOpen(false,true)}});
 mobileMenuMedia.addEventListener('change',()=>setMenuOpen(false));
-const pageTitles={res:'Resumen',new:'Nueva compra',his:'Historial de compras',loc:'Locales',cobrar:'Cuentas por cobrar',pagar:'Cuentas por pagar',personas:'Personas',vinculados:'Usuarios vinculados',compartidas:'Compras compartidas',tarjetas:'Mis tarjetas de crédito',extractos:'Extractos de tarjetas',reintegros:'Reintegros'};
+const pageTitles={res:'Resumen',new:'Nuevo gasto',his:'Historial de gastos',loc:'Locales',cobrar:'Cuentas por cobrar',pagar:'Cuentas por pagar',personas:'Personas',vinculados:'Usuarios vinculados',compartidas:'Gastos compartidos',tarjetas:'Mis tarjetas de crédito',extractos:'Extractos de tarjetas',reintegros:'Reintegros'};
 let currentView='new',homeChosen=false;
 function syncViewHeader(){
  const visible=!$('appMain').hidden;
- const title=visible?(currentView==='new'&&edit?'Editar compra':pageTitles[currentView]):'Mohenda';
+ const title=visible?(currentView==='new'&&edit?'Editar gasto':pageTitles[currentView]):'Mohenda';
  $('pageTitle').textContent='Mohenda';document.title=visible?title+' · Mohenda':'Mohenda';
  $('who').hidden=!visible;$('newPurchaseFab').hidden=!visible||currentView==='new';
 }
 function chooseInitialHome(){if(homeChosen)return;homeChosen=true;go(activePurchases().length?'res':'new')}
 function go(v){if(!Object.hasOwn(pageTitles,v))return;currentView=v;for(const name of Object.keys(pageTitles))$(name).hidden=name!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));setMenuOpen(false,$('appNav').contains(document.activeElement));syncViewHeader();scrollTo(0,0)}
-$('newPurchaseFab').onclick=()=>{if($('appMain').hidden)return;if(purchaseSaving)return msg('Esperá a que termine el guardado.','warn');if(edit){if(!confirm('¿Descartar la edición actual y registrar una nueva compra?'))return;reset()}go('new');$('local').focus({preventScroll:true})};
+$('newPurchaseFab').onclick=()=>{if($('appMain').hidden)return;if(purchaseSaving)return msg('Esperá a que termine el guardado.','warn');if(edit){if(!confirm('¿Descartar la edición actual y registrar un nuevo gasto?'))return;reset()}go('new');$('local').focus({preventScroll:true})};
 let logos={},bankCatalog=[],bankReady=false,bankError=false,bankSeeded=false,bankSeeding=false,bankSeedFailed=false,bankRun=0,bankOff=null,bankManage=false,bankEditing=null,bankLogoDraft='',bankBusy=false,bankFormSeq=0;
 const PAYMENT_ICONS={'Efectivo':'💵','Débito':'💳','Crédito':'💳','QR':'▦','Transferencia':'↔','Billetera':'👛'};
 const bankCollection='entidadesCompartidas';
@@ -679,7 +702,7 @@ function renderBankAdmin(){
  $('bankAdminStatus').textContent=bankReady?(bankSeedFailed?'Catálogo disponible; podés reintentar la carga inicial.':'Catálogo compartido · '+bankRecords().length+' entidades'):'Esperá la sincronización para administrar.';
  $('bankNew').disabled=!bankReady||bankBusy||!cloudReady;$('bankSave').disabled=!bankReady||bankBusy||!cloudReady;
  $('bankAdminList').replaceChildren(...bankRecords().map(r=>{const b=el('div',null,'box'),row=el('div',null,'bank-admin-row'),mark=el('span',null,'bk'),name=el('div',null,'bank-name');mark.append(face(r.nombre));name.append(el('b',r.nombre),el('div',r.activo?'Activa':'Inactiva',r.activo?'ok':'mu'));row.append(mark,name);b.append(row);
- const a=el('div',null,'acts'),editButton=btn('Editar',()=>openBankForm(r)),toggle=btn(r.activo?'Desactivar':'Reactivar',async()=>{if(!confirm((r.activo?'¿Desactivar ':'¿Reactivar ')+r.nombre+' para todos los usuarios? Las compras históricas se conservan.'))return;const token=epoch;let message='';try{const pending=writeBank({...r,activo:!r.activo},r);bankBusy=true;renderBankAdmin();await pending;message='Estado de entidad actualizado.'}catch(e){message=e.message||'No se pudo guardar'}finally{if(token===epoch){bankBusy=false;if(bankManage){renderBankAdmin();$('bankAdminStatus').textContent=message}}}});editButton.disabled=toggle.disabled=!bankReady||bankBusy||!cloudReady;a.append(editButton,toggle);b.append(a);return b
+ const a=el('div',null,'acts'),editButton=btn('Editar',()=>openBankForm(r)),toggle=btn(r.activo?'Desactivar':'Reactivar',async()=>{if(!confirm((r.activo?'¿Desactivar ':'¿Reactivar ')+r.nombre+' para todos los usuarios? Los gastos históricos se conservan.'))return;const token=epoch;let message='';try{const pending=writeBank({...r,activo:!r.activo},r);bankBusy=true;renderBankAdmin();await pending;message='Estado de entidad actualizado.'}catch(e){message=e.message||'No se pudo guardar'}finally{if(token===epoch){bankBusy=false;if(bankManage){renderBankAdmin();$('bankAdminStatus').textContent=message}}}});editButton.disabled=toggle.disabled=!bankReady||bankBusy||!cloudReady;a.append(editButton,toggle);b.append(a);return b
  }));
 }
 function renderBankLogo(){const p=$('bankLogoPreview');p.replaceChildren();if(bankLogoDraft)p.append(bankIcon('',bankLogoDraft),el('span','Logo compartido'));else p.append(el('span','Sin logo compartido'));$('bankRemoveLogo').disabled=!bankLogoDraft||bankBusy}
@@ -695,7 +718,7 @@ const ver=v=>v.toLocaleString('es-PY',{maximumFractionDigits:2})+'%';
 const deriva=(v,b)=>b?+(v*100/b).toFixed(4):0;
 function montos(){const m=num('monto'),d=Math.round(m*pct('desc')/100);return[d,Math.round((m-d)*pct('rein')/100)]}
 function calc(){const[d,r]=montos(),n=num('monto')-d-r;$('dg').textContent=gs(d);$('rg').textContent=gs(r);$('neto').textContent=gs(n);$('neto').className=n<0?'bad':'';$('reinState').hidden=!(r>0);syncDirectInputs();syncStageFields()}
-function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions('');setPago('');$('ft').textContent='Nueva compra';calc();showLocalIcon();resetDrafts();resetDirectShare();resetCreditPurchase();syncViewHeader()}
+function reset(){edit=null;$('f').reset();$('fecha').value=dia();syncBankOptions('');setPago('');$('ft').textContent='Nuevo gasto';calc();showLocalIcon();resetDrafts();resetDirectShare();resetCreditPurchase();syncViewHeader()}
 
 async function persist(id,c){await saveCloud('compras',id,c)}
 
@@ -773,7 +796,7 @@ function renderCategoryAdmin(){
  const matches=records.filter(v=>normalizeCategory(v.nombre).includes(q));
  $('categoryAdminList').replaceChildren(...(matches.length?matches.map(v=>{
   const row=el('div',null,'category-admin-item'),head=el('div',null,'row'),name=el('span',null,'category-admin-name'),dot=el('span',null,'category-dot');dot.style.backgroundColor=v.color;name.append(el('span',v.icono),dot,el('b',v.nombre));head.append(name,el('span',v.activo?'Activa':'Inactiva',v.activo?'ok':'mu'));
-  const actions=el('div',null,'acts'),editButton=btn('Editar',()=>{resetCategoryForm(v);renderCategoryAdmin();$('categoryForm').scrollIntoView({block:'start'})}),toggle=btn(v.activo?'Desactivar':'Reactivar',()=>{if(v.activo&&!confirm('¿Desactivar '+v.nombre+'? Los locales y compras anteriores conservarán esta categoría.'))return;void changeCategoryState(v)},v.activo?'bad':'');
+  const actions=el('div',null,'acts'),editButton=btn('Editar',()=>{resetCategoryForm(v);renderCategoryAdmin();$('categoryForm').scrollIntoView({block:'start'})}),toggle=btn(v.activo?'Desactivar':'Reactivar',()=>{if(v.activo&&!confirm('¿Desactivar '+v.nombre+'? Los locales y gastos anteriores conservarán esta categoría.'))return;void changeCategoryState(v)},v.activo?'bad':'');
   editButton.disabled=!ready;toggle.disabled=!ready||v.nombre===fallbackCategory;actions.append(editButton,toggle);row.append(head,actions);return row;
  }):[el('p','No hay categorías con esa búsqueda.','mu')]));
 }
@@ -834,7 +857,7 @@ function renderLocalPicker(){
  $('localPickerRetry').hidden=!catalogReadError&&!catalogOwnerError&&!catalogMigrationFailed;
  $('localPickerList').replaceChildren(...(items.length?items.map(r=>{const b=btn('',()=>{$('local').value=r.nombre;showLocalIcon();$('localPickerDialog').close();$('monto').focus()});const icon=el('span',categoryIcon(r.cat),'local-pick-icon');icon.setAttribute('aria-hidden','true');const title=el('span');title.append(el('b',r.nombre),el('div',r.cat+(r.shared?'':' · Solo tus registros'),'mu'));b.append(icon,title);return b}):[el('p','No hay locales con esta búsqueda. Podés ingresar el nombre manualmente.','mu')]));
 }
-function lreset(){led=null;$('lf').reset();refreshCategoryChoices();$('lt').textContent='Nuevo local';$('catalogNotice').textContent='Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y las compras son privados.'}
+function lreset(){led=null;$('lf').reset();refreshCategoryChoices();$('lt').textContent='Nuevo local';$('catalogNotice').textContent='Los nombres y categorías de los locales se comparten con los usuarios de la aplicación. Los importes y los gastos son privados.'}
 const localOpenCats=new Set();
 let lastLocalFilter='';
 function resetLocalAccordion(){
@@ -869,12 +892,12 @@ function locView(){
    const d=el('div',null,'box'),h=el('div',null,'row'),a=el('div',null,'acts');h.append(el('b',r.l.nombre),el('b',gs(r.t)));
    const mine=r.l.shared&&catalogMine.has(r.l.id);
    if(mine||!r.l.shared&&!r.l.legacy&&!catalog.some(l=>key(l.nombre)===key(r.l.nombre))){
-    const editButton=btn(mine?'Editar':'Agregar al catálogo',()=>{led=r.l;$('lt').textContent=mine?'Editar local compartido':'Nuevo local compartido';$('lname').value=r.l.nombre;refreshCategoryChoices(r.l.cat);$('catalogNotice').textContent=mine?'Los cambios se reflejan para todos. Renombrar no cambia las compras históricas de ningún usuario.':'Se compartirá únicamente el nombre y la categoría.';$('lf').scrollIntoView()});editButton.disabled=!cloudReady||!catalogReady||!categoryReady;a.append(editButton);
+    const editButton=btn(mine?'Editar':'Agregar al catálogo',()=>{led=r.l;$('lt').textContent=mine?'Editar local compartido':'Nuevo local compartido';$('lname').value=r.l.nombre;refreshCategoryChoices(r.l.cat);$('catalogNotice').textContent=mine?'Los cambios se reflejan para todos. Renombrar no cambia los gastos históricos de ningún usuario.':'Se compartirá únicamente el nombre y la categoría.';$('lf').scrollIntoView()});editButton.disabled=!cloudReady||!catalogReady||!categoryReady;a.append(editButton);
    }
-   if(mine){const delButton=btn('Eliminar',()=>{$('dq').textContent=`¿Retirar ${r.l.nombre} del catálogo común? Dejará de ofrecerse a todos los usuarios, sin borrar ni modificar las compras registradas.`;$('si').onclick=async()=>{$('dlg').close();try{await retireCatalogLocal(r.l);lreset();msg('Local retirado del catálogo')}catch(e){msg(catalogError(e),'bad')}};$('dlg').showModal()},'bad');delButton.disabled=!cloudReady||!catalogReady;a.append(delButton)}
+   if(mine){const delButton=btn('Eliminar',()=>{$('dq').textContent=`¿Retirar ${r.l.nombre} del catálogo común? Dejará de ofrecerse a todos los usuarios, sin borrar ni modificar los gastos registrados.`;$('si').onclick=async()=>{$('dlg').close();try{await retireCatalogLocal(r.l);lreset();msg('Local retirado del catálogo')}catch(e){msg(catalogError(e),'bad')}};$('dlg').showModal()},'bad');delButton.disabled=!cloudReady||!catalogReady;a.append(delButton)}
    if(r.l.shared&&!mine)a.append(el('span','Catálogo compartido','mu'));
    if(r.l.legacy)a.append(el('span','Local anterior · pendiente de sincronizar','mu'));
-   d.append(h,el('div',`${r.n} ${r.n===1?'compra':'compras'} en el mes`,'mu'),a);
+   d.append(h,el('div',`${r.n} ${r.n===1?'gasto':'gastos'} en el mes`,'mu'),a);
    body.append(d);
   }
   group.append(summary,body);
@@ -899,8 +922,8 @@ function list(){
  const r=filtered(),pages=Math.max(1,Math.ceil(r.length/10));page=Math.min(page,pages-1);$('visibilityFilterPanel').hidden=!isAdminUser();
  const agr=$('agr').getAttribute('aria-pressed')==='true',eb=c=>c.banco||'Sin entidad';
  if(agr)r.sort((a,b)=>eb(a).localeCompare(eb(b))||a.pago.localeCompare(b.pago));
- const titulo=(t,x,fn)=>{const g=r.filter(fn),active=g.filter(c=>!purchaseHidden(c));return el(t,`${x}: ${g.length} ${g.length===1?'compra':'compras'}, costo activo ${gs(active.reduce((s,c)=>s+neto(c),0))}`)};
- $('tot').textContent=`${r.length} compras${r.some(purchaseHidden)?' · '+r.filter(purchaseHidden).length+' oculta(s)':''}, costo final activo ${gs(r.filter(c=>!purchaseHidden(c)).reduce((s,c)=>s+neto(c),0))}. Página ${page+1} de ${pages}.`; $('copiar').disabled=isAdminUser()&&$('visibilityFilter').value==='hidden';$('copiar').textContent=isAdminUser()&&$('visibilityFilter').value==='all'?'Copiar activas para Excel':'Copiar para Excel';
+ const titulo=(t,x,fn)=>{const g=r.filter(fn),active=g.filter(c=>!purchaseHidden(c));return el(t,`${x}: ${g.length} ${g.length===1?'gasto':'gastos'}, costo activo ${gs(active.reduce((s,c)=>s+neto(c),0))}`)};
+ $('tot').textContent=`${r.length} gastos${r.some(purchaseHidden)?' · '+r.filter(purchaseHidden).length+' oculto(s)':''}, costo final activo ${gs(r.filter(c=>!purchaseHidden(c)).reduce((s,c)=>s+neto(c),0))}. Página ${page+1} de ${pages}.`; $('copiar').disabled=isAdminUser()&&$('visibilityFilter').value==='hidden';$('copiar').textContent=isAdminUser()&&$('visibilityFilter').value==='all'?'Copiar activos para Excel':'Copiar para Excel';
  $('ant').disabled=!page;$('sig').disabled=page>=pages-1;
  $('list').replaceChildren(...r.slice(page*10,page*10+10).flatMap((c,i,arr)=>{
   const prev=arr[i-1],nb=!prev||eb(prev)!==eb(c),head=[];
@@ -913,13 +936,13 @@ function list(){
   if(c.rein)d.append(el('div',`Reintegro ${ver(c.rp??deriva(c.rein,c.monto-c.desc))} ${c.est==='p'?'pendiente':'acreditado'}: ${gs(c.rein)}`,c.est==='p'?'warn':'ok'));
   const a=el('div',null,'acts');
   if(purchaseHidden(c)){d.append(el('div',visibilityLabel(c),'visibility-note'));if(c.tieneCuentas)d.append(el('div','Sus cuentas y copias compartidas se conservan.','mu'))}
-  else{a.append(btn('Editar',()=>load(c)),btn('Compartir',()=>openShare(c.id)));if(c.tieneCuentas||accounts.some(x=>x.compraId===c.id)){d.append(el('div','Compra con cuentas asociadas','mu'));a.append(btn('Ver cuentas',()=>load(c)))}
+  else{a.append(btn('Editar',()=>load(c)),btn('Compartir',()=>openShare(c.id)));if(c.tieneCuentas||accounts.some(x=>x.compraId===c.id)){d.append(el('div','Gasto con cuentas asociadas','mu'));a.append(btn('Ver cuentas',()=>load(c)))}
    if(c.rein)a.append(btn(c.est==='a'?'Editar acreditación':'Acreditar reintegro',()=>openRefund(c)));
   }
-  if(isAdminUser()){const v=btn(purchaseHidden(c)?'Restaurar compra':'Ocultar compra',()=>requestVisibility(uid,c,!purchaseHidden(c)),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v)}
+  if(isAdminUser()){const v=btn(purchaseHidden(c)?'Restaurar gasto':'Ocultar gasto',()=>requestVisibility(uid,c,!purchaseHidden(c)),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v)}
   d.append(a);return[...head,d]}))}
 
-function load(c){if(purchaseHidden(c))return msg('Restaurá la compra antes de editarla.','warn');reset();edit=c.id;$('ft').textContent='Editar compra';
+function load(c){if(purchaseHidden(c))return msg('Restaurá el gasto antes de editarlo.','warn');reset();edit=c.id;$('ft').textContent='Editar gasto';
  $('fecha').value=c.fecha;$('local').value=c.local;showLocalIcon();$('monto').value=c.monto.toLocaleString('es-PY');
  $('desc').value=String((c.dp??deriva(c.desc,c.monto))||'').replace('.',',');$('rein').value=String((c.rp??deriva(c.rein,c.monto-c.desc))||'').replace('.',',');$('est').value=c.est;setPago(c.pago);
  setBankSelection(c.banco);creditOriginal=c;creditExplicit=false;syncCreditPicker();calc();loadStageMeta(c);showLinked();$('accountAccordion').open=accounts.some(x=>x.compraId===c.id);renderDirectShare();go('new')}
@@ -928,7 +951,7 @@ async function setPurchaseVisibility(owner,id,hidden){
  const r=ref('compras',id,owner);
  return F.runTransaction(db,async t=>{
   if(auth.currentUser?.uid!==actor||!isAdminUser())failure('Sesión cambiada.');
-  const s=await t.get(r);if(!s.exists())failure('La compra ya no existe.');
+  const s=await t.get(r);if(!s.exists())failure('El gasto ya no existe.');
   if(purchaseHidden(s.data())===hidden)return false;
   t.update(r,{oculta:hidden,visibilidadPor:actor,visibilidadEn:F.serverTimestamp()});return true
  });
@@ -936,9 +959,9 @@ async function setPurchaseVisibility(owner,id,hidden){
 async function requestVisibility(owner,c,hidden,p=null){
  if(!isAdminUser()||!cloudReady||visibilityBusy)return;
  const warning=hidden?' No aparecerá en el historial activo ni en los totales. Las cuentas, pagos y copias compartidas existentes se conservarán; no se cancela ninguna deuda.':' Volverá al historial y a los totales activos.';
- if(!confirm((hidden?'¿Ocultar':'¿Restaurar')+' la compra en '+c.local+' del '+fmt(c.fecha)+' por '+gs(c.monto)+'?'+warning))return;
+ if(!confirm((hidden?'¿Ocultar':'¿Restaurar')+' el gasto en '+c.local+' del '+fmt(c.fecha)+' por '+gs(c.monto)+'?'+warning))return;
  const token=epoch;visibilityBusy=true;list();
- try{await setPurchaseVisibility(owner,c.id,hidden);if(epoch===token){if(hidden&&owner===uid&&edit===c.id)reset();msg(hidden?'Compra ocultada. Podés restaurarla.':'Compra restaurada.');}}
+ try{await setPurchaseVisibility(owner,c.id,hidden);if(epoch===token){if(hidden&&owner===uid&&edit===c.id)reset();msg(hidden?'Gasto ocultado. Podés restaurarlo.':'Gasto restaurado.');}}
  catch(e){if(epoch===token)msg(finError(e),'bad')}
  finally{if(epoch===token){visibilityBusy=false;list();if(p&&$('adminInspect').open)await inspectAdmin(p)}}
 }
@@ -952,9 +975,9 @@ $('f').onsubmit=async e=>{e.preventDefault();if($('save').disabled||purchaseSavi
  const token=epoch;purchaseSaving=true;$('save').disabled=true;$('limpiar').disabled=true;$('save').textContent='Guardando…';
  try{const share=readDirectShare();if(share&&enabledKinds().length)failure('Elegí compartir directamente o registrar cuentas privadas, no ambas en el mismo guardado.');const drafts=readDrafts(),id=edit||'c'+crypto.randomUUID();
   if(share)await saveNewPurchaseShared(id,c,share);else await savePurchaseAccounts(id,c,drafts);
-  if(epoch!==token)return;reset();msg(share?(share.kind==='solo'?'Compra guardada y compartida':'Compra guardada y cuenta compartida pendiente de aceptación'):'Compra guardada'+(drafts.length?' con sus cuentas':''));
+  if(epoch!==token)return;reset();msg(share?(share.kind==='solo'?'Gasto guardado y compartido':'Gasto guardado y cuenta compartida pendiente de aceptación'):'Gasto guardado'+(drafts.length?' con sus cuentas':''));
  }catch(x){if(epoch===token){if(enabledKinds().length)$('accountAccordion').open=true;msg(finError(x),'bad')}}
- finally{if(epoch===token){purchaseSaving=false;$('limpiar').disabled=false;$('save').disabled=!cloudReady;$('save').textContent='Compra'}}};
+ finally{if(epoch===token){purchaseSaving=false;$('limpiar').disabled=false;$('save').disabled=!cloudReady;$('save').textContent='Gasto'}}};
 
 PAGOS.forEach(p=>{const b=btn('',()=>{setPago(p);$('pdg').close()});b.dataset.pago=p;const icon=el('span',PAYMENT_ICONS[p],'payment-icon');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',p));$('pago').append(b)});
 $('fp').add(new Option('Todo pago',''));PAGOS.forEach(p=>$('fp').add(new Option(p,p)));syncBankOptions('');
@@ -1031,7 +1054,7 @@ function valid(type,c){return type==='compras'?validPurchase(c):type==='locales'
 function ref(type,id,owner=uid){if(!owner||!collections.includes(type)||!allowedID(id))throw new Error('Registro inválido');return F.doc(db,'usuarios',owner,type,id)}
 function requireCloud(){if(!cloudReady||!uid||!auth.currentUser||auth.currentUser.uid!==uid||!navigator.onLine)throw new Error('Conexión no disponible');return uid}
 function changes(type,v,snap){const c=clean(type,v);if(type==='compras'){
- if(snap.exists()&&purchaseHidden(snap.data()))failure('La compra está oculta. El administrador debe restaurarla.');
+ if(snap.exists()&&purchaseHidden(snap.data()))failure('El gasto está oculto. El administrador debe restaurarlo.');
  c.oculta=false;
  if(snap.exists()){const old=snap.data();if(old.tieneCuentas)c.tieneCuentas=true;if(old.visibilidadPor!==undefined)c.visibilidadPor=old.visibilidadPor;if(old.visibilidadEn!==undefined)c.visibilidadEn=old.visibilidadEn}
  }if(!valid(type,c))throw new Error('Datos inválidos');return {...c,creadoEn:snap.exists()?snap.data().creadoEn:F.serverTimestamp(),actualizadoEn:F.serverTimestamp()}}
@@ -1041,7 +1064,7 @@ async function saveCloud(type,id,value,onlyNew=false){
   if(auth.currentUser?.uid!==owner)throw new Error('Sesión cambiada');
   const snap=await t.get(r);
   if(onlyNew&&snap.exists())return false;
-  if(value===null){if(type==='compras')failure('Las compras solo se pueden ocultar desde la administración.');if(snap.exists())t.delete(r);return true}
+  if(value===null){if(type==='compras')failure('Los gastos solo se pueden ocultar desde la administración.');if(snap.exists())t.delete(r);return true}
   t.set(r,changes(type,value,snap));return true
  });
 }
@@ -1086,7 +1109,7 @@ async function saveCatalogLocal(value,editing=null){
   }
   if(next.exists())t.set(nextRef,v);else putCatalogPair(t,owner,id,v);
   if(editing&&editing.id!==id)t.set(oldRef,catalogValue(previous.data(),false));
-  // Los nombres de las compras de todos los usuarios se conservan exactamente.
+  // Los nombres de los gastos de todos los usuarios se conservan exactamente.
  });
 }
 async function retireCatalogLocal(local){
@@ -1103,7 +1126,7 @@ async function retireCatalogLocal(local){
 function refreshCatalogStatus(){
  $('lsave').disabled=!(cloudReady&&catalogReady&&categoryReady&&uid);refreshCategoryStatus();
  let text='Conectando catálogo compartido…';
- if(catalogReadError)text='Catálogo compartido no disponible. Tus compras y datos privados siguen protegidos.';else if(catalogOwnerError)text='El catálogo común puede consultarse; no se pudo verificar qué locales podés editar. Reintentá.';
+ if(catalogReadError)text='Catálogo compartido no disponible. Tus gastos y datos privados siguen protegidos.';else if(catalogOwnerError)text='El catálogo común puede consultarse; no se pudo verificar qué locales podés editar. Reintentá.';
  else if(catalogMigrationFailed)text='Algunos locales anteriores aún no se copiaron al catálogo. Podés reintentar.';
  else if(catalogMigrating)text='Copiando los locales existentes al catálogo común…';
  else if(catalogReady)text='Catálogo compartido sincronizado · '+catalog.filter(x=>x.activo).length+' locales';
@@ -1163,7 +1186,7 @@ function showImport(){ $('importLocal').hidden=!cloudReady||!uid||migrationDone(
 $('importLocal').onclick=async()=>{
  if(importing)return;
  const owner=uid,rows=localPayload();
- if(!rows.length||!confirm('Importar '+rows.length+' registros guardados en este navegador a tu cuenta actual? Los registros existentes no se sobrescribirán. Los nombres y categorías de locales se copiarán también al catálogo común; las compras seguirán privadas.'))return;
+ if(!rows.length||!confirm('Importar '+rows.length+' registros guardados en este navegador a tu cuenta actual? Los registros existentes no se sobrescribirán. Los nombres y categorías de locales se copiarán también al catálogo común; los gastos seguirán privados.'))return;
  importing=true;$('importLocal').disabled=true;
  let saved=0,skipped=0,invalid=0;
  try{
@@ -1178,7 +1201,7 @@ $('importLocal').onclick=async()=>{
  }catch(e){msg('Importación interrumpida. '+saved+' guardados. Podés reintentar sin sobrescribir.','bad')}
  finally{importing=false;$('importLocal').disabled=false;showImport()}
 };
-const authDefaultHint='Elegí tu cuenta de Google. Si es tu primer ingreso, tu cuenta de compras se crea automáticamente.';
+const authDefaultHint='Elegí tu cuenta de Google. Si es tu primer ingreso, tu cuenta de gastos se crea automáticamente.';
 function authBrowserWarning(){
  const ua=navigator.userAgent||'';
  if(/FBAN|FBAV|Instagram|WhatsApp|Telegram|MicroMessenger|Line\/|TikTok|Snapchat|;\s*wv\)/i.test(ua))return 'Parece que estás en un navegador interno de una aplicación. Para evitar errores de acceso, abrí el enlace en el navegador del dispositivo.';
@@ -1331,8 +1354,8 @@ $('idleContinue').onclick=()=>idleRenew();
 $('idleWarning').addEventListener('cancel',e=>{e.preventDefault();idleRenew()});
 
 function clearSession(){
- homeChosen=false;clearStatements();clearCalendarDetail();$('summaryCardAccordion').open=false;$('calendarYearMonth').value=String(Number(dia().slice(5,7)));if($('releaseDialog').open)$('releaseDialog').close();
- clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de compras anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Compra';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCategoryCatalog();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
+ homeChosen=false;clearStatements();clearCalendarDetail();$('summaryCardAccordion').open=false;$('summaryFilters').open=false;$('calendarYearMonth').value=String(Number(dia().slice(5,7)));if($('releaseDialog').open)$('releaseDialog').close();
+ clearAdmin();visibilityBusy=false;visibilityMigrationBusy=false;visibilityMigrationDone=false;$('visibilityFilter').value='active';$('visibilityFilterPanel').hidden=true;$('visibilityMigrationStatus').textContent='Verificación de gastos anteriores pendiente.';$('visibilityMigrate').hidden=false;purchaseSaving=false;$('limpiar').disabled=false;$('save').textContent='Gasto';epoch++;for(const off of unsubs)off();unsubs=[];uid=null;cloudReady=false;clearBanks();clearCategoryCatalog();clearCatalog();clearCredit();data=[];locales=[];logos={};people=[];accounts=[];movements=[];personEdit=null;financeTarget=null;clearSharing();page=0;
  if($('financeDialog').open)$('financeDialog').close();resetPeople();for(const t of ['cobrar','pagar'])for(const suffix of ['Q','State','From','To'])$(t+suffix).value='';$('personSearch').value='';
  if($('dlg').open)$('dlg').close();for(const id of ['bdlg','pdg','localPickerDialog','creditBankDialog'])if($(id).open)$(id).close();
  $('q').value='';$('desde').value='';$('hasta').value='';$('fp').value='';$('fb').value='';$('txt').value='';$('txt').hidden=true;
@@ -1342,13 +1365,13 @@ async function openSession(user){
  if(!user){
   const expired=idleNotice||Boolean(idleOwner&&idleRead(idleOwner)?.expired);
   idleStop();idleNotice=expired;idleSawSignOut=true;idlePendingOwner=null;
-  clearSession();displayGate(expired?IDLE_CLOSED:'Iniciá sesión para acceder a tus compras.',true);return;
+  clearSession();displayGate(expired?IDLE_CLOSED:'Iniciá sesión para acceder a tus gastos.',true);return;
  }
  if(idlePendingOwner===user.uid&&!idleLoginPending&&!idleSawSignOut){
   clearSession();displayGate('Sesión bloqueada por inactividad. Reintentá cerrar la sesión para volver a ingresar.',false,true,{error:true});void idleSignOut(user.uid);return;
  }
  const fresh=idleLoginPending||idleSawSignOut;idleSawSignOut=false;idleNotice=false;idlePendingOwner=null;
- clearSession();const token=epoch;uid=user.uid;displayGate('Cargando tus compras…');
+ clearSession();const token=epoch;uid=user.uid;displayGate('Cargando tus gastos…');
  if(!idleStart(user.uid,fresh))return;
  try{
   const blocked=await F.getDocFromServer(F.doc(db,'bloqueosUsuarios',user.uid));
@@ -1402,7 +1425,7 @@ $('login').onclick=async()=>{
  }finally{idleLoginPending=false;button.disabled=false;button.removeAttribute('aria-busy');button.textContent='Iniciar sesión con Google'}
 };
 $('logout').onclick=async()=>{if(importing)return msg('Esperá a que termine la importación.','warn');try{await A.signOut(auth)}catch(e){msg('No se pudo cerrar la sesión','bad')}};
-$('retry').onclick=()=>{if(idlePendingOwner&&auth?.currentUser?.uid===idlePendingOwner)void idleSignOut(idlePendingOwner);else if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate(idleNotice?IDLE_CLOSED:'Iniciá sesión para acceder a tus compras.',true);else location.reload()};
+$('retry').onclick=()=>{if(idlePendingOwner&&auth?.currentUser?.uid===idlePendingOwner)void idleSignOut(idlePendingOwner);else if(auth?.currentUser)openSession(auth.currentUser);else if(auth)displayGate(idleNotice?IDLE_CLOSED:'Iniciá sesión para acceder a tus gastos.',true);else location.reload()};
 window.addEventListener('offline',()=>{cloudReady=false;statementReady=false;renderStatements();renderSummaryCommitments();shareReady=false;shareStatus='Sin conexión, solo lectura';myNameReady=false;adminNamesReady=false;renderMyName();renderAdmin();renderFinance();$('save').disabled=true;catalogReady=false;catalogReadReady=false;categoryReady=false;bankReady=false;refreshCatalogStatus();if($('bdlg').open)grid();showImport();if(uid)$('who').textContent='Sin conexión, solo lectura'});
 window.addEventListener('online',()=>{if(uid&&!$('authGate').hidden)openSession(auth.currentUser)});
 
@@ -1412,7 +1435,7 @@ const kindName=t=>t==='cobrar'?'Por cobrar':'Por pagar';
 const balance=c=>c.anulada?0:c.importe-c.pagado;
 const accountStatus=(c,today=dia())=>c.anulada?'Anulada':c.pagado===c.importe?'Cancelado':c.vencimiento<today?'Vencido':c.pagado?'Parcial':'Pendiente';
 const personName=id=>people.find(p=>p.id===id)?.nombre||'Persona no disponible';
-const purchaseName=id=>{const p=data.find(p=>p.id===id);return p?(p.local+(purchaseHidden(p)?' · Compra oculta':'')):'Compra oculta o no disponible'};
+const purchaseName=id=>{const p=data.find(p=>p.id===id);return p?(p.local+(purchaseHidden(p)?' · Gasto oculto':'')):'Gasto oculto o no disponible'};
 const finError=e=>e.message?.startsWith('FIN:')?e.message.slice(4):'No se pudo guardar. Revisá la conexión y los permisos.';
 const failure=m=>{throw new Error('FIN:'+m)};
 function validAccount(c){return allowedID(c.compraId)&&accountKinds.includes(c.tipo)&&allowedID(c.personaId)&&money(c.importe)&&c.importe>0&&money(c.pagado)&&c.pagado<=c.importe&&validDate(c.vencimiento)&&(c.ultimoMovimientoId===''||allowedID(c.ultimoMovimientoId))&&typeof c.anulada==='boolean'&&(!c.anulada||!c.pagado)}
@@ -1454,7 +1477,7 @@ async function savePurchaseAccounts(id,c,drafts){
  return F.runTransaction(db,async t=>{
   if(auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
   const purchase=await t.get(pr),pRefs=[...byName.values()].map(p=>({...p,r:ref('personas',p.id,owner)})),pDocs=await Promise.all(pRefs.map(p=>t.get(p.r)));
-  if(editing&&!purchase.exists())failure('La compra ya no existe.');
+  if(editing&&!purchase.exists())failure('El gasto ya no existe.');
   t.set(pr,changes('compras',{...c,tieneCuentas:true},purchase));
   for(let i=0;i<pRefs.length;i++)if(!pDocs[i].exists()){if(pRefs[i].existed)failure('La persona ya no existe.');t.set(pRefs[i].r,changes('personas',{nombre:pRefs[i].nombre},pDocs[i]))}
   for(const e of entries){
@@ -1511,12 +1534,12 @@ function renderAccounts(k){
  $(k+'List').replaceChildren(...(rows.length?rows.map(c=>{
   const box=el('div',null,'box fin-card'),row=el('div',null,'row'),st=accountStatus(c),pur=data.find(p=>p.id===c.compraId);
   row.append(el('b',personName(c.personaId)),el('span',st,'fin-tag '+(st==='Cancelado'?'ok':st==='Vencido'?'bad':st==='Anulada'?'mu':'warn')));
-  box.append(row,el('div',purchaseName(c.compraId)+(pur?' · Compra '+fmt(pur.fecha):''),'mu'),el('div','Vence: '+fmt(c.vencimiento),'mu'),el('div','Importe '+gs(c.importe)+' · '+(k==='cobrar'?'Cobrado ':'Pagado ')+gs(c.pagado)),el('strong','Saldo '+gs(balance(c))));
+  box.append(row,el('div',purchaseName(c.compraId)+(pur?' · Gasto '+fmt(pur.fecha):''),'mu'),el('div','Vence: '+fmt(c.vencimiento),'mu'),el('div','Importe '+gs(c.importe)+' · '+(k==='cobrar'?'Cobrado ':'Pagado ')+gs(c.pagado)),el('strong','Saldo '+gs(balance(c))));
   const a=el('div',null,'acts');if(balance(c)>0&&!c.anulada){const p=btn(k==='cobrar'?'Registrar cobro':'Registrar pago',()=>openFinance(c.id,'move'));p.disabled=!cloudReady;a.append(p)}
   a.append(btn('Historial',()=>openFinance(c.id,'view')));
-  if(!c.anulada){const e=btn('Editar cuenta',()=>openFinance(c.id,'edit'));e.disabled=!cloudReady;a.append(e);if(!c.pagado){const b=btn('Anular',async()=>{if(!confirm('¿Anular esta cuenta? La compra y el registro de la cuenta se conservarán.'))return;try{await modifyAccount(c.id,{anulada:true});msg('Cuenta anulada')}catch(e){msg(finError(e),'bad')}},'bad');b.disabled=!cloudReady;a.append(b)}}
-  if(pur)a.append(btn('Ver compra',()=>load(pur)));box.append(a);return box
- }):(!sharedRows.length?[el('p','No hay cuentas con estos filtros. Podés asociarlas al registrar o editar una compra.','mu')]:[])),...sharedRows.map(sharedAccountCard));
+  if(!c.anulada){const e=btn('Editar cuenta',()=>openFinance(c.id,'edit'));e.disabled=!cloudReady;a.append(e);if(!c.pagado){const b=btn('Anular',async()=>{if(!confirm('¿Anular esta cuenta? El gasto y el registro de la cuenta se conservarán.'))return;try{await modifyAccount(c.id,{anulada:true});msg('Cuenta anulada')}catch(e){msg(finError(e),'bad')}},'bad');b.disabled=!cloudReady;a.append(b)}}
+  if(pur)a.append(btn('Ver gasto',()=>load(pur)));box.append(a);return box
+ }):(!sharedRows.length?[el('p','No hay cuentas con estos filtros. Podés asociarlas al registrar o editar un gasto.','mu')]:[])),...sharedRows.map(sharedAccountCard));
 }
 for(const k of accountKinds)for(const s of ['Q','State','From','To'])$(k+s).oninput=()=>renderAccounts(k);
 function resetPeople(){personEdit=null;$('personName').value='';$('personLink').value='';$('personTitle').textContent='Nueva persona'}
@@ -1567,31 +1590,31 @@ function renderDirectShare(){
  panel.hidden=!!edit;
  const linked=shareReady?activeLinks():[],options=linked.map(l=>new Option(directLinkLabel(l),l.id));
  if(value&&!options.some(o=>o.value===value))options.push(new Option('Vinculación no disponible (elegí otra opción)',value));
- sel.replaceChildren(new Option('Compra personal (sin compartir)',''),...options);sel.value=value||'';
+ sel.replaceChildren(new Option('Gasto personal (sin compartir)',''),...options);sel.value=value||'';
  const selected=!edit&&!!sel.value,hasAccount=selected&&$('directShareKind').value!=='solo';
  $('directShareFields').hidden=!selected;$('directShareAmountFields').hidden=!hasAccount;$('directShareAmount').required=hasAccount;$('directShareDue').required=hasAccount;
- $('directLinkManage').hidden=linked.length>0;$('directShareHint').textContent=selected&&!linked.some(l=>l.id===value)?'La vinculación seleccionada no está disponible. Elegí otra o Compra personal.':!shareReady?'Sincronizando vinculaciones…':linked.length?'Elegí la persona antes de guardar.':'No hay vinculaciones activas. Enviá una solicitud y esperá su aceptación.';
+ $('directLinkManage').hidden=linked.length>0;$('directShareHint').textContent=selected&&!linked.some(l=>l.id===value)?'La vinculación seleccionada no está disponible. Elegí otra o Gasto personal.':!shareReady?'Sincronizando vinculaciones…':linked.length?'Elegí la persona antes de guardar.':'No hay vinculaciones activas. Enviá una solicitud y esperá su aceptación.';
  syncDirectInputs();
 }
 function resetDirectShare(){$('directShareLink').value='';$('directShareKind').value='solo';$('directShareAmount').value='';$('directShareDue').value=dia();directAmountManual=false;directDueManual=false;creditLastContext='';renderDirectShare()}
 $('directShareLink').onchange=()=>{directAmountManual=false;directDueManual=false;creditLastContext='';renderDirectShare()};$('directShareKind').onchange=()=>{directAmountManual=false;directDueManual=false;creditLastContext='';renderDirectShare()};$('directLinkManage').onclick=()=>go('vinculados');
 function readDirectShare(){
  const linkId=$('directShareLink').value;if(edit||!linkId)return null;
- if(!shareReady||!activeLinks().some(l=>l.id===linkId))failure('La vinculación no está activa. Elegí otra o Compra personal.');
+ if(!shareReady||!activeLinks().some(l=>l.id===linkId))failure('La vinculación no está activa. Elegí otra o Gasto personal.');
  syncDirectInputs();const kind=$('directShareKind').value,importe=Number($('directShareAmount').value),vencimiento=$('directShareDue').value;
  if(!['solo','cobrar','pagar'].includes(kind)||kind!=='solo'&&(!money(importe)||importe<=0||!validDate(vencimiento)))failure('Completá importe entero positivo y vencimiento de la cuenta compartida.');
  return {linkId,kind,importe,vencimiento};
 }
 async function saveNewPurchaseShared(id,c,share){
  const owner=requireSharing(),{linkId,kind,importe,vencimiento}=share;
- if(!validPurchase(c)||!['solo','cobrar','pagar'].includes(kind)||kind!=='solo'&&(!money(importe)||importe<=0||!validDate(vencimiento)))failure('Datos de compra o cuenta inválidos.');
+ if(!validPurchase(c)||!['solo','cobrar','pagar'].includes(kind)||kind!=='solo'&&(!money(importe)||importe<=0||!validDate(vencimiento)))failure('Datos de gasto o cuenta inválidos.');
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([owner,id,linkId])));
  const sid='s'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join(''),aid='a'+crypto.randomUUID();
  const pr=ref('compras',id,owner),lr=sRef('vinculaciones',linkId),sr=sRef('comprasCompartidas',sid);
  return F.runTransaction(db,async t=>{
   if(auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
   const [p,l]=await Promise.all([t.get(pr),t.get(lr)]);
-  if(p.exists())failure('La compra ya existe; no se volverá a registrar.');
+  if(p.exists())failure('El gasto ya existe; no se volverá a registrar.');
   if(!l.exists())failure('La vinculación ya no existe.');
   const link=l.data(),peer=linkPeer(link,owner);
   if(link.estado!=='aceptada'||!(link.emisorUid===owner||link.receptorUid===owner)||!peer||peer===owner)failure('La vinculación ya no está activa.');
@@ -1601,7 +1624,7 @@ async function saveNewPurchaseShared(id,c,share){
  });
 }
 function sharedPeer(c){const name=people.find(p=>p.vinculoId===c.vinculoId)?.nombre,email=linkLabel(links.find(l=>l.id===c.vinculoId));return name?name+' · '+email:email}
-function sharedShop(c){return sharedPurchases.find(p=>p.id===c.compartidaId)?.local||'Compra compartida'}
+function sharedShop(c){return sharedPurchases.find(p=>p.id===c.compartidaId)?.local||'Gasto compartido'}
 const sharedKind=c=>c.acreedorUid===uid?'cobrar':'pagar';
 const sharedAsLocal=c=>({...c,tipo:sharedKind(c),anulada:false});
 const sharedBalance=c=>c.estado==='activa'?c.importe-c.pagado:0;
@@ -1615,7 +1638,7 @@ function startSharing(user,token){
   const merge=t=>[...new Map([...snapMap.values()].filter(x=>x.type===t).flatMap(x=>x.rows).map(x=>[x.id,x])).values()];
   links=merge('vinculaciones');sharedPurchases=merge('comprasCompartidas');sharedAccounts=merge('cuentasCompartidas');sharedMoves=merge('movimientosCompartidos');
   shareReady=!failed&&seen.size===specs.length&&live.size===specs.length&&navigator.onLine;
-  shareStatus=failed?'No se pudieron cargar las vinculaciones. Tus compras privadas siguen disponibles. Recargá para reintentar.':shareReady?'Vinculaciones sincronizadas':navigator.onLine?'Cargando vinculaciones…':'Sin conexión, solo lectura';
+  shareStatus=failed?'No se pudieron cargar las vinculaciones. Tus gastos privados siguen disponibles. Recargá para reintentar.':shareReady?'Vinculaciones sincronizadas':navigator.onLine?'Cargando vinculaciones…':'Sin conexión, solo lectura';
   renderFinance()
  }
  for(const [i,s] of specs.entries()){
@@ -1659,12 +1682,12 @@ async function makeShare(purchaseId,linkId,kind,importe,vencimiento){
  await F.runTransaction(db,async t=>{
   if(auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
   const [p,l]=await Promise.all([t.get(pr),t.get(lr)]);const s=existing?await t.get(sr):null;
-  if(!p.exists()||!l.exists())failure('La compra o vinculación ya no existe.');
+  if(!p.exists()||!l.exists())failure('El gasto o la vinculación ya no existe.');
   const c=p.data(),link=l.data(),peer=linkPeer(link,owner);
-  if(purchaseHidden(c))failure('No se pueden compartir compras ocultas.');
+  if(purchaseHidden(c))failure('No se pueden compartir gastos ocultos.');
   if(link.estado!=='aceptada'||!(link.emisorUid===owner||link.receptorUid===owner)||!peer||peer===owner)failure('La vinculación no está activa.');
-  if(s?.exists()&&(s.data().ownerUid!==owner||s.data().peerUid!==peer||s.data().compraId!==purchaseId||s.data().vinculoId!==linkId))failure('Compra compartida incorrecta.');
-  if(s?.exists()&&kind==='solo')failure('Esta compra ya está compartida con esa persona.');
+  if(s?.exists()&&(s.data().ownerUid!==owner||s.data().peerUid!==peer||s.data().compraId!==purchaseId||s.data().vinculoId!==linkId))failure('Gasto compartido incorrecto.');
+  if(s?.exists()&&kind==='solo')failure('Este gasto ya está compartido con esa persona.');
   if(!s?.exists()){
    t.set(pr,changes('compras',{...c,tieneCuentas:true},p));
    t.set(sr,{vinculoId:linkId,ownerUid:owner,peerUid:peer,compraId:purchaseId,fecha:c.fecha,local:c.local,monto:c.monto,costoFinal:neto(c),creadoEn:F.serverTimestamp()})
@@ -1725,7 +1748,7 @@ function renderSharing(){
  const linked=links.filter(l=>l.estado!=='pendiente');
  $('linksList').replaceChildren(...(linked.length?linked.map(l=>{
   const b=el('div',null,'box shared-notice');b.append(el('b',linkLabel(l)),el('div',l.estado==='aceptada'?'Vinculación activa · Acceso selectivo':l.estado==='revocada'?'Desvinculada':l.estado==='rechazada'?'Rechazada':l.estado,'mu'));
-  if(l.estado==='aceptada'){const a=el('div',null,'acts');a.append(sButton('Compartir compra',()=>openShare(null,l.id)),sButton('Desvincular',async()=>{if(!confirm('¿Desvincular? No se podrán compartir nuevas compras, pero ambos conservarán lo ya compartido y podrán liquidar cuentas existentes.'))return;await changeLink(l.id,'revocada');msg('Vinculación revocada')},'bad'));b.append(a)}
+  if(l.estado==='aceptada'){const a=el('div',null,'acts');a.append(sButton('Compartir gasto',()=>openShare(null,l.id)),sButton('Desvincular',async()=>{if(!confirm('¿Desvincular? No se podrán compartir nuevos gastos, pero ambos conservarán lo ya compartido y podrán liquidar cuentas existentes.'))return;await changeLink(l.id,'revocada');msg('Vinculación revocada')},'bad'));b.append(a)}
   return b
  }):[blank('Todavía no hay vinculaciones.')]));
  const count=sharedAccounts.filter(c=>c.estado==='pendiente'&&c.peerUid===uid).length+sharedMoves.filter(m=>m.estado==='pendiente'&&m.propuestoPor!==uid).length;
@@ -1734,9 +1757,9 @@ function renderSharing(){
  $('sharedAccountList').replaceChildren(...(sharedAccounts.length?sharedAccounts.map(sharedAccountCard):[blank('Sin cuentas compartidas.')]));
  $('sharedPurchaseList').replaceChildren(...(sharedPurchases.length?sharedPurchases.map(p=>{
   const b=el('div',null,'box shared-card'),r=el('div',null,'row');r.append(el('b',p.local),el('b',gs(p.monto)));b.append(r,el('div',fmt(p.fecha)+' · '+(p.ownerUid===uid?'Compartida por mí':'Compartida conmigo'),'mu'),el('div','Usuario: '+linkLabel(links.find(l=>l.id===p.vinculoId)),'mu'),el('div','Costo final '+gs(p.costoFinal)));
-  if(p.ownerUid===uid){const a=el('div',null,'acts'),pur=data.find(c=>c.id===p.compraId);if(pur&&!purchaseHidden(pur)){a.append(btn('Ver compra original',()=>load(pur)));if(activeLinks().some(l=>l.id===p.vinculoId))a.append(sButton('Agregar cuenta',()=>openShare(p.compraId,p.vinculoId)))}else b.append(el('div','Compra original oculta o no disponible. La copia y las cuentas existentes se conservan.','mu'));b.append(a)}
+  if(p.ownerUid===uid){const a=el('div',null,'acts'),pur=data.find(c=>c.id===p.compraId);if(pur&&!purchaseHidden(pur)){a.append(btn('Ver gasto original',()=>load(pur)));if(activeLinks().some(l=>l.id===p.vinculoId))a.append(sButton('Agregar cuenta',()=>openShare(p.compraId,p.vinculoId)))}else b.append(el('div','Gasto original oculto o no disponible. La copia y las cuentas existentes se conservan.','mu'));b.append(a)}
   return b
- }):[blank('Sin compras compartidas.')]));
+ }):[blank('Sin gastos compartidos.')]));
 }
 function sharedAccountCard(c){
  const box=el('div',null,'box shared-card'),r=el('div',null,'row'),k=sharedKind(c),st=sharedState(c);
@@ -1765,8 +1788,8 @@ function sharedAccountCard(c){
 function openShare(purchaseId=null,linkId=null){
  if(!shareReady||!cloudReady)return msg('Esperá la sincronización de vinculaciones.','warn');
  if(!activeLinks().length)return msg('Primero aceptá una vinculación de usuario.','warn');
- if(!activePurchases().length)return msg('Primero registrá una compra activa.','warn');
- if(purchaseId&&!activePurchases().some(p=>p.id===purchaseId))return msg('La compra no está activa.','warn');
+ if(!activePurchases().length)return msg('Primero registrá un gasto activo.','warn');
+ if(purchaseId&&!activePurchases().some(p=>p.id===purchaseId))return msg('El gasto no está activo.','warn');
  $('sharePurchase').replaceChildren(...activePurchases().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(c=>new Option(fmt(c.fecha)+' · '+c.local+' · '+gs(c.monto),c.id)));
  $('shareLink').replaceChildren(...activeLinks().map(l=>new Option(linkLabel(l),l.id)));
  if(purchaseId)$('sharePurchase').value=purchaseId;if(linkId)$('shareLink').value=linkId;
@@ -1774,7 +1797,7 @@ function openShare(purchaseId=null,linkId=null){
 }
 $('shareKind').onchange=()=>{const active=$('shareKind').value!=='solo';$('shareAmountFields').hidden=!active;$('shareAmount').required=active;$('shareDue').required=active;historyAmountManual=false;historyDueManual=false;syncHistoryShare()};
 $('shareNew').onclick=()=>openShare();$('shareClose').onclick=()=>$('shareDialog').close();
-$('shareForm').onsubmit=async e=>{e.preventDefault();if($('shareSave').disabled)return;$('shareSave').disabled=true;try{await makeShare($('sharePurchase').value,$('shareLink').value,$('shareKind').value,Number($('shareAmount').value),$('shareDue').value);$('shareDialog').close();go('compartidas');msg('Compra compartida. Las nuevas cuentas quedan por aceptar.')}catch(e){$('shareError').textContent=finError(e);$('shareError').hidden=false}finally{$('shareSave').disabled=!shareReady}};
+$('shareForm').onsubmit=async e=>{e.preventDefault();if($('shareSave').disabled)return;$('shareSave').disabled=true;try{await makeShare($('sharePurchase').value,$('shareLink').value,$('shareKind').value,Number($('shareAmount').value),$('shareDue').value);$('shareDialog').close();go('compartidas');msg('Gasto compartido. Las nuevas cuentas quedan por aceptar.')}catch(e){$('shareError').textContent=finError(e);$('shareError').hidden=false}finally{$('shareSave').disabled=!shareReady}};
 $('inviteForm').onsubmit=async e=>{e.preventDefault();if($('inviteSave').disabled)return;$('inviteSave').disabled=true;try{await sendInvite($('inviteEmail').value.trim());$('inviteEmail').value='';msg('Solicitud enviada dentro de la aplicación')}catch(e){msg(finError(e),'bad')}finally{$('inviteSave').disabled=!shareReady}};
 function sharedMoveValidation(m){
  if(!money(m.importe)||m.importe<=0||!validDate(m.fecha)||m.fecha>dia()||!PAGOS.includes(m.medio)||!short(m.nota,400))return 'Revisá el monto, la fecha y el medio de pago.';
@@ -1929,7 +1952,7 @@ function renderAdmin(){
   box.style.background='white';r.append(el('b',adminName(p)),el('span',own?'Administrador':blocked?'Bloqueado':'Activo',blocked?'bad':'mu'));box.append(r);
   if(displayProfileName(p)&&p.email)box.append(el('div',p.email,'mu'));
   if(!displayProfileName(p))box.append(el('div',adminNamesReady?'Nombre no registrado':'Nombre no registrado en Google · comprobando perfil','mu'));
-  const acts=el('div',null,'acts'),view=btn('Ver compras y cuentas',()=>inspectAdmin(p));view.disabled=!adminOnline||adminBusy;acts.append(view);const editName=btn('Editar nombre',()=>openNameEditor(p));editName.disabled=!adminOnline||!adminNamesReady||nameBusy;acts.append(editName);
+  const acts=el('div',null,'acts'),view=btn('Ver gastos y cuentas',()=>inspectAdmin(p));view.disabled=!adminOnline||adminBusy;acts.append(view);const editName=btn('Editar nombre',()=>openNameEditor(p));editName.disabled=!adminOnline||!adminNamesReady||nameBusy;acts.append(editName);
   if(!own){const toggle=btn(blocked?'Habilitar acceso':'Bloquear acceso',()=>changeAdminBlock(p,!blocked),blocked?'':'bad');toggle.disabled=!adminOnline||adminBusy;acts.append(toggle)}
   box.append(acts);return box;
  }):[el('p',adminOnline?'No hay usuarios con esta búsqueda.':'Esperando datos del servidor…','mu')]));
@@ -1958,8 +1981,8 @@ async function normalizeHistoricalVisibility(){
 }
 $('visibilityMigrate').onclick=async()=>{
  if(visibilityMigrationBusy||!isAdminUser()||!cloudReady)return;
- const token=epoch;visibilityMigrationBusy=true;renderAdmin();$('visibilityMigrationStatus').textContent='Verificando compras anteriores, sin modificar importes ni cuentas…';
- try{const m=await normalizeHistoricalVisibility();if(epoch===token){visibilityMigrationDone=true;$('visibilityMigrationStatus').textContent='Historial verificado · '+m.users+' usuarios · '+m.total+' compras · '+m.normalized+' normalizadas.';msg('Historial verificado')}}
+ const token=epoch;visibilityMigrationBusy=true;renderAdmin();$('visibilityMigrationStatus').textContent='Verificando gastos anteriores, sin modificar importes ni cuentas…';
+ try{const m=await normalizeHistoricalVisibility();if(epoch===token){visibilityMigrationDone=true;$('visibilityMigrationStatus').textContent='Historial verificado · '+m.users+' usuarios · '+m.total+' gastos · '+m.normalized+' normalizados.';msg('Historial verificado')}}
  catch(e){if(epoch===token)$('visibilityMigrationStatus').textContent='No se completó la verificación. Reintentá. '+(e.code||'')}
  finally{if(epoch===token){visibilityMigrationBusy=false;renderAdmin()}}
 };
@@ -1985,18 +2008,18 @@ async function inspectAdmin(p){
   if(epoch!==token||seq!==adminDetailSeq||!isAdminUser())return;
   const uniq=(a,b)=>[...new Map([...a,...b].map(x=>[x.id,x])).values()];
   const sp=uniq(shares[0],shares[1]),sc=uniq(shares[2],shares[3]),sm=uniq(shares[4],shares[5]);
-  const shop=id=>purchases.find(c=>c.id===id)?.local||'Compra registrada',sharedShopName=id=>sp.find(c=>c.id===id)?.local||'Compra compartida';
+  const shop=id=>purchases.find(c=>c.id===id)?.local||'Gasto registrado',sharedShopName=id=>sp.find(c=>c.id===id)?.local||'Gasto compartido';
   const date=v=>typeof v==='string'&&v?fmt(v):'Sin fecha';
   const ordered=rows=>[...rows].sort((a,b)=>String(b.fecha||b.vencimiento||'').localeCompare(String(a.fecha||a.vencimiento||'')));
   const accountLabel=c=>c.tipo==='cobrar'?'Por cobrar':'Por pagar';
-  const drawPurchase=c=>{const b=adminCard(c.local||'Compra',gs(c.monto),[date(c.fecha)+' · '+(c.pago||''),c.banco?'Entidad: '+c.banco:'','Descuento: '+gs(c.desc||0)+' · Reintegro: '+gs(c.rein||0),'Costo final: '+gs(neto(c)),visibilityLabel(c),c.tieneCuentas?'Con cuentas o copias asociadas':'']);if(purchaseHidden(c))b.classList.add('purchase-hidden');const a=el('div',null,'acts'),v=btn(purchaseHidden(c)?'Restaurar compra':'Ocultar compra',()=>requestVisibility(p.id,c,!purchaseHidden(c),p),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v);b.append(a);return b};
-  const groupPurchase=adminDisplayGroup('Compras activas',ordered(purchases.filter(c=>!purchaseHidden(c))),drawPurchase),groupHidden=adminDisplayGroup('Compras ocultas',ordered(purchases.filter(purchaseHidden)),drawPurchase);groupHidden.open=false;
+  const drawPurchase=c=>{const b=adminCard(c.local||'Gasto',gs(c.monto),[date(c.fecha)+' · '+(c.pago||''),c.banco?'Entidad: '+c.banco:'','Descuento: '+gs(c.desc||0)+' · Reintegro: '+gs(c.rein||0),'Costo final: '+gs(neto(c)),visibilityLabel(c),c.tieneCuentas?'Con cuentas o copias asociadas':'']);if(purchaseHidden(c))b.classList.add('purchase-hidden');const a=el('div',null,'acts'),v=btn(purchaseHidden(c)?'Restaurar gasto':'Ocultar gasto',()=>requestVisibility(p.id,c,!purchaseHidden(c),p),purchaseHidden(c)?'':'bad');v.disabled=!cloudReady||visibilityBusy;a.append(v);b.append(a);return b};
+  const groupPurchase=adminDisplayGroup('Gastos activos',ordered(purchases.filter(c=>!purchaseHidden(c))),drawPurchase),groupHidden=adminDisplayGroup('Gastos ocultos',ordered(purchases.filter(purchaseHidden)),drawPurchase);groupHidden.open=false;
   const groupAccounts=adminDisplayGroup('Cuentas privadas',accts,c=>adminCard(accountLabel(c)+' · '+shop(c.compraId),gs(c.importe),['Vencimiento: '+date(c.vencimiento)+' · '+accountStatus(c),'Pagado: '+gs(c.pagado)+' · Saldo: '+gs(balance(c)),'Contraparte privada']));
   const groupMoves=adminDisplayGroup('Movimientos privados',ordered(moves),m=>adminCard(shop(m.compraId),gs(m.importe),[date(m.fecha)+' · '+(m.medio||''),m.nota]));
-  const groupShared=adminDisplayGroup('Compras compartidas',ordered(sp),c=>adminCard(c.local||'Compra compartida',gs(c.monto),[date(c.fecha),'Costo final: '+gs(c.costoFinal)]));
+  const groupShared=adminDisplayGroup('Gastos compartidos',ordered(sp),c=>adminCard(c.local||'Gasto compartido',gs(c.monto),[date(c.fecha),'Costo final: '+gs(c.costoFinal)]));
   const groupSharedAccounts=adminDisplayGroup('Cuentas compartidas',sc,c=>adminCard((c.acreedorUid===p.id?'Por cobrar':'Por pagar')+' · '+sharedShopName(c.compartidaId),gs(c.importe),['Estado: '+c.estado+' · Vencimiento: '+date(c.vencimiento),'Pagado: '+gs(c.pagado)+' · Saldo: '+gs(Math.max(0,c.importe-c.pagado))]));
   const groupSharedMoves=adminDisplayGroup('Movimientos compartidos',ordered(sm),m=>adminCard('Movimiento compartido',gs(m.importe),[date(m.fecha)+' · '+(m.medio||''),'Estado: '+m.estado,...sharedMoveMetadata(m),m.nota]));
-  $('adminInspectStatus').textContent='Consulta y visibilidad · '+purchases.filter(c=>!purchaseHidden(c)).length+' compras activas · '+purchases.filter(purchaseHidden).length+' ocultas · '+accts.length+' cuentas privadas';
+  $('adminInspectStatus').textContent='Consulta y visibilidad · '+purchases.filter(c=>!purchaseHidden(c)).length+' gastos activos · '+purchases.filter(purchaseHidden).length+' ocultos · '+accts.length+' cuentas privadas';
   $('adminInspectBody').replaceChildren(groupPurchase,groupHidden,groupAccounts,groupMoves,groupShared,groupSharedAccounts,groupSharedMoves);
  }catch(e){if(epoch===token&&seq===adminDetailSeq)$('adminInspectStatus').textContent='No se pudo consultar los registros. Revisá la conexión o los permisos.';console.error(e.code||e.message)}
 }
@@ -2027,7 +2050,7 @@ function creditCycleForMonth(card,y,m,periods=creditPeriods){
 function creditCycle(card,fecha,periods=creditPeriods){
  if(!card||!creditCardValid(card)||!validDate(fecha))return null;
  const [y,m]=fecha.split('-').map(Number);if(!creditYear(y))return null;
- // La compra del mismo día del cierre entra en ese ciclo. El cierre se compara por fecha local, no por zona horaria.
+ // El gasto del mismo día del cierre entra en ese ciclo. El cierre se compara por fecha local, no por zona horaria.
  for(let i=0;i<=1;i++){const [sy,sm]=creditMonthOffset(y,m,i),cycle=creditCycleForMonth(card,sy,sm,periods);if(cycle.cierre>=fecha)return cycle}return null;
 }
 function cardSnapshotValid(c){const any=['tarjetaId','cierreTarjeta','vencimientoTarjeta'].some(k=>Object.hasOwn(c,k));if(!any)return true;const cl=creditDate(c.cierreTarjeta),du=creditDate(c.vencimientoTarjeta);return c.pago==='Crédito'&&allowedID(c.tarjetaId)&&validDate(cl)&&validDate(du)&&cl>=c.fecha&&du>cl&&Date.parse(du)-Date.parse(cl)<=62*86400000}
@@ -2053,7 +2076,7 @@ function renderCreditAffinities(options,matching){
   icon.setAttribute('aria-hidden','true');mark.setAttribute('aria-hidden','true');h.append(icon,el('span',o.textContent,'credit-affinity-name'),mark);
   const dates=el('span',null,'credit-affinity-dates');
   if(cycle)dates.append(el('span','Cierre: '+fmt(cycle.cierre)),el('span','Vencimiento: '+fmt(cycle.vencimiento)));else if(card)dates.append(el('span','Cierre habitual: día '+card.diaCierre),el('span','Vencimiento habitual: día '+card.diaVencimiento));else dates.append(el('span','Calendario no disponible'));
-  const source=cycle?(cycle.guardado?'Fecha registrada en la compra':cycle.exacto?'Calendario específico':'Estimado según días habituales'):'Elegí una fecha válida de compra';
+  const source=cycle?(cycle.guardado?'Fecha registrada en el gasto':cycle.exacto?'Calendario específico':'Estimado según días habituales'):'Elegí una fecha válida de gasto';
   b.append(h,dates,el('span',source,'credit-affinity-source'));return b;
  });
  const manual=btn('Usar fecha manual (sin afinidad)',()=>choose(''),'credit-affinity-manual');
@@ -2079,11 +2102,11 @@ function syncDirectInputs(forceAmount=false,forceDue=false){
  const amount=$('directShareAmount'),due=$('directShareDue'),[d,r]=montos(),final=num('monto')-d-r;
  if(forceAmount)directAmountManual=false;if(forceDue)directDueManual=false;
  if(!directAmountManual)amount.value=final>0?String(final):'';
- $('directAmountHint').textContent=directAmountManual?'Importe modificado manualmente.':'Costo final de la compra: '+gs(final);
+ $('directAmountHint').textContent=directAmountManual?'Importe modificado manualmente.':'Costo final del gasto: '+gs(final);
  const cycle=formCreditCycle(),context=[pago,purchaseBank(),$('fecha').value,$('creditCardSelect').value].join('|');
  if(creditLastContext!==context){creditLastContext=context;directDueManual=false}
  if(!directDueManual)due.value=pago==='Crédito'?(cycle?.vencimiento||''):($('fecha').value||dia());
- $('directDueHint').textContent=directDueManual?'Fecha ingresada manualmente.':cycle?'Vencimiento de la tarjeta · cierre '+fmt(cycle.cierre)+(cycle.exacto||cycle.guardado?'':' (estimado)'):pago==='Crédito'?'Elegí una tarjeta o ingresá una fecha.':'Fecha de la compra (editable).';
+ $('directDueHint').textContent=directDueManual?'Fecha ingresada manualmente.':cycle?'Vencimiento de la tarjeta · cierre '+fmt(cycle.cierre)+(cycle.exacto||cycle.guardado?'':' (estimado)'):pago==='Crédito'?'Elegí una tarjeta o ingresá una fecha.':'Fecha del gasto (editable).';
  $('directUseDue').disabled=pago==='Crédito'&&!cycle;
 }
 function syncHistoryShare(forceAmount=false,forceDue=false){
@@ -2092,8 +2115,8 @@ function syncHistoryShare(forceAmount=false,forceDue=false){
  if(!historyAmountManual)$('shareAmount').value=neto(c)>0?String(neto(c)):'';
  const stored=c.tarjetaId&&cardSnapshotValid(c)?creditDate(c.vencimientoTarjeta):'';
  if(!historyDueManual)$('shareDue').value=c.pago==='Crédito'?stored:c.fecha;
- $('historyAmountHint').textContent=historyAmountManual?'Importe modificado manualmente.':'Costo final de la compra: '+gs(neto(c));
- $('historyDueHint').textContent=historyDueManual?'Fecha ingresada manualmente.':stored?'Vencimiento registrado con la compra.':c.pago==='Crédito'?'Compra sin calendario registrado. Ingresá el vencimiento.':'Fecha de la compra (editable).';
+ $('historyAmountHint').textContent=historyAmountManual?'Importe modificado manualmente.':'Costo final del gasto: '+gs(neto(c));
+ $('historyDueHint').textContent=historyDueManual?'Fecha ingresada manualmente.':stored?'Vencimiento registrado con el gasto.':c.pago==='Crédito'?'Gasto sin calendario registrado. Ingresá el vencimiento.':'Fecha del gasto (editable).';
  $('historyUseDue').disabled=c.pago==='Crédito'&&!stored;
 }
 function creditRef(owner,type,id){if(!creditTypes.includes(type)||!allowedID(id))failure('Configuración inválida.');return F.doc(db,'usuarios',owner,type,id)}
@@ -2117,7 +2140,7 @@ function startCredit(owner,token){
   if(s.metadata.fromCache)online.delete(type);else online.add(type);creditReady=online.size===creditTypes.length&&navigator.onLine;creditError=false;renderCreditSettings();syncCreditPicker();renderStatements();renderSummaryCommitments();
  },e=>{if(epoch!==token||creditRun!==run)return;creditError=true;creditReady=false;online.delete(type);renderCreditSettings();syncCreditPicker();renderStatements();renderSummaryCommitments();console.warn('Tarjetas:',e.code)}));
 }
-// El selector de tarjetas usa el mismo catálogo y logos que la compra, pero no cambia su entidad.
+// El selector de tarjetas usa el mismo catálogo y logos que el gasto, pero no cambia su entidad.
 function showCreditBank(){const name=$('creditBank').value,custom=!$('creditBankOtherPanel').hidden,record=bankRecords().find(r=>r.nombre===name),arrow=el('span','▾','picker-chevron');arrow.setAttribute('aria-hidden','true');$('creditBankBtn').replaceChildren(face(record?record.nombre:''),el('span',name|| (custom?'Otra entidad':'Elegir entidad')),arrow)}
 function setCreditBankValue(name='',custom=false){const value=String(name||''),known=bankRecords().some(r=>r.nombre===value);const other=custom||!!value&&!known;$('creditBank').value=value;$('creditBankOtherPanel').hidden=!other;$('creditBankOther').value=other?value:'';$('creditBankOther').required=other;showCreditBank()}
 function gridCreditBank(){const name=$('creditBank').value,custom=!$('creditBankOtherPanel').hidden,active=activeBankNames(),record=bankRecords().find(r=>r.nombre===name);
@@ -2140,12 +2163,12 @@ function renderCreditSettings(){
  showCreditBank();
  $('creditSave').disabled=!ready;$('creditPeriodSave').disabled=!ready||!creditCards.length;
  const q=key($('creditSearch').value),cards=creditCards.filter(c=>key(c.nombre+' '+c.banco).includes(q)).sort((a,b)=>Number(b.activa)-Number(a.activa)||a.nombre.localeCompare(b.nombre,'es'));
- $('creditList').replaceChildren(...cards.map(c=>{const b=el('div',null,'box'),r=el('div',null,'row');r.append(el('b','💳 '+c.nombre),el('span',c.activa?'Activa':'Inactiva',c.activa?'ok':'mu'));b.append(r,el('div',c.banco,'mu'),el('div','Cierre: día '+c.diaCierre+' · Vencimiento: día '+c.diaVencimiento));const a=el('div',null,'acts'),e=btn('Editar',()=>editCard(c)),t=btn(c.activa?'Desactivar':'Reactivar',async()=>{if(!confirm(c.activa?'¿Desactivar esta tarjeta? Las compras y cuentas anteriores se conservan.':'¿Reactivar esta tarjeta?'))return;try{if(await saveCredit('tarjetas',c.id,{...c,activa:!c.activa},true))msg('Estado actualizado')}catch(e){msg(finError(e),'bad')}},c.activa?'bad':'');e.disabled=t.disabled=!ready;a.append(e,t);b.append(a);return b}));
+ $('creditList').replaceChildren(...cards.map(c=>{const b=el('div',null,'box'),r=el('div',null,'row');r.append(el('b','💳 '+c.nombre),el('span',c.activa?'Activa':'Inactiva',c.activa?'ok':'mu'));b.append(r,el('div',c.banco,'mu'),el('div','Cierre: día '+c.diaCierre+' · Vencimiento: día '+c.diaVencimiento));const a=el('div',null,'acts'),e=btn('Editar',()=>editCard(c)),t=btn(c.activa?'Desactivar':'Reactivar',async()=>{if(!confirm(c.activa?'¿Desactivar esta tarjeta? Los gastos y cuentas anteriores se conservan.':'¿Reactivar esta tarjeta?'))return;try{if(await saveCredit('tarjetas',c.id,{...c,activa:!c.activa},true))msg('Estado actualizado')}catch(e){msg(finError(e),'bad')}},c.activa?'bad':'');e.disabled=t.disabled=!ready;a.append(e,t);b.append(a);return b}));
  if(!cards.length)$('creditList').append(el('p',creditReady?'No hay tarjetas para mostrar.':'Esperando sincronización.','mu'));
  const sel=$('creditPeriodCard'),prev=sel.value;sel.replaceChildren(new Option('Elegir tarjeta',''),...creditCards.map(c=>new Option(c.banco+' · '+c.nombre+(c.activa?'':' (inactiva)'),c.id)));sel.value=creditCards.some(c=>c.id===prev)?prev:'';if(!sel.value&&creditCards.length===1)sel.value=creditCards[0].id;
  $('creditPeriodCard').disabled=!!creditPeriodEdit;$('creditPeriodMonth').disabled=!!creditPeriodEdit;
  const periods=creditPeriods.filter(p=>!sel.value||p.tarjetaId===sel.value).sort((a,b)=>b.cierre.localeCompare(a.cierre));
- $('creditPeriodList').replaceChildren(...periods.map(p=>{const b=el('div',null,'box'),r=el('div',null,'row');r.append(el('b',p.anio+'-'+String(p.mes).padStart(2,'0')),el('span',p.activo?'Específico':'Desactivado',p.activo?'ok':'mu'));b.append(r,el('div',creditCards.find(c=>c.id===p.tarjetaId)?.nombre||'Tarjeta','mu'),el('div','Cierre: '+fmt(p.cierre)+' · Vence: '+fmt(p.vencimiento)));const a=el('div',null,'acts'),e=btn('Editar',()=>editPeriod(p)),t=btn(p.activo?'Desactivar':'Reactivar',async()=>{if(!confirm(p.activo?'¿Desactivar este cierre específico? Volverá a aplicarse el calendario habitual para nuevas compras.':'¿Reactivar este cierre específico?'))return;try{if(await saveCredit('cierresTarjeta',p.id,{...p,activo:!p.activo},true))msg('Calendario actualizado')}catch(e){msg(finError(e),'bad')}},p.activo?'bad':'');e.disabled=t.disabled=!ready;a.append(e,t);b.append(a);return b}));if(!periods.length)$('creditPeriodList').append(el('p','Sin cierres específicos para mostrar.','mu'));
+ $('creditPeriodList').replaceChildren(...periods.map(p=>{const b=el('div',null,'box'),r=el('div',null,'row');r.append(el('b',p.anio+'-'+String(p.mes).padStart(2,'0')),el('span',p.activo?'Específico':'Desactivado',p.activo?'ok':'mu'));b.append(r,el('div',creditCards.find(c=>c.id===p.tarjetaId)?.nombre||'Tarjeta','mu'),el('div','Cierre: '+fmt(p.cierre)+' · Vence: '+fmt(p.vencimiento)));const a=el('div',null,'acts'),e=btn('Editar',()=>editPeriod(p)),t=btn(p.activo?'Desactivar':'Reactivar',async()=>{if(!confirm(p.activo?'¿Desactivar este cierre específico? Volverá a aplicarse el calendario habitual para nuevos gastos.':'¿Reactivar este cierre específico?'))return;try{if(await saveCredit('cierresTarjeta',p.id,{...p,activo:!p.activo},true))msg('Calendario actualizado')}catch(e){msg(finError(e),'bad')}},p.activo?'bad':'');e.disabled=t.disabled=!ready;a.append(e,t);b.append(a);return b}));if(!periods.length)$('creditPeriodList').append(el('p','Sin cierres específicos para mostrar.','mu'));
 }
 $('creditManage').onclick=()=>{if(!$('creditBank').value&&!creditEditId)setCreditBankValue(purchaseBank());go('tarjetas');renderCreditSettings()};$('creditBack').onclick=()=>go('new');$('creditRetry').onclick=()=>{if(uid)startCredit(uid,epoch)};$('creditSearch').oninput=renderCreditSettings;$('creditCardClear').onclick=resetCardForm;$('creditPeriodClear').onclick=()=>{resetPeriodForm();renderCreditSettings()};
 $('creditPeriodCard').onchange=()=>{fillPeriodDefault();renderCreditSettings()};$('creditPeriodMonth').onchange=fillPeriodDefault;
@@ -2160,8 +2183,8 @@ $('creditCardSelect').onchange=()=>{creditExplicit=true;syncCreditPicker()};$('f
 $('directShareAmount').oninput=()=>{directAmountManual=true;syncDirectInputs()};$('directShareDue').oninput=()=>{directDueManual=true;syncDirectInputs()};$('directUseFinal').onclick=()=>syncDirectInputs(true,false);$('directUseDue').onclick=()=>syncDirectInputs(false,true);
 $('sharePurchase').onchange=()=>{historyAmountManual=false;historyDueManual=false;syncHistoryShare()};$('shareAmount').oninput=()=>{historyAmountManual=true;syncHistoryShare()};$('shareDue').oninput=()=>{historyDueManual=true;syncHistoryShare()};$('historyUseFinal').onclick=()=>syncHistoryShare(true,false);$('historyUseDue').onclick=()=>syncHistoryShare(false,true);
 
-// Etapa 1: análisis de compras, financiación, reintegros y extractos privados.
-// Las compras se contabilizan una sola vez por su fecha; las cuotas son una proyección de flujo.
+// Etapa 1: análisis de gastos, financiación, reintegros y extractos privados.
+// Los gastos se contabilizan una sola vez por su fecha; las cuotas son una proyección de flujo.
 const stageKeys=['cuotas','valorCuota','reinFechaPrevista','reinFechaReal','reinDestino','reinCierre','reinVencimiento'];
 const statementTypes=['extractosTarjeta','pagosTarjeta'];
 let statementDocs=[],statementPayments=[],statementOff=[],statementRun=0,statementReady=false,statementError=false,statementBusy=false,statementTarget=null,refundTarget=null,refundBusy=false,statementLimit=24;
@@ -2177,7 +2200,7 @@ function stagePurchaseError(c){
   if(c.pago!=='Crédito'||!c.tarjetaId||!Number.isInteger(c.cuotas)||c.cuotas<2||c.cuotas>60||!money(c.valorCuota)||c.valorCuota<=0||!money(c.cuotas*c.valorCuota))return 'Elegí una tarjeta, entre 2 y 60 cuotas, y un valor por cuota válido.';
   if(c.cuotas*c.valorCuota<c.monto-c.desc-(c.cuotas-1))return 'El total de las cuotas no puede ser inferior al monto descontado, salvo el redondeo de guaraníes.';
  }
- if(Object.hasOwn(c,'reinFechaPrevista')&&(!c.rein||!validDate(c.reinFechaPrevista)||c.reinFechaPrevista<c.fecha))return 'La fecha prevista de reintegro no puede ser anterior a la compra.';
+ if(Object.hasOwn(c,'reinFechaPrevista')&&(!c.rein||!validDate(c.reinFechaPrevista)||c.reinFechaPrevista<c.fecha))return 'La fecha prevista de reintegro no puede ser anterior al gasto.';
  const hasReal=Object.hasOwn(c,'reinFechaReal')||Object.hasOwn(c,'reinDestino')||Object.hasOwn(c,'reinCierre')||Object.hasOwn(c,'reinVencimiento');
  if(hasReal){
   if(!c.rein||c.est!=='a'||!validDate(c.reinFechaReal)||c.reinFechaReal<c.fecha||c.reinFechaReal>dia()||!['tarjeta','otro'].includes(c.reinDestino))return 'Indicá una fecha real de acreditación válida y el destino del reintegro.';
@@ -2209,7 +2232,7 @@ function loadStageMeta(c){
 function syncStageFields(){
  const [discount,refund]=montos(),q=Number($('purchaseInstallments').value),principal=num('monto')-discount,quota=Number($('purchaseInstallmentValue').value);
  $('purchaseInstallmentPanel').hidden=pago!=='Crédito';$('purchaseInstallmentValuePanel').hidden=pago!=='Crédito'||q<=1;
- $('purchaseInstallmentHint').textContent=q>1&&pago==='Crédito'?(quota>0?'Total financiado: '+gs(q*quota)+' · Diferencia con la compra: '+gs(q*quota-principal):'Valor orientativo sin financiación: '+gs(Math.ceil(Math.max(0,principal)/q))+' por cuota.')+' Las cuotas no crean otras compras.':'';
+ $('purchaseInstallmentHint').textContent=q>1&&pago==='Crédito'?(quota>0?'Total financiado: '+gs(q*quota)+' · Diferencia con el gasto: '+gs(q*quota-principal):'Valor orientativo sin financiación: '+gs(Math.ceil(Math.max(0,principal)/q))+' por cuota.')+' Las cuotas no crean otros gastos.':'';
  $('refundExpectedPanel').hidden=refund<=0;const active=refund>0&&$('est').value==='a';$('refundActualPanel').hidden=!active;
  $('refundActual').min=$('fecha').value;$('refundActual').max=dia();$('refundExpected').min=$('fecha').value;
  const cardOption=$('refundDestination').options[1];if(cardOption)cardOption.disabled=pago!=='Crédito'||!$('creditCardSelect').value;
@@ -2232,10 +2255,12 @@ function renderAdvancedSummary(){
  pickOptions($('summaryBank'),[...new Set(rows.map(c=>c.banco).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(b=>[b,b]).concat([['__none','Sin entidad']]),'Todas las entidades');
  const all=rows.filter(stageFilter),m=all.filter(c=>c.fecha.startsWith(period)),total=sumMoney(m,c=>c.monto),desc=sumMoney(m,c=>c.desc),credited=sumMoney(m.filter(c=>c.est==='a'),c=>c.rein),pending=sumMoney(m.filter(c=>c.est==='p'),c=>c.rein);
  $('cards').replaceChildren(...[
- ['Total comprado',total,''],['Costo final previsto',sumMoney(m,projectedCost),''],['Ahorro realizado',desc+credited,'ok'],['Reintegros pendientes del período',pending,'warn']
+ ['Total gastado',total,''],['Costo final previsto',sumMoney(m,projectedCost),''],['Ahorro realizado',desc+credited,'ok'],['Reintegros pendientes del período',pending,'warn']
  ].map(([l,v,k])=>finBox(l,v,k)));
- $('summaryCount').textContent=m.length+' compra(s) · Se contabilizan una vez, por fecha de compra.';
- chartRows('modos',PAGOS.map(p=>[p,sumMoney(m.filter(c=>c.pago===p),projectedCost)]).filter(x=>x[1]),'Sin compras para estos filtros.');
+ const filterCount=['summaryCategory','summaryBank','summaryMode'].filter(id=>!!$(id).value).length;
+ const periodLabel=period.length===4?period:CALENDAR_MONTHS[Number(period.slice(5,7))-1]+' '+period.slice(0,4);
+ $('summaryFilterCaption').textContent=periodLabel+(filterCount?' · '+filterCount+' filtro'+(filterCount===1?'':'s'):'');
+ chartRows('modos',PAGOS.map(p=>[p,sumMoney(m.filter(c=>c.pago===p),projectedCost)]).filter(x=>x[1]),'Sin gastos para estos filtros.');
  const groups=new Map();for(const c of m){const cat=localCategory(c.local);groups.set(cat,(groups.get(cat)||0)+projectedCost(c))}
  chartRows('summaryCategories',[...groups.entries()].sort((a,b)=>b[1]-a[1]),'Sin gastos por categoría.');
  const annual=period.length===4;$('summaryTrendPanel').hidden=!annual;const months=annual?Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0')):[];
@@ -2274,11 +2299,85 @@ function statementProjection(purchases=activePurchases(),cards=creditCards,perio
  return {rows:result.sort((a,b)=>a.vencimiento.localeCompare(b.vencimiento)||a.tarjetaId.localeCompare(b.tarjetaId)),unassigned:[...new Map(unassigned.map(c=>[c.id,c])).values()]};
 }
 function statementName(g){return (g.card?.banco||'Entidad no disponible')+' · '+(g.card?.nombre||'Tarjeta registrada')}
+// Vista de uso al día de hoy: no usa los filtros de fecha de gasto, pues los ciclos cruzan meses.
+// Se conserva la proyección de extractos y se separan importes sin calendario y ciclos anteriores.
+function bankUsageAtCut(asOf=dia(),purchases=activePurchases(),cards=creditCards,periods=creditPeriods,actuals=statementDocs){
+ if(!validDate(asOf))return [];
+ const eligible=purchases.filter(c=>c.pago==='Crédito'&&validDate(c.fecha)&&c.fecha<=asOf).map(c=>validDate(c.reinFechaReal)&&c.reinFechaReal>asOf?{...c,est:'p'}:c);
+ const {rows,unassigned}=statementProjection(eligible,cards,periods,actuals);
+ const map=new Map(),cardById=new Map(cards.map(c=>[c.id,c])),byCard=new Map(),bankByCard=new Map();
+ for(const c of eligible)if(c.tarjetaId&&c.banco&&!bankByCard.has(c.tarjetaId))bankByCard.set(c.tarjetaId,c.banco);
+ function bank(name){const label=name||'Sin entidad',k=key(label);if(!map.has(k))map.set(k,{name:label,current:[],previous:[],unassigned:[],incomplete:[]});return map.get(k)}
+ function cardBank(id){return bank(cardById.get(id)?.banco||bankByCard.get(id)||'Entidad no disponible')}
+ for(const r of rows){
+  if(!byCard.has(r.tarjetaId))byCard.set(r.tarjetaId,[]);byCard.get(r.tarjetaId).push(r);
+  if(r.cierre<asOf&&r.balance>0)cardBank(r.tarjetaId).previous.push(r);
+ }
+ const ids=new Set([...cards.filter(c=>c.activa&&creditCardValid(c)).map(c=>c.id),...rows.map(r=>r.tarjetaId)]);
+ for(const id of ids){
+  const card=cardById.get(id),groups=byCard.get(id)||[],open=groups.filter(g=>g.cierre>=asOf).sort((a,b)=>a.cierre.localeCompare(b.cierre));
+  let next=card&&creditCardValid(card)?creditCycle(card,asOf,periods):null;
+  // Priorizar cierres registrados por encima de la estimación habitual, sin cambiar el extracto.
+  if(next){
+   for(let i=0;i<2;i++){
+    const [y,m]=next.cierre.split('-').map(Number),matched=groups.find(g=>g.id===statementId(id,y,m));
+    if(matched&&matched.cierre<asOf){const [ny,nm]=creditMonthOffset(y,m,1);if(!creditYear(ny)){next=null;break}next=creditCycleForMonth(card,ny,nm,periods);continue}
+    if(matched)next={cierre:matched.cierre,vencimiento:matched.vencimiento,exacto:!!matched.actual||next.exacto};
+    break;
+   }
+  }
+  let selection=null;
+  if(next){const [y,m]=next.cierre.split('-').map(Number);selection=open.find(g=>g.id===statementId(id,y,m))||null}
+  if(open.length&&(!next||open[0].cierre<next.cierre)){selection=open[0];next={cierre:selection.cierre,vencimiento:selection.vencimiento,exacto:!!selection.actual}}
+  // Una tarjeta inactiva sin movimientos del ciclo no suma uso. Los extractos pendientes se preservan.
+  if(!next||!selection&&!card?.activa)continue;
+  const row=selection||{tarjetaId:id,cierre:next.cierre,vencimiento:next.vencimiento,totalCharges:0,totalCredits:0,estimated:0,amount:0,paid:0,balance:0,actual:null,card};
+  cardBank(id).current.push({...row,card,exacto:!!next.exacto});
+ }
+ for(const c of unassigned){
+  const entry=bank(c.banco);
+  // Un registro con primer ciclo válido pero sin configuración para las cuotas posteriores
+  // ya puede tener consumos asignados; no volver a sumar su importe como no asignado.
+  const first=creditDate(c.cierreTarjeta),due=creditDate(c.vencimientoTarjeta);
+  if(c.tarjetaId&&validDate(first)&&validDate(due)&&cardSnapshotValid(c))entry.incomplete.push(c);
+  else entry.unassigned.push(c);
+ }
+ return [...map.values()].filter(b=>b.current.length||b.previous.length||b.unassigned.length||b.incomplete.length).map(b=>({...b,
+  usage:sumMoney(b.current,r=>r.estimated),previousBalance:sumMoney(b.previous,r=>r.balance),unassignedTotal:sumMoney(b.unassigned,c=>c.monto-c.desc)
+ })).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+}
 function renderSummaryCommitments(){
- const {rows}=statementProjection(),open=rows.filter(r=>r.balance>0),list=$('summaryCommitments');
- $('summaryCardBalance').textContent=gs(sumMoney(open,r=>r.balance));$('summaryCardHint').textContent=statementReady&&creditReady?'Saldo estimado/conciliado de todos los extractos, independiente de los saldos de terceros.':'Cargando extractos; valores provisionales.';
- list.replaceChildren(...open.slice(0,3).map(g=>{const b=el('div',null,'stage-compact'),h=el('div',null,'row');h.append(el('b',statementName(g)),el('b',gs(g.balance),g.vencimiento<dia()?'bad':'warn'));b.append(h,el('div','Vence '+fmt(g.vencimiento)+' · '+(g.actual?'Conciliado':'Estimado'),'mu'));return b}));
- if(!open.length)list.append(el('p','Sin compromisos de tarjetas calculados.','mu'));
+ const list=$('summaryCommitments'),today=dia(),ready=creditReady&&statementReady&&cloudReady;
+ $('summaryCardHint').textContent=ready?'Consumo acumulado al '+fmt(today)+' por ciclo de cierre vigente. No incluye cuotas de ciclos futuros ni depende de los filtros del resumen.':'Esperando sincronización de tarjetas, extractos y gastos. Valores provisionales.';
+ list.replaceChildren();
+ if(!uid)return;
+ const banks=bankUsageAtCut(today);
+ function amountLine(label,value,cls=''){const d=el('div',null,'row');d.append(el('span',label,'mu'),el('b',gs(value),cls));return d}
+ for(const bank of banks){
+  const body=el('article',null,'summary-bank'),h=el('div',null,'summary-bank-heading'),name=el('b',bank.name,'summary-bank-name');h.append(name);
+  if(bank.current.length)h.append(el('strong',gs(bank.usage),bank.usage<0?'ok':''));
+  body.append(h);
+  if(bank.current.length)body.append(el('p','Consumo neto del ciclo vigente','mu'));
+  for(const g of bank.current){
+   const card=el('div',null,'summary-bank-card'),title=el('div',null,'row');title.append(el('b',g.card?.nombre||'Tarjeta sin configuración'),el('b',gs(g.estimated)));
+   card.append(title,el('div','Cierre '+fmt(g.cierre)+' · Vence '+fmt(g.vencimiento),'mu'),el('div',g.actual?'Conciliado':g.exacto?'Calendario específico':'Ciclo estimado','mu'),amountLine('Consumo acumulado',g.totalCharges),amountLine('Reintegros acreditados',g.totalCredits,'ok'));
+   if(g.actual)card.append(amountLine('Extracto conciliado',g.amount),amountLine('Pagos registrados',g.paid,'ok'),amountLine('Saldo del extracto',g.balance,g.balance?'warn':'ok'));
+   body.append(card);
+  }
+  if(bank.previous.length){
+   const p=el('div',null,'summary-bank-extra');p.append(el('h3','Ciclos anteriores pendientes'),amountLine('Saldo pendiente',bank.previousBalance,'warn'));
+   for(const g of bank.previous){const d=el('div',null,'stage-compact row');d.append(el('span',(g.card?.nombre||'Tarjeta registrada')+' · Cierre '+fmt(g.cierre)+' · Vence '+fmt(g.vencimiento)+(g.actual?' · Conciliado':' · Estimado')),el('b',gs(g.balance),g.vencimiento<today?'bad':'warn'));p.append(d)}
+   body.append(p);
+  }
+  if(bank.unassigned.length||bank.incomplete.length){
+   const p=el('div',null,'summary-bank-extra');p.append(el('h3','Gastos sin calendario completo'));
+   if(bank.unassigned.length)p.append(amountLine(bank.unassigned.length+' gasto(s) no asignado(s)',bank.unassignedTotal,'warn'),el('p','Monto registrado luego del descuento directo, sin asignar a un corte. Editá el gasto y elegí su tarjeta.','mu'));
+   if(bank.incomplete.length)p.append(el('p',bank.incomplete.length+' gasto(s) con cuotas posteriores sin calendario disponible. Revisá la configuración; no se duplican los importes ya asignados.','mu'));
+   body.append(p);
+  }
+  list.append(body);
+ }
+ if(!banks.length)list.append(el('p',ready?'Sin tarjetas configuradas ni gastos de crédito registrados.':'Todavía no hay información sincronizada.','mu'));
 }
 function stageStatementRef(owner,type,id){if(!statementTypes.includes(type)||!allowedID(id))failure('Registro de extracto inválido.');return F.doc(db,'usuarios',owner,type,id)}
 function needStatements(){const owner=requireCloud();if(!statementReady||!creditReady||statementBusy)failure('Esperá la sincronización de tarjetas y extractos.');return owner}
@@ -2292,7 +2391,7 @@ function startStatements(owner,token){
   if(epoch!==token||statementRun!==run||uid!==owner)return;
   const rows=s.docs.map(d=>({...d.data(),id:d.id}));if(type==='extractosTarjeta')statementDocs=rows.map(d=>({...d,cierre:creditDate(d.cierre),vencimiento:creditDate(d.vencimiento)})).filter(validStatement);else statementPayments=rows.filter(statementPaymentValid);
   if(s.metadata.fromCache)online.delete(type);else online.add(type);statementError=false;statementReady=online.size===statementTypes.length&&navigator.onLine;renderStatements();renderSummaryCommitments();
- },e=>{if(epoch!==token||statementRun!==run)return;statementError=true;statementReady=false;renderStatements();console.warn('Extractos:',e.code)}));
+ },e=>{if(epoch!==token||statementRun!==run)return;statementError=true;statementReady=false;renderStatements();renderSummaryCommitments();console.warn('Extractos:',e.code)}));
 }
 function statementStatus(g){return g.actual?(g.balance===0?'Pagado':g.vencimiento<dia()?'Vencido':g.paid?'Parcial':'Conciliado'):(g.estimated<0?'Saldo a favor estimado':'Estimado')}
 function renderStatements(){
@@ -2302,10 +2401,10 @@ function renderStatements(){
  $('statementMonthPanel').hidden=$('statementScope').value!=='month';const selected=$('statementCard').value,scope=$('statementScope').value,month=$('statementMonth').value;
  const filtered=rows.filter(g=>(!selected||g.tarjetaId===selected)&&(scope==='all'||scope==='month'&&statementPeriod(g.anio,g.mes)===month||scope==='open'&&(g.balance>0||!g.actual&&g.vencimiento>=dia())));
  $('statementTotals').replaceChildren(finBox('Estimado según registros',sumMoney(filtered,g=>g.estimated)),finBox('Extractos conciliados',sumMoney(filtered,g=>g.actual?.importeReal||0)),finBox('Pagos registrados',sumMoney(filtered,g=>g.paid),'ok'),finBox('Pendiente estimado/real',sumMoney(filtered,g=>g.balance),'warn'));
- $('statementUnassigned').textContent=unassigned.length?unassigned.length+' compra(s) de crédito sin calendario completo · '+gs(sumMoney(unassigned,c=>c.monto-c.desc))+' no se asignan automáticamente. Editá la compra para elegir su tarjeta.':'';
+ $('statementUnassigned').textContent=unassigned.length?unassigned.length+' gasto(s) de crédito sin calendario completo · '+gs(sumMoney(unassigned,c=>c.monto-c.desc))+' no se asignan automáticamente. Editá el gasto para elegir su tarjeta.':'';
  $('statementCount').textContent=filtered.length+' extracto(s)';$('statementLimit').hidden=filtered.length<=statementLimit;
  const ready=cloudReady&&statementReady&&creditReady&&!statementBusy,container=$('statementList');container.replaceChildren();
- const manual=btn('Conciliar un extracto sin compras cargadas',()=>openManualStatement());manual.disabled=!ready||!creditCards.length;container.append(manual);
+ const manual=btn('Conciliar un extracto sin gastos cargados',()=>openManualStatement());manual.disabled=!ready||!creditCards.length;container.append(manual);
  for(const g of filtered.slice(0,statementLimit)){
   const box=el('article',null,'box statement-card'),heading=el('div',null,'row'),tag=statementStatus(g);heading.append(el('b',statementName(g)),el('span',tag,'fin-tag '+(g.balance===0&&g.actual?'ok':g.vencimiento<dia()&&g.balance>0?'bad':'warn')));
   box.append(heading,el('div',statementPeriod(g.anio,g.mes)+' · Cierre '+fmt(g.cierre)+' · Vence '+fmt(g.vencimiento),'mu'),el('div','Consumos '+gs(g.totalCharges)+' · Reintegros acreditados '+gs(g.totalCredits),'mu'),el('div','Estimación neta: '+gs(g.estimated)));
@@ -2332,7 +2431,7 @@ function openManualStatement(){openStatement(null)}
 function openStatement(g){
  if(!cloudReady||!statementReady||!creditReady||statementBusy)return;statementTarget=g?.id||null;statementFormCards(g?.tarjetaId||'');$('statementFormCard').disabled=!!g;$('statementFormMonth').disabled=!!g;
  $('statementFormMonth').value=g?statementPeriod(g.anio,g.mes):dia().slice(0,7);$('statementClose').value=g?.cierre||'';$('statementDue').value=g?.vencimiento||'';$('statementReal').value=g?.actual?g.actual.importeReal:'';
- $('statementFormHint').textContent=g?'Estimación según compras: '+gs(g.estimated)+' · Pagos registrados: '+gs(g.paid):'Seleccioná tarjeta y período.';$('statementFormError').hidden=true;$('statementFormSave').disabled=false;$('statementFormClose').disabled=false;$('statementDialog').showModal();
+ $('statementFormHint').textContent=g?'Estimación según gastos: '+gs(g.estimated)+' · Pagos registrados: '+gs(g.paid):'Seleccioná tarjeta y período.';$('statementFormError').hidden=true;$('statementFormSave').disabled=false;$('statementFormClose').disabled=false;$('statementDialog').showModal();
 }
 async function saveStatement(values){
  const owner=needStatements(),token=epoch,id=statementId(values.tarjetaId,values.anio,values.mes),r=stageStatementRef(owner,'extractosTarjeta',id);
@@ -2369,7 +2468,7 @@ function renderRefunds(){
  $('refundCount').textContent=rows.length+' reintegro(s)';$('refundList').replaceChildren(...rows.map(c=>{
   const b=el('article',null,'box'),h=el('div',null,'row');h.append(el('b',c.local),el('b',gs(c.rein),c.est==='a'?'ok':'warn'));b.append(h,el('div',fmt(c.fecha)+' · '+(c.banco||'Sin entidad')+' · '+(c.est==='a'?'Acreditado':'Pendiente'),'mu'),el('div','Previsto: '+(c.reinFechaPrevista?fmt(c.reinFechaPrevista):'Sin fecha')));
   if(c.est==='a')b.append(el('div','Acreditación: '+(c.reinFechaReal?fmt(c.reinFechaReal):'Sin fecha registrada')+' · '+(c.reinDestino==='tarjeta'?'Extracto '+(creditDate(c.reinCierre)||'Sin ciclo').slice(0,7):c.reinDestino==='otro'?'Fuera de tarjeta':'Destino no registrado'),'mu'));
-  const a=el('div',null,'acts'),editBtn=btn('Ver compra',()=>load(c)),creditBtn=btn(c.est==='a'?'Editar acreditación':'Registrar acreditación',()=>openRefund(c));creditBtn.disabled=!cloudReady||refundBusy;a.append(editBtn,creditBtn);
+  const a=el('div',null,'acts'),editBtn=btn('Ver gasto',()=>load(c)),creditBtn=btn(c.est==='a'?'Editar acreditación':'Registrar acreditación',()=>openRefund(c));creditBtn.disabled=!cloudReady||refundBusy;a.append(editBtn,creditBtn);
   if(c.est==='a'){const undo=btn('Volver a pendiente',async()=>{if(!confirm('¿Volver a marcar este reintegro como pendiente? Dejará de descontarse del extracto estimado.'))return;try{await saveRefund(c.id,null,null);msg('Reintegro pendiente')}catch(e){msg(finError(e),'bad')}},'bad');undo.disabled=!cloudReady||refundBusy;a.append(undo)}b.append(a);return b;
  }));if(!rows.length)$('refundList').append(el('p','Sin reintegros para estos filtros.','mu'));
 }
@@ -2380,9 +2479,9 @@ async function saveRefund(id,date,destination){
  const owner=requireCloud(),token=epoch,r=ref('compras',id,owner);if(refundBusy)failure('Esperá el guardado.');refundBusy=true;
  try{await F.runTransaction(db,async t=>{
   if(epoch!==token||auth.currentUser?.uid!==owner)failure('Sesión cambiada.');
-  const s=await t.get(r);if(!s.exists()||purchaseHidden(s.data())||!s.data().rein)failure('La compra no está disponible.');
+  const s=await t.get(r);if(!s.exists()||purchaseHidden(s.data())||!s.data().rein)failure('El gasto no está disponible.');
   const old=s.data(),c={...old,finVersion:1,est:date?'a':'p'};for(const k of ['reinFechaReal','reinDestino','reinCierre','reinVencimiento'])delete c[k];
-  if(date){if(!validDate(date)||date<old.fecha||date>dia()||!['tarjeta','otro'].includes(destination))failure('Revisá fecha y destino.');c.reinFechaReal=date;c.reinDestino=destination;if(destination==='tarjeta'){if(!creditReady||!old.tarjetaId)failure('La compra no tiene una tarjeta sincronizada.');Object.assign(c,refundCycleMeta(old.tarjetaId,date,old))}}
+  if(date){if(!validDate(date)||date<old.fecha||date>dia()||!['tarjeta','otro'].includes(destination))failure('Revisá fecha y destino.');c.reinFechaReal=date;c.reinDestino=destination;if(destination==='tarjeta'){if(!creditReady||!old.tarjetaId)failure('El gasto no tiene una tarjeta sincronizada.');Object.assign(c,refundCycleMeta(old.tarjetaId,date,old))}}
   const err=stagePurchaseError(c);if(err)failure(err);t.set(r,changes('compras',c,s));
  })}finally{if(epoch===token){refundBusy=false;renderRefunds()}}
 }
@@ -2408,11 +2507,11 @@ function renderPurchaseCalendar(rows=activePurchases().filter(stageFilter),perio
  for(const c of monthly){if(!groups.has(c.fecha))groups.set(c.fecha,[]);groups.get(c.fecha).push(c)}
  const {leading,days}=calendarDays(monthKey);for(let i=0;i<leading;i++){const spacer=el('span',null,'calendar-empty');spacer.setAttribute('aria-hidden','true');grid.append(spacer)}
  for(const date of days){
-  const items=groups.get(date)||[],number=Number(date.slice(-2)),label=fmt(date)+' · '+items.length+' compra'+(items.length===1?'':'s')+(items.length?' · '+gs(sumMoney(items,projectedCost)):'');
+  const items=groups.get(date)||[],number=Number(date.slice(-2)),label=fmt(date)+' · '+items.length+' gasto'+(items.length===1?'':'s')+(items.length?' · '+gs(sumMoney(items,projectedCost)):'');
   const day=btn('',()=>openCalendarDetail(date),'calendar-day');day.setAttribute('data-has-purchases',String(!!items.length));day.setAttribute('aria-label',label);day.title=label;day.dataset.date=date;day.append(el('span',String(number)));
   if(date===dia())day.setAttribute('aria-current','date');if(items.length){const count=el('span',items.length>99?'99+':String(items.length),'calendar-count');count.setAttribute('aria-hidden','true');day.append(count)}grid.append(day);if(focusDate===date)day.focus({preventScroll:true});
  }
- $('calendarCount').textContent=monthly.length+' compra'+(monthly.length===1?'':'s')+' en '+groups.size+' día'+(groups.size===1?'':'s')+' · Costo previsto '+gs(sumMoney(monthly,projectedCost));
+ $('calendarCount').textContent=monthly.length+' gasto'+(monthly.length===1?'':'s')+' en '+groups.size+' día'+(groups.size===1?'':'s')+' · Costo previsto '+gs(sumMoney(monthly,projectedCost));
  if(calendarDetailDate&&$('calendarDayDialog').open){if(!calendarDetailDate.startsWith(monthKey+'-'))clearCalendarDetail();else drawCalendarDetail(calendarDetailDate)}
 }
 function moveCalendarMonth(delta){
@@ -2420,12 +2519,12 @@ function moveCalendarMonth(delta){
  if(annual){const n=m+delta;if(creditMonth(n)){$('calendarYearMonth').value=String(n);renderPurchaseCalendar()}return}
  const [ny,nm]=creditMonthOffset(y,m,delta);if(!creditYear(ny))return;$('mes').value=String(ny)+'-'+String(nm).padStart(2,'0');render();
 }
-function clearCalendarDetail(){calendarDetailDate=null;if($('calendarDayDialog').open)$('calendarDayDialog').close();$('calendarDayPurchases').replaceChildren();$('calendarDayCount').textContent='';$('calendarDayTotal').replaceChildren();$('calendarDayTitle').textContent='Compras del día'}
+function clearCalendarDetail(){calendarDetailDate=null;if($('calendarDayDialog').open)$('calendarDayDialog').close();$('calendarDayPurchases').replaceChildren();$('calendarDayCount').textContent='';$('calendarDayTotal').replaceChildren();$('calendarDayTitle').textContent='Gastos del día'}
 function openCalendarDetail(date){if(!uid||$('appMain').hidden||!validDate(date)||!date.startsWith(calendarMonthKey()+'-'))return;calendarDetailDate=date;drawCalendarDetail(date);if(!$('calendarDayDialog').open)$('calendarDayDialog').showModal()}
 function drawCalendarDetail(date){
  const rows=activePurchases().filter(c=>c.fecha===date&&stageFilter(c)).sort((a,b)=>a.local.localeCompare(b.local,'es'));
- $('calendarDayTitle').textContent='Compras del '+fmt(date);$('calendarDayCount').textContent=rows.length+' compra'+(rows.length===1?'':'s')+' según los filtros activos.';
- const total=el('div',null,'row');total.append(el('span','Monto comprado'),el('b',gs(sumMoney(rows,c=>c.monto))));const net=el('div',null,'row');net.append(el('span','Costo final previsto'),el('b',gs(sumMoney(rows,projectedCost))));$('calendarDayTotal').replaceChildren(total,net);
+ $('calendarDayTitle').textContent='Gastos del '+fmt(date);$('calendarDayCount').textContent=rows.length+' gasto'+(rows.length===1?'':'s')+' según los filtros activos.';
+ const total=el('div',null,'row');total.append(el('span','Monto gastado'),el('b',gs(sumMoney(rows,c=>c.monto))));const net=el('div',null,'row');net.append(el('span','Costo final previsto'),el('b',gs(sumMoney(rows,projectedCost))));$('calendarDayTotal').replaceChildren(total,net);
  const container=$('calendarDayPurchases');container.replaceChildren();
  for(const c of rows){
   const category=localCategory(c.local),card=creditCards.find(card=>card.id===c.tarjetaId),item=el('article',null,'calendar-purchase'),head=el('div',null,'row');
@@ -2434,22 +2533,23 @@ function drawCalendarDetail(date){
   if(installments(c)>1)item.append(el('div',installments(c)+' cuotas de '+gs(c.valorCuota),'mu'));
   const result=el('div',null,'row');result.append(el('span','Costo final previsto'),el('b',gs(projectedCost(c))));item.append(result);container.append(item);
  }
- if(!rows.length)container.append(el('p','No hay compras en esta fecha con los filtros seleccionados.','mu'));
+ if(!rows.length)container.append(el('p','No hay gastos en esta fecha con los filtros seleccionados.','mu'));
 }
 function initPurchaseCalendar(){
  const select=$('calendarYearMonth');select.replaceChildren(...CALENDAR_MONTHS.map((n,i)=>new Option(n,String(i+1))));select.value=String(Number(dia().slice(5,7)));
  select.onchange=()=>renderPurchaseCalendar();$('calendarPrev').onclick=()=>moveCalendarMonth(-1);$('calendarNext').onclick=()=>moveCalendarMonth(1);
- $('calendarDayClose').onclick=clearCalendarDetail;$('calendarDayDialog').onclose=()=>{calendarDetailDate=null;$('calendarDayPurchases').replaceChildren();$('calendarDayCount').textContent='';$('calendarDayTotal').replaceChildren();$('calendarDayTitle').textContent='Compras del día'};
+ $('calendarDayClose').onclick=clearCalendarDetail;$('calendarDayDialog').onclose=()=>{calendarDetailDate=null;$('calendarDayPurchases').replaceChildren();$('calendarDayCount').textContent='';$('calendarDayTotal').replaceChildren();$('calendarDayTitle').textContent='Gastos del día'};
 }
 
 
 // Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
 const RELEASE_HISTORY=[
+ {version:'1.3.0',date:'2026-12-26',title:'Resumen de gastos y ciclos de tarjetas',changes:['Filtros en acordeón, resumen más compacto y terminología de gastos en toda la interfaz.','Consumo de tarjetas agrupado por entidad, afinidad y corte vigente; ciclos anteriores y gastos sin calendario separados.','Se conservan categorías, cierres, extractos, pagos y datos históricos.']},
  {version:'1.2.0',date:'2026-12-26',title:'Catálogo administrable de categorías',changes:['Quince categorías adicionales con icono y color.','ABM de categorías compartidas solo para el administrador, con alta, edición de presentación, desactivación y reactivación.','Filtros, locales, resumen y calendario sincronizados; los registros históricos se mantienen.']},
  {version:'1.1.2',date:'2026-12-24',title:'Identidad oficial Mohenda',changes:['El sistema adopta el nombre Mohenda en la cabecera, título del navegador y mensajes de acceso y asistencia.','Se mantienen el favicon JO, el historial de versiones, la dirección web y todas las funcionalidades.']},
- {version:'1.1.1',date:'2026-12-24',title:'Identidad visual y resumen simplificado',changes:['Colores fijos: crédito azul, débito rojo, QR verde, transferencia naranja, efectivo gris y billetera rosado.','Resumen con cuatro indicadores; se mantienen los cálculos financieros.','Cabecera con Registro de compras, favicon JO y títulos de sección dentro de la página.']},
- {version:'1.1.0',date:'2026-12-24',title:'Calendario y resumen interactivo',changes:['Colores fijos por categoría y modo de pago.','Calendario mensual con detalle de compras por día; evolución anual conservada.','Compromisos de tarjetas en acordeón.','Versionador con historial y aviso de nuevas publicaciones.']},
- {version:'1.0.0',date:'2026-12-24',title:'Etapa 1 · versión base (numeración retrospectiva)',changes:['Resumen financiero avanzado.','Compras en cuotas, extractos, conciliación y pagos de tarjeta.','Control de reintegros por fecha y destino.'],commit:'84b847c074433a1d1f49aaf93dda8a89d6032174'}
+ {version:'1.1.1',date:'2026-12-24',title:'Identidad visual y resumen simplificado',changes:['Colores fijos: crédito azul, débito rojo, QR verde, transferencia naranja, efectivo gris y billetera rosado.','Resumen con cuatro indicadores; se mantienen los cálculos financieros.','Cabecera con el nombre anterior del sistema, favicon JO y títulos de sección dentro de la página.']},
+ {version:'1.1.0',date:'2026-12-24',title:'Calendario y resumen interactivo',changes:['Colores fijos por categoría y modo de pago.','Calendario mensual con detalle de gastos por día; evolución anual conservada.','Compromisos de tarjetas en acordeón.','Versionador con historial y aviso de nuevas publicaciones.']},
+ {version:'1.0.0',date:'2026-12-24',title:'Etapa 1 · versión base (numeración retrospectiva)',changes:['Resumen financiero avanzado.','Gastos en cuotas, extractos, conciliación y pagos de tarjeta.','Control de reintegros por fecha y destino.'],commit:'84b847c074433a1d1f49aaf93dda8a89d6032174'}
 ];
 const APP_VERSION=RELEASE_HISTORY[0].version;
 let publishedVersion=null,releaseChecking=false,releaseLastCheck=0,releaseCheckMessage='Buscá actualizaciones disponibles.';
