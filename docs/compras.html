@@ -6,7 +6,7 @@
 <title>Mohenda</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta name="Compras" content="">
-<meta name="compras-version" content="1.4.0">
+<meta name="compras-version" content="1.4.1">
 <style>
 /* Mohenda — sistema visual responsive */
 :root{
@@ -595,7 +595,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <div><label for="rein">Reintegro (%)</label><input id="rein" inputmode="decimal" placeholder="0"><div class="mu" id="rg"></div></div></div>
 <div id="reinState" hidden><label for="est">Estado del reintegro</label><select id="est"><option value="p">Pendiente</option><option value="a">Acreditado</option></select></div>
 <div id="refundExpectedPanel" hidden><label for="refundExpected">Fecha prevista de reintegro (opcional)</label><input id="refundExpected" type="date"></div>
-<div id="refundActualPanel" hidden><div class="two"><div><label for="refundActual">Fecha real de acreditación</label><input id="refundActual" type="date"></div><div><label for="refundDestination">Destino del reintegro</label><select id="refundDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select></div></div><p id="refundFormHint" class="mu"></p></div>
+<div id="refundActualPanel" hidden><div class="two"><div><label for="refundActual">Fecha real de acreditación</label><input id="refundActual" type="date"></div><div><label for="refundDestination">Destino del reintegro</label><select id="refundDestination" aria-describedby="refundFormHint"><option value="">Elegir destino</option><option value="tarjeta">En la misma tarjeta del gasto</option><option value="otro">Otra cuenta / efectivo</option></select></div></div><p id="refundFormHint" class="mu" role="status"></p><button type="button" id="refundCardAction" hidden></button></div>
 <div class="box" style="margin-top:14px">Costo final<strong id="neto">Gs. 0</strong><p class="mu">Precio después de descuento y reintegro, sin financiación.</p></div>
 <div id="directSharePanel" class="box"><label for="directShareLink">Vincular gasto con</label><p class="form-legend" id="directShareLegend">Para compartir gastos y sincronizar cuentas con otro usuario vinculado a la aplicación.</p><select id="directShareLink" aria-describedby="directShareLegend directShareHint"><option value="">Gasto personal (sin compartir)</option></select>
 <p id="directShareHint" class="mu" role="status"></p><button type="button" id="directLinkManage">Administrar vinculaciones</button>
@@ -665,7 +665,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <dialog id="releaseDialog" class="fin-dialog" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Versiones del sistema</h2><div id="releaseStatusBox" class="release-status"><div class="row"><span>Versión instalada</span><b id="releaseInstalled">1.3.1</b></div><p class="mu" id="releaseCheckStatus" role="status">Buscá actualizaciones disponibles.</p><div class="acts"><button type="button" id="releaseCheck">Buscar actualización</button><button type="button" class="pri" id="releaseUpdate" hidden>Actualizar ahora</button></div></div><h3>Historial de versiones</h3><div id="releaseHistory"></div><p class="mu"><a href="https://github.com/JODAHIR/job/commits/main/docs/compras.html" target="_blank" rel="noopener noreferrer">Historial técnico en GitHub</a></p><div class="acts"><button type="button" id="releaseClose">Cerrar</button></div></dialog>
 <dialog id="statementDialog" class="fin-dialog" aria-labelledby="statementTitle"><h2 id="statementTitle">Conciliar extracto</h2><form id="statementForm" novalidate><label for="statementFormCard">Tarjeta</label><select id="statementFormCard"></select><label for="statementFormMonth">Mes de cierre</label><input id="statementFormMonth" type="month" min="2000-01" max="2199-12"><div class="two"><div><label for="statementClose">Fecha de cierre</label><input id="statementClose" type="date"></div><div><label for="statementDue">Vencimiento</label><input id="statementDue" type="date"></div></div><label for="statementReal">Importe real del extracto (Gs.)</label><input id="statementReal" type="number" min="0" max="1000000000000" step="1" inputmode="numeric"><p id="statementFormHint" class="mu"></p><p id="statementFormError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementFormClose" type="button">Cancelar</button><button id="statementFormSave" class="pri">Guardar conciliación</button></div></form></dialog>
 <dialog id="statementPaymentDialog" class="fin-dialog" aria-labelledby="statementPayTitle"><h2 id="statementPayTitle">Registrar pago de tarjeta</h2><p id="statementPayHint" class="mu"></p><form id="statementPayForm" novalidate><div class="two"><div><label for="statementPayDate">Fecha del pago</label><input id="statementPayDate" type="date"></div><div><label for="statementPayAmount">Monto (Gs.)</label><input id="statementPayAmount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric"></div></div><label for="statementPayBank">Banco de origen</label><select id="statementPayBank"></select><div id="statementPayOtherPanel" hidden><label for="statementPayOther">Otra entidad</label><input id="statementPayOther" maxlength="100"></div><label for="statementPayReceipt">Número de comprobante</label><input id="statementPayReceipt" maxlength="100" autocomplete="off"><p class="mu">Registra un pago ya realizado. No efectúa transferencias ni modifica cuentas compartidas.</p><p id="statementPayError" class="bad" role="alert" hidden></p><div class="acts"><button id="statementPayClose" type="button">Cancelar</button><button id="statementPaySave" class="pri">Registrar pago</button></div></form></dialog>
-<dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination"><option value="">Elegir destino</option><option value="tarjeta">En esta tarjeta</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
+<dialog id="refundDialog" class="fin-dialog" aria-labelledby="refundDialogTitle"><h2 id="refundDialogTitle">Registrar acreditación</h2><p id="refundDialogDetail" class="mu"></p><form id="refundDialogForm" novalidate><label for="refundDialogDate">Fecha real de acreditación</label><input id="refundDialogDate" type="date"><label for="refundDialogDestination">Destino</label><select id="refundDialogDestination" aria-describedby="refundDialogHint"><option value="">Elegir destino</option><option value="tarjeta">En la misma tarjeta del gasto</option><option value="otro">Otra cuenta / efectivo</option></select><p id="refundDialogHint" class="mu" role="status"></p><button type="button" id="refundDialogEditPurchase" hidden>Completar tarjeta del gasto</button><p id="refundDialogError" class="bad" role="alert" hidden></p><div class="acts"><button id="refundDialogClose" type="button">Cancelar</button><button id="refundDialogSave" class="pri">Guardar acreditación</button></div></form></dialog>
 <dialog id="nameDialog" class="fin-dialog" aria-labelledby="nameDialogTitle"><h2 id="nameDialogTitle">Editar nombre</h2><p id="nameDialogEmail" class="mu"></p><form id="nameForm"><label for="customName">Nombre de presentación</label><input id="customName" maxlength="150" required autocomplete="name"><p id="nameError" class="bad" role="alert" hidden></p><div class="acts"><button type="button" id="nameCancel">Cancelar</button><button id="nameSave" type="submit">Guardar nombre</button></div></form></dialog>
 <dialog id="adminInspect" class="fin-dialog"><h2 id="adminInspectTitle">Gastos y cuentas del usuario</h2><p id="adminInspectStatus" class="mu" role="status"></p><div id="adminInspectBody"></div><div class="acts"><button id="adminInspectClose" type="button">Cerrar</button></div></dialog>
 <dialog id="shareDialog" class="fin-dialog"><h2>Compartir gasto</h2><form id="shareForm"><p id="shareError" class="bad" role="alert" hidden></p><label for="sharePurchase">Elegir mi gasto</label><select id="sharePurchase" required></select><label for="shareLink">Usuario vinculado</label><select id="shareLink" required></select><label for="shareKind">Qué compartir</label><select id="shareKind"><option value="solo">Solo datos básicos de gasto</option><option value="cobrar">Gasto y cuenta por cobrar</option><option value="pagar">Gasto y cuenta por pagar</option></select><div id="shareAmountFields" hidden><label for="shareAmount">Importe acordado (Gs.)</label><input id="shareAmount" type="number" min="1" max="1000000000000" step="1" aria-describedby="historyAmountHint"><p class="mu" id="historyAmountHint"></p><button type="button" id="historyUseFinal" class="credit-small">Usar costo final</button><label for="shareDue">Vencimiento</label><input id="shareDue" type="date" aria-describedby="historyDueHint"><p class="mu" id="historyDueHint"></p><button type="button" id="historyUseDue" class="credit-small">Usar fecha calculada</button><p class="mu">La otra persona deberá aceptar esta cuenta. No se crea ni modifica ninguna cuenta privada existente.</p></div><p class="mu">Se compartirán el comercio, fecha, monto y costo final; no tu entidad bancaria ni otros gastos.</p><div class="acts"><button id="shareClose" type="button">Cancelar</button><button id="shareSave">Compartir</button></div></form></dialog>
@@ -2447,14 +2447,66 @@ function loadStageMeta(c){
  $('purchaseInstallments').value=String(installments(c));$('purchaseInstallmentValue').value=installments(c)>1?c.valorCuota:'';
  $('refundExpected').value=c.reinFechaPrevista||'';$('refundActual').value=c.reinFechaReal||'';$('refundDestination').value=c.reinDestino||'';syncStageFields();
 }
+
+function sameCardRefundFormStatus(){
+ if(pago!=='Crédito')return {hint:pago?'Para acreditar en la misma tarjeta, el gasto debe corresponder a Crédito. Si el reintegro llegó a otra cuenta, elegí la otra opción.':'Elegí Crédito como modo de pago para identificar la tarjeta del gasto.',action:'payment'};
+ if(!purchaseBank()||($('banco').value==='Otra'&&!$('otro').value.trim()))return {hint:'Elegí la entidad bancaria de la tarjeta utilizada en el gasto.',action:'bank'};
+ if(!creditReady&&!sameCreditContext(creditOriginal))return {hint:'Esperá la sincronización de las tarjetas y el calendario.'};
+ const cardId=$('creditCardSelect').value;
+ if(!cardId)return {hint:'Seleccioná la tarjeta / afinidad utilizada en el gasto. Si todavía no está configurada, podés administrarla.',action:'card'};
+ if(!formCreditCycle())return {hint:'Revisá la fecha del gasto y la tarjeta seleccionada.',action:'card'};
+ const name=creditCards.find(c=>c.id===cardId)?.nombre||'Tarjeta registrada',date=$('refundActual').value;
+ if(!date)return {hint:purchaseBank()+' · '+name+' — Indicá la fecha real de acreditación para determinar el extracto.'};
+ if(!validDate(date)||date<$('fecha').value||date>dia())return {hint:'La fecha real de acreditación debe estar entre la fecha del gasto y hoy.'};
+ const cycle=refundCycleMeta(cardId,date,creditOriginal);
+ if(!creditDate(cycle.reinCierre)||!creditDate(cycle.reinVencimiento))return {hint:'No se pudo calcular el ciclo de acreditación. Revisá el calendario de la misma tarjeta.',action:'card'};
+ return {hint:purchaseBank()+' · '+name+' · Cierre '+fmt(creditDate(cycle.reinCierre))+' · Vence '+fmt(creditDate(cycle.reinVencimiento))+'. El reintegro se descontará de este extracto.'};
+}
+function guideSameCardRefund(){
+ const status=sameCardRefundFormStatus();
+ if(status.action==='payment'){$('pagoBtn').focus();$('pagoBtn').onclick()}
+ else if(status.action==='bank'){$('bbtn').focus();$('bbtn').onclick()}
+ else if(status.action==='card'){
+  $('creditCardPanel').scrollIntoView({block:'center'});
+  if(!$('creditAffinityChoices').hidden){const first=$('creditAffinityChoices').querySelector('button');if(first)first.focus();else $('creditManage').focus()}
+  else $('creditManage').focus();
+ }
+}
+function refundDialogStatus(c,date,dest){
+ if(dest!=='tarjeta')return {hint:'Indicá el destino real de la acreditación.'};
+ if(!c||c.pago!=='Crédito')return {hint:'Este gasto no corresponde a Crédito. La imputación en la misma tarjeta solo aplica a gastos con tarjeta de crédito. Si recibiste el reintegro en otra cuenta, elegí esa opción.'};
+ if(!c.tarjetaId||!cardSnapshotValid(c))return {hint:'Este gasto no tiene una tarjeta vinculada. Completá la entidad y la afinidad en el gasto antes de acreditar el reintegro.',edit:true};
+ if(!creditReady)return {hint:'Esperá la sincronización del calendario de tarjetas.'};
+ if(!validDate(date)||date<c.fecha||date>dia())return {hint:'La fecha real de acreditación debe estar entre la fecha del gasto y hoy.'};
+ const name=creditCards.find(x=>x.id===c.tarjetaId)?.nombre||'Tarjeta registrada',cycle=refundCycleMeta(c.tarjetaId,date,c);
+ if(!creditDate(cycle.reinCierre)||!creditDate(cycle.reinVencimiento))return {hint:'No se pudo calcular el ciclo de acreditación. Revisá el calendario de esa tarjeta.',edit:true};
+ return {hint:c.banco+' · '+name+' · Cierre '+fmt(creditDate(cycle.reinCierre))+' · Vence '+fmt(creditDate(cycle.reinVencimiento))+'. El reintegro se descontará de este extracto.',ready:true};
+}
+function syncRefundDialog(){
+ const c=activePurchases().find(x=>x.id===refundTarget),state=refundDialogStatus(c,$('refundDialogDate').value,$('refundDialogDestination').value);
+ $('refundDialogHint').textContent=state.hint;$('refundDialogEditPurchase').hidden=!state.edit;
+ $('refundDialogEditPurchase').disabled=refundBusy||$('refundDialogSave').disabled;
+}
+function editRefundPurchase(){
+ const c=activePurchases().find(x=>x.id===refundTarget);
+ if(!cloudReady||refundBusy||!c||c.pago!=='Crédito')return;
+ if(edit&&edit!==c.id&&!confirm('¿Descartar la edición actual para completar la tarjeta de este gasto?'))return;
+ const date=$('refundDialogDate').value;$('refundDialog').close();load(c);
+ $('est').value='a';$('refundActual').value=date;$('refundDestination').value='tarjeta';syncStageFields();
+ $('creditCardPanel').scrollIntoView({block:'center'});$('creditManage').focus({preventScroll:true});
+}
+
 function syncStageFields(){
  const [discount,refund]=montos(),q=Number($('purchaseInstallments').value),principal=num('monto')-discount,quota=Number($('purchaseInstallmentValue').value);
  $('purchaseInstallmentPanel').hidden=pago!=='Crédito';$('purchaseInstallmentValuePanel').hidden=pago!=='Crédito'||q<=1;
  $('purchaseInstallmentHint').textContent=q>1&&pago==='Crédito'?(quota>0?'Total financiado: '+gs(q*quota)+' · Diferencia con el gasto: '+gs(q*quota-principal):'Valor orientativo sin financiación: '+gs(Math.ceil(Math.max(0,principal)/q))+' por cuota.')+' Las cuotas no crean otros gastos.':'';
  $('refundExpectedPanel').hidden=refund<=0;const active=refund>0&&$('est').value==='a';$('refundActualPanel').hidden=!active;
  $('refundActual').min=$('fecha').value;$('refundActual').max=dia();$('refundExpected').min=$('fecha').value;
- const cardOption=$('refundDestination').options[1];if(cardOption)cardOption.disabled=pago!=='Crédito'||!$('creditCardSelect').value;
- $('refundFormHint').textContent=active&&$('refundDestination').value==='tarjeta'?'Solo se descontará del extracto del ciclo de acreditación.':active?'Indicá el destino real. Las acreditaciones anteriores sin fecha no se imputan automáticamente.':'';
+ const cardOption=$('refundDestination').options[1];if(cardOption)cardOption.disabled=false;
+ const same=active&&$('refundDestination').value==='tarjeta',status=same?sameCardRefundFormStatus():null,action=$('refundCardAction');
+ $('refundFormHint').textContent=status?status.hint:active?'Indicá el destino real. Las acreditaciones anteriores sin fecha no se imputan automáticamente.':'';
+ action.hidden=!status?.action;action.textContent=({payment:'Elegir modo de pago',bank:'Elegir entidad bancaria',card:'Completar tarjeta del gasto'})[status?.action]||'';
+
 }
 function stageSummaryPeriod(){if($('summaryPeriod').value==='year')return creditYear(Number($('summaryYear').value))?$('summaryYear').value:dia().slice(0,4);const v=$('mes').value,[y,m]=v.split('-').map(Number);return creditYear(y)&&creditMonth(m)?v:dia().slice(0,7)}
 function stageFilter(c){return (!$('summaryCategory').value||localCategory(c.local)===$('summaryCategory').value)&&(!$('summaryBank').value||($('summaryBank').value==='__none'?!c.banco:c.banco===$('summaryBank').value))&&(!$('summaryMode').value||c.pago===$('summaryMode').value)}
@@ -2601,7 +2653,7 @@ function stageStatementRef(owner,type,id){if(!statementTypes.includes(type)||!al
 function needStatements(){const owner=requireCloud();if(!statementReady||!creditReady||statementBusy)failure('Esperá la sincronización de tarjetas y extractos.');return owner}
 function stageCloseDialogs(){for(const id of ['statementDialog','statementPaymentDialog','refundDialog'])if($(id).open)$(id).close()}
 function clearStatements(){
- statementRun++;for(const off of statementOff)off();statementOff=[];statementDocs=[];statementPayments=[];statementReady=false;statementError=false;statementBusy=false;statementTarget=null;refundTarget=null;refundBusy=false;stageCloseDialogs();for(const id of ['statementForm','statementPayForm','refundDialogForm'])$(id).reset();for(const id of ['statementFormHint','statementPayHint','refundDialogDetail','statementFormError','statementPayError','refundDialogError'])$(id).textContent='';$('statementFormCard').replaceChildren();$('statementPayBank').replaceChildren();$('statementScope').value='open';$('statementMonth').value=dia().slice(0,7);$('statementCard').replaceChildren(new Option('Todas las tarjetas',''));$('statementLimit').hidden=true;statementLimit=24;$('refundStatus').value='pending';$('refundSearch').value='';$('summaryPeriod').value='month';$('summaryYear').value=dia().slice(0,4);$('summaryCategory').value='';$('summaryMode').value='';$('summaryBank').value='';
+ statementRun++;for(const off of statementOff)off();statementOff=[];statementDocs=[];statementPayments=[];statementReady=false;statementError=false;statementBusy=false;statementTarget=null;refundTarget=null;refundBusy=false;stageCloseDialogs();for(const id of ['statementForm','statementPayForm','refundDialogForm'])$(id).reset();for(const id of ['statementFormHint','statementPayHint','refundDialogDetail','refundDialogHint','statementFormError','statementPayError','refundDialogError'])$(id).textContent='';$('statementFormCard').replaceChildren();$('statementPayBank').replaceChildren();$('statementScope').value='open';$('statementMonth').value=dia().slice(0,7);$('statementCard').replaceChildren(new Option('Todas las tarjetas',''));$('statementLimit').hidden=true;statementLimit=24;$('refundStatus').value='pending';$('refundSearch').value='';$('summaryPeriod').value='month';$('summaryYear').value=dia().slice(0,4);$('summaryCategory').value='';$('summaryMode').value='';$('summaryBank').value='';
 }
 function startStatements(owner,token){
  for(const off of statementOff)off();statementOff=[];const run=++statementRun,online=new Set();statementReady=false;statementError=false;
@@ -2691,7 +2743,7 @@ function renderRefunds(){
  }));if(!rows.length)$('refundList').append(el('p','Sin reintegros para estos filtros.','mu'));
 }
 function openRefund(c){
- if(!cloudReady||refundBusy||!c.rein||purchaseHidden(c))return;refundTarget=c.id;$('refundDialogDetail').textContent=c.local+' · '+gs(c.rein);$('refundDialogDate').value=c.reinFechaReal||dia();$('refundDialogDate').min=c.fecha;$('refundDialogDate').max=dia();$('refundDialogDestination').value=c.reinDestino||'';$('refundDialogDestination').options[1].disabled=c.pago!=='Crédito'||!c.tarjetaId;$('refundDialogError').hidden=true;$('refundDialogSave').disabled=false;$('refundDialogClose').disabled=false;$('refundDialog').showModal();
+ if(!cloudReady||refundBusy||!c.rein||purchaseHidden(c))return;refundTarget=c.id;$('refundDialogDetail').textContent=c.local+' · '+gs(c.rein);$('refundDialogDate').value=c.reinFechaReal||dia();$('refundDialogDate').min=c.fecha;$('refundDialogDate').max=dia();$('refundDialogDestination').value=c.reinDestino||'';$('refundDialogDestination').options[1].disabled=false;$('refundDialogError').hidden=true;$('refundDialogSave').disabled=false;$('refundDialogClose').disabled=false;syncRefundDialog();$('refundDialog').showModal();
 }
 async function saveRefund(id,date,destination){
  const owner=requireCloud(),token=epoch,r=ref('compras',id,owner);if(refundBusy)failure('Esperá el guardado.');refundBusy=true;
@@ -2762,6 +2814,7 @@ function initPurchaseCalendar(){
 
 // Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
 const RELEASE_HISTORY=[
+ {version:'1.4.1',date:'2026-12-27',title:'Reintegros en la misma tarjeta',changes:['Destino en la misma tarjeta seleccionable desde el inicio, con guía para completar el modo de pago, banco y afinidad.','Vista previa del cierre y vencimiento según la fecha real de acreditación; validación de gastos sin tarjeta antes de guardar.','Se conserva la imputación a la misma tarjeta y los extractos históricos, sin cambios en las reglas de Firebase.']},
  {version:'1.4.0',date:'2026-12-27',title:'Menú modular y calendario de tarjetas',changes:['Menú responsive por módulos con iconos y accesos existentes.','Tarjetas y cierres en acordeones por entidad; formulario de cierre específico desplegable.','Proyección automática de seis próximos cierres por tarjeta activa, priorizando fechas específicas y preservando históricos.','Leyenda general del historial oculta; totales por entidad y paginación conservados.']},
  {version:'1.3.1',date:'2026-12-26',title:'Historial agrupado por entidad',changes:['Acordeones por entidad bancaria, cerrados inicialmente, con cantidad y total de gastos activos según los filtros.','Detalle por modo de pago, conservación de paginación, permisos y acciones originales.']},
  {version:'1.3.0',date:'2026-12-26',title:'Resumen de gastos y ciclos de tarjetas',changes:['Filtros en acordeón, resumen más compacto y terminología de gastos en toda la interfaz.','Consumo de tarjetas agrupado por entidad, afinidad y corte vigente; ciclos anteriores y gastos sin calendario separados.','Se conservan categorías, cierres, extractos, pagos y datos históricos.']},
@@ -2815,12 +2868,12 @@ function initStage1(){
  initCategories();PAGOS.forEach(p=>$('summaryMode').add(new Option(p,p)));
  $('summaryYear').value=dia().slice(0,4);$('statementMonth').value=dia().slice(0,7);initPurchaseCalendar();
  for(const id of ['summaryPeriod','summaryYear','summaryCategory','summaryBank','summaryMode'])$(id).onchange=renderAdvancedSummary;
- $('purchaseInstallments').oninput=syncStageFields;$('purchaseInstallmentValue').oninput=syncStageFields;$('est').onchange=syncStageFields;$('refundDestination').onchange=syncStageFields;
+ $('purchaseInstallments').oninput=syncStageFields;$('purchaseInstallmentValue').oninput=syncStageFields;$('est').onchange=syncStageFields;$('refundDestination').onchange=syncStageFields;$('refundActual').onchange=syncStageFields;$('refundCardAction').onclick=guideSameCardRefund;
  for(const id of ['statementScope','statementMonth','statementCard'])$(id).onchange=()=>{statementLimit=24;renderStatements()};
  $('statementLimit').onclick=()=>{statementLimit+=24;renderStatements()};$('statementRetry').onclick=()=>{if(uid)startStatements(uid,epoch)};
  $('summaryOpenStatements').onclick=()=>go('extractos');$('summaryOpenRefunds').onclick=()=>go('reintegros');$('statementManageCards').onclick=()=>go('tarjetas');
  $('statementFormCard').onchange=fillStatementCycle;$('statementFormMonth').onchange=fillStatementCycle;
- $('statementFormClose').onclick=()=>$('statementDialog').close();$('statementPayClose').onclick=()=>$('statementPaymentDialog').close();$('refundDialogClose').onclick=()=>$('refundDialog').close();
+ $('statementFormClose').onclick=()=>$('statementDialog').close();$('statementPayClose').onclick=()=>$('statementPaymentDialog').close();$('refundDialogClose').onclick=()=>$('refundDialog').close();$('refundDialogDestination').onchange=syncRefundDialog;$('refundDialogDate').onchange=syncRefundDialog;$('refundDialogEditPurchase').onclick=editRefundPurchase;
  $('statementPayBank').onchange=()=>{$('statementPayOtherPanel').hidden=$('statementPayBank').value!=='__other'};
  for(const [id,close] of [['statementDialog','statementFormClose'],['statementPaymentDialog','statementPayClose'],['refundDialog','refundDialogClose']])$(id).addEventListener('cancel',e=>{if($(close).disabled)e.preventDefault()});
  $('statementForm').onsubmit=async e=>{e.preventDefault();if($('statementFormSave').disabled)return;const token=epoch,[anio,mes]=$('statementFormMonth').value.split('-').map(Number),v={tarjetaId:$('statementFormCard').value,anio,mes,cierre:$('statementClose').value,vencimiento:$('statementDue').value,importeReal:Number($('statementReal').value)};if($('statementReal').value===''){$('statementFormError').textContent='Ingresá el importe real del extracto.';$('statementFormError').hidden=false;return}
@@ -2828,7 +2881,7 @@ function initStage1(){
  $('statementPayForm').onsubmit=async e=>{e.preventDefault();if($('statementPaySave').disabled||!statementTarget)return;const token=epoch,id=statementTarget,b=$('statementPayBank').value,m={importe:Number($('statementPayAmount').value),fecha:$('statementPayDate').value,bancoOrigen:b==='__other'?$('statementPayOther').value.trim():b==='__cash'?'Efectivo / caja':b,comprobante:$('statementPayReceipt').value.trim()};
   $('statementPaySave').disabled=$('statementPayClose').disabled=true;try{const task=postStatementPayment(id,m);statementBusy=true;await task;if(epoch===token){$('statementPaymentDialog').close();msg('Pago de tarjeta registrado')}}catch(x){if(epoch===token){$('statementPayError').textContent=finError(x);$('statementPayError').hidden=false}}finally{if(epoch===token){statementBusy=false;$('statementPaySave').disabled=$('statementPayClose').disabled=false;renderStatements()}}};
  $('refundStatus').onchange=renderRefunds;$('refundSearch').oninput=renderRefunds;
- $('refundDialogForm').onsubmit=async e=>{e.preventDefault();if($('refundDialogSave').disabled||!refundTarget)return;const token=epoch,id=refundTarget,date=$('refundDialogDate').value,destination=$('refundDialogDestination').value;if(!date||!destination){$('refundDialogError').textContent='Completá fecha y destino.';$('refundDialogError').hidden=false;return}$('refundDialogSave').disabled=$('refundDialogClose').disabled=true;try{await saveRefund(id,date,destination);if(epoch===token){$('refundDialog').close();msg('Reintegro acreditado')}}catch(x){if(epoch===token){$('refundDialogError').textContent=finError(x);$('refundDialogError').hidden=false}}finally{if(epoch===token)$('refundDialogSave').disabled=$('refundDialogClose').disabled=false}};
+ $('refundDialogForm').onsubmit=async e=>{e.preventDefault();if($('refundDialogSave').disabled||!refundTarget)return;const token=epoch,id=refundTarget,date=$('refundDialogDate').value,destination=$('refundDialogDestination').value;if(!date||!destination){$('refundDialogError').textContent='Completá fecha y destino.';$('refundDialogError').hidden=false;return}if(destination==='tarjeta'){const c=activePurchases().find(x=>x.id===id),state=refundDialogStatus(c,date,destination);if(!state.ready){$('refundDialogError').textContent=state.hint;$('refundDialogError').hidden=false;syncRefundDialog();return}}$('refundDialogSave').disabled=$('refundDialogClose').disabled=$('refundDialogEditPurchase').disabled=true;try{await saveRefund(id,date,destination);if(epoch===token){$('refundDialog').close();msg('Reintegro acreditado')}}catch(x){if(epoch===token){$('refundDialogError').textContent=finError(x);$('refundDialogError').hidden=false}}finally{if(epoch===token){$('refundDialogSave').disabled=$('refundDialogClose').disabled=false;syncRefundDialog()}}};
 }
 
 (async()=>{
