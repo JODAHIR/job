@@ -6,7 +6,7 @@
 <title>Mohenda</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta name="Compras" content="">
-<meta name="compras-version" content="1.3.1">
+<meta name="compras-version" content="1.4.0">
 <style>
 /* Mohenda — sistema visual responsive */
 :root{
@@ -472,6 +472,59 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
  #list .history-bank>summary::after{grid-area:arrow}
 }
 
+
+/* Mohenda 1.4: navegación modular y calendario privado agrupado */
+#appNav .nav-module{min-width:0;display:grid;gap:3px;align-content:start;padding:0 0 7px}
+#appNav .nav-module+.nav-module{border-top:1px solid var(--ln);padding-top:9px}
+#appNav .nav-module-title{font-size:.68rem;line-height:1.4;text-transform:uppercase;letter-spacing:.035em;color:var(--mu);margin:5px 9px;font-weight:700}
+#appNav .nav-module button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 9px;min-height:44px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#appNav .nav-module button span{min-width:0}
+#appNav .nav-icon{width:19px;height:19px;flex:0 0 19px}
+.credit-bank-group{border:1px solid var(--ln);border-radius:var(--radius);background:var(--bg);overflow:hidden;min-width:0;margin:0 0 10px}
+.credit-bank-group>summary{display:flex;gap:10px;align-items:center;min-height:56px;padding:13px 15px;background:var(--panel);cursor:pointer;list-style:none}
+.credit-bank-group>summary::-webkit-details-marker{display:none}
+.credit-bank-group>summary::after{content:'▸';margin-inline-start:auto;color:var(--mu);flex:none}
+.credit-bank-group[open]>summary::after{content:'▾'}
+.credit-bank-group[open]>summary{border-bottom:1px solid var(--ln)}
+.credit-bank-group>summary:focus-visible{outline-offset:-3px}
+.credit-bank-logo{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:var(--bg);border-radius:9px;overflow:hidden;color:var(--primary)}
+.credit-bank-logo img{width:100%;height:100%;object-fit:contain}
+.credit-bank-logo i{font-style:normal;font-weight:700}
+.credit-bank-title{display:grid;gap:2px;overflow-wrap:anywhere;min-width:0}
+.credit-bank-title small{font-size:.78rem}
+.credit-bank-body,#creditPeriodForm{padding:12px 14px;min-width:0}
+.credit-bank-body>.box:last-child{margin-bottom:0}
+.credit-cycle-card{min-width:0;margin-bottom:14px}
+.credit-cycle-card:last-child{margin-bottom:0}
+.credit-cycle-card>h3{margin:0 0 8px;font-size:.95rem}
+.credit-cycle-card>h4{font-size:.8rem;color:var(--mu);margin:12px 0 6px}
+.credit-period-row{border:1px solid var(--ln);border-radius:10px;padding:11px;margin-bottom:7px;background:var(--bg)}
+.credit-period-row:last-child{margin-bottom:0}
+.credit-period-row .row{flex-wrap:wrap;gap:6px}
+.credit-period-row .acts{margin-top:8px}
+.credit-period-row .acts button{font-size:.8rem;min-width:0;overflow-wrap:anywhere}
+.credit-cycle-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.credit-cycle-dates>div{display:grid;gap:3px;min-width:0}
+.credit-cycle-dates b{font-size:.9rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.credit-cycle-dates small{font-size:.75rem;color:var(--mu)}
+.credit-cycle-estimated{color:var(--primary);font-size:.8rem;font-weight:700}
+.credit-cycle-card+.credit-cycle-card{padding-top:14px;border-top:1px solid var(--ln)}
+.credit-next{margin-top:10px;background:var(--panel);border-radius:8px;padding:8px}
+#creditPeriodForm .acts{margin-bottom:0}
+@media(min-width:800px){#appNav .nav-module{flex:none}}
+@media(max-width:799px){#appNav.menu-open{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+#appNav .nav-module{padding:5px;border:1px solid var(--ln);border-radius:10px}
+#appNav .nav-module+.nav-module{border-top:1px solid var(--ln);padding-top:5px}
+#appNav .nav-module button{font-size:.79rem;padding:7px 5px;gap:6px}
+#appNav .nav-icon{width:17px;height:17px;flex-basis:17px}
+#appNav .nav-module-title{margin:3px 5px}}
+@media(max-width:420px){#appNav.menu-open{grid-template-columns:minmax(0,1fr)}
+#appNav .nav-module{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#appNav .nav-module-title{grid-column:1/-1}
+.credit-bank-body,#creditPeriodForm{padding:9px}
+.credit-bank-group>summary{padding:11px;gap:8px}
+.credit-cycle-dates b{font-size:.82rem}}
+
 </style>
 </head>
 <body>
@@ -499,7 +552,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <p id="authCopyStatus" class="mu" role="status" hidden></p>
 </details>
 </div></main>
-<nav id="appNav" aria-label="Menú" hidden><button data-v="new">+ Registrar gasto</button><button data-v="res">Resumen</button><button data-v="his">Historial</button><button data-v="loc">Locales</button><button data-v="cobrar">Por cobrar</button><button data-v="pagar">Por pagar</button><button data-v="personas">Personas</button><button data-v="vinculados">Vinculados</button><button data-v="compartidas">Compartidas</button><button data-v="tarjetas">Tarjetas</button><button data-v="extractos">Extractos de tarjetas</button><button data-v="reintegros">Reintegros</button></nav>
+<nav id="appNav" aria-label="Menú" hidden><div class="nav-module" role="group" aria-labelledby="navModule0"><h2 id="navModule0" class="nav-module-title">Gestión de gastos</h2><button type="button" data-v="res"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="navLabel-res">Resumen</span></button><button type="button" data-v="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span id="navLabel-new">Registrar gasto</span></button><button type="button" data-v="his"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 5v7h7M12 7v5l3 2"/></svg><span id="navLabel-his">Historial</span></button><button type="button" data-v="loc"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10v11h16V10M3 10l2-7h14l2 7M3 10c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0M10 21v-6h4v6"/></svg><span id="navLabel-loc">Locales</span></button></div><div class="nav-module" role="group" aria-labelledby="navModule1"><h2 id="navModule1" class="nav-module-title">Gestión financiera</h2><button type="button" data-v="cobrar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 10v8h8"/></svg><span id="navLabel-cobrar">Por cobrar</span></button><button type="button" data-v="pagar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M10 6h8v8"/></svg><span id="navLabel-pagar">Por pagar</span></button><button type="button" data-v="reintegros"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h14l-4-4M20 14H6l4 4"/></svg><span id="navLabel-reintegros">Reintegros</span></button></div><div class="nav-module" role="group" aria-labelledby="navModule2"><h2 id="navModule2" class="nav-module-title">Tarjetas de crédito</h2><button type="button" data-v="tarjetas"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg><span id="navLabel-tarjetas">Mis tarjetas</span></button><button type="button" data-v="extractos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6M9 16h4"/></svg><span id="navLabel-extractos">Extractos de tarjetas</span></button></div><div class="nav-module" role="group" aria-labelledby="navModule3"><h2 id="navModule3" class="nav-module-title">Personas y vínculos</h2><button type="button" data-v="personas"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/></svg><span id="navLabel-personas">Personas</span></button><button type="button" data-v="vinculados"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg><span id="navLabel-vinculados">Usuarios vinculados</span></button><button type="button" data-v="compartidas"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3m-6 7 6 3"/></svg><span id="navLabel-compartidas">Gastos compartidos</span></button></div></nav>
 <button type="button" id="menuToggle" aria-label="Abrir menú" aria-controls="appNav" aria-expanded="false" hidden><span id="menuGlyph" aria-hidden="true">☰</span><span id="menuBadge" aria-hidden="true" hidden></span></button>
 <button type="button" id="newPurchaseFab" aria-label="Agregar gasto" title="Agregar gasto" hidden><span aria-hidden="true">+</span></button>
 <main id="appMain" hidden>
@@ -566,7 +619,7 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <select id="fp" aria-label="Filtrar por modo de pago"></select><select id="fb" aria-label="Filtrar por entidad"></select></div>
 <select id="ord" aria-label="Ordenar"><option value="f">Más recientes primero</option><option value="F">Más antiguas primero</option><option value="m">Mayor monto primero</option><option value="l">Local, A a Z</option></select>
 <div class="acts"><button type="button" id="agr" aria-pressed="true">Agrupar por entidad y pago</button></div>
-<p class="mu" id="tot"></p><div id="list"></div>
+<p class="mu" id="tot" hidden></p><div id="list"></div>
 <div class="acts"><button id="ant">Anterior</button><button id="sig">Siguiente</button></div>
 <div class="acts"><button id="copiar">Copiar para Excel</button></div>
 <textarea id="txt" hidden rows="6" style="width:100%" aria-label="Datos para copiar"></textarea>
@@ -589,10 +642,10 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 <div class="credit-settings-title"><h2>Mis tarjetas de crédito</h2><button id="creditBack" type="button">Volver al gasto</button></div>
 <p class="mu">Configuración privada. No ingreses números de tarjeta, códigos de seguridad ni credenciales. Los días habituales son estimaciones; registrá fechas específicas cuando conozcas el calendario real.</p>
 <p id="creditStatus" class="mu" role="status">Sincronizando configuración privada…</p><button type="button" id="creditRetry" hidden>Reintentar sincronización</button>
-<form id="creditForm" class="box" novalidate><h2 id="creditFormTitle">Nueva tarjeta</h2><label for="creditName">Nombre identificativo</label><input id="creditName" maxlength="80" placeholder="Ej. Visa personal" autocomplete="off" required><label for="creditBankBtn">Entidad bancaria</label><button type="button" id="creditBankBtn" class="bk picker-button" aria-haspopup="dialog" aria-controls="creditBankDialog"></button><input id="creditBank" type="hidden"><div id="creditBankOtherPanel" hidden><label for="creditBankOther">Nombre de otra entidad</label><input id="creditBankOther" maxlength="100" autocomplete="off" placeholder="Escribir nombre de la entidad"></div><div class="two"><div><label for="creditCloseDay">Día habitual de cierre</label><input id="creditCloseDay" type="number" min="1" max="31" step="1" required></div><div><label for="creditDueDay">Día habitual de vencimiento</label><input id="creditDueDay" type="number" min="1" max="31" step="1" required></div></div><p class="mu">Cuando un mes no tenga ese día, se usa su último día. Si el vencimiento no es posterior al cierre, se pasa al siguiente mes.</p><p id="creditFormError" role="alert" class="bad"></p><div class="acts"><button type="button" id="creditCardClear">Cancelar</button><button id="creditSave" disabled>Guardar tarjeta</button></div></form>
+<form id="creditForm" class="box" novalidate><h2 id="creditFormTitle">Nueva tarjeta</h2><label for="creditName">Nombre identificativo</label><input id="creditName" maxlength="80" placeholder="Ej. Visa personal" autocomplete="off" required><label for="creditBankBtn">Entidad bancaria</label><button type="button" id="creditBankBtn" class="bk picker-button" aria-haspopup="dialog" aria-controls="creditBankDialog"></button><input id="creditBank" type="hidden"><div id="creditBankOtherPanel" hidden><label for="creditBankOther">Nombre de otra entidad</label><input id="creditBankOther" maxlength="100" autocomplete="off" placeholder="Escribir nombre de la entidad"></div><div class="two"><div><label for="creditCloseDay">Día habitual de cierre</label><input id="creditCloseDay" type="number" min="1" max="31" step="1" required></div><div><label for="creditDueDay">Día habitual de vencimiento</label><input id="creditDueDay" type="number" min="1" max="31" step="1" required></div></div><p class="mu">Los días habituales sirven para estimar los cierres de cada mes. Un cierre específico tiene prioridad solo en su período. Si el mes no tiene ese día, se usa el último día; si el vencimiento no es posterior al cierre, pasa al mes siguiente.</p><p id="creditFormError" role="alert" class="bad"></p><div class="acts"><button type="button" id="creditCardClear">Cancelar</button><button id="creditSave" disabled>Guardar tarjeta</button></div></form>
 <label for="creditSearch">Buscar tarjeta</label><input id="creditSearch" type="search" placeholder="Nombre o entidad"><div id="creditList" style="margin-top:10px"></div>
-<h2 class="fin-title">Calendario de cierres y vencimientos</h2><p class="mu">Cada período corresponde al mes en que cierra el extracto. Las fechas específicas activas tienen prioridad sobre los días habituales. Las cuentas ya registradas no cambian.</p>
-<form id="creditPeriodForm" class="box" novalidate><h2 id="creditPeriodTitle">Nuevo cierre específico</h2><label for="creditPeriodCard">Tarjeta del calendario</label><select id="creditPeriodCard"><option value="">Elegir tarjeta</option></select><label for="creditPeriodMonth">Período de cierre</label><input id="creditPeriodMonth" type="month" min="2000-01" max="2199-12" required><div class="two"><div><label for="creditPeriodClose">Fecha de cierre</label><input id="creditPeriodClose" type="date" required></div><div><label for="creditPeriodDue">Fecha de vencimiento</label><input id="creditPeriodDue" type="date" required></div></div><p id="creditPeriodError" role="alert" class="bad"></p><div class="acts"><button id="creditPeriodClear" type="button">Cancelar</button><button id="creditPeriodSave" disabled>Guardar cierre</button></div></form><div id="creditPeriodList"></div>
+<h2 class="fin-title">Calendario de cierres y vencimientos</h2><p class="mu">Próximos seis cierres de cada tarjeta activa. Los estimados se calculan automáticamente; los específicos activos tienen prioridad. Las fechas y cuentas ya registradas se conservan.</p>
+<details id="creditPeriodAccordion" class="credit-bank-group"><summary><b id="creditPeriodTitle">Nuevo cierre específico</b></summary><form id="creditPeriodForm" novalidate><label for="creditPeriodCard">Tarjeta del calendario</label><select id="creditPeriodCard"><option value="">Elegir tarjeta</option></select><label for="creditPeriodMonth">Período de cierre</label><input id="creditPeriodMonth" type="month" min="2000-01" max="2199-12" required><div class="two"><div><label for="creditPeriodClose">Fecha de cierre</label><input id="creditPeriodClose" type="date" required></div><div><label for="creditPeriodDue">Fecha de vencimiento</label><input id="creditPeriodDue" type="date" required></div></div><p id="creditPeriodError" role="alert" class="bad"></p><div class="acts"><button id="creditPeriodClear" type="button">Cancelar</button><button id="creditPeriodSave" disabled>Guardar cierre</button></div></form></details><div id="creditPeriodList"></div>
 </section>
 <section id="extractos" hidden>
 <h2>Extractos de tarjetas</h2><p id="statementStatus" role="status" class="mu"></p><button type="button" id="statementRetry" hidden>Reintentar sincronización</button>
@@ -1842,7 +1895,7 @@ function renderSharing(){
   return b
  }):[blank('Todavía no hay vinculaciones.')]));
  const count=sharedAccounts.filter(c=>c.estado==='pendiente'&&c.peerUid===uid).length+sharedMoves.filter(m=>m.estado==='pendiente'&&m.propuestoPor!==uid).length;
- const nav=document.querySelector('nav button[data-v="vinculados"]'),sharedNav=document.querySelector('nav button[data-v="compartidas"]');if(nav)nav.textContent=incoming.length?'Vinculados ('+incoming.length+')':'Vinculados';if(sharedNav)sharedNav.textContent=count?'Compartidas ('+count+')':'Compartidas';setMenuBadge(incoming.length+count);
+ const nav=document.querySelector('nav button[data-v="vinculados"]'),sharedNav=document.querySelector('nav button[data-v="compartidas"]');if(nav)$('navLabel-vinculados').textContent='Usuarios vinculados'+(incoming.length?' ('+incoming.length+')':'');if(sharedNav)$('navLabel-compartidas').textContent='Gastos compartidos'+(count?' ('+count+')':'');setMenuBadge(incoming.length+count);
  setPersonLinkOptions();renderDirectShare();
  $('sharedAccountList').replaceChildren(...(sharedAccounts.length?sharedAccounts.map(sharedAccountCard):[blank('Sin cuentas compartidas.')]));
  $('sharedPurchaseList').replaceChildren(...(sharedPurchases.length?sharedPurchases.map(p=>{
@@ -2221,7 +2274,7 @@ async function saveCredit(type,id,value,existing){
   t.set(ref,{...payload,creadoEn:snap.exists()?snap.data().creadoEn:F.serverTimestamp(),actualizadoEn:F.serverTimestamp()});
  });return epoch===token}finally{if(epoch===token){creditBusy=false;renderCreditSettings()}}
 }
-function clearCredit(){creditRun++;for(const off of creditOff)off();creditOff=[];creditCards=[];creditPeriods=[];creditReady=false;creditError=false;creditBusy=false;creditEditId=null;creditPeriodEdit=null;$('creditSearch').value='';$('creditPeriodCard').replaceChildren();resetCardForm();resetPeriodForm();resetCreditPurchase();renderCreditSettings()}
+function clearCredit(){resetCreditBankGroups();creditRun++;for(const off of creditOff)off();creditOff=[];creditCards=[];creditPeriods=[];creditReady=false;creditError=false;creditBusy=false;creditEditId=null;creditPeriodEdit=null;$('creditSearch').value='';$('creditPeriodCard').replaceChildren();resetCardForm();resetPeriodForm();resetCreditPurchase();renderCreditSettings()}
 function startCredit(owner,token){
  for(const off of creditOff)off();creditOff=[];const run=++creditRun,online=new Set();creditReady=false;creditError=false;
  for(const type of creditTypes)creditOff.push(F.onSnapshot(F.collection(db,'usuarios',owner,type),{includeMetadataChanges:true},s=>{
@@ -2243,22 +2296,97 @@ $('creditBankBtn').onclick=()=>{gridCreditBank();$('creditBankDialog').showModal
 $('creditBankClose').onclick=()=>$('creditBankDialog').close();
 $('creditBankRetry').onclick=()=>{if(uid)startBankCatalog(uid,epoch)};
 $('creditBankOther').oninput=()=>{$('creditBank').value=$('creditBankOther').value;showCreditBank()};
+
+const creditBankOpen={cards:new Set(),periods:new Set()};
+function resetCreditBankGroups(){for(const k of Object.keys(creditBankOpen))creditBankOpen[k].clear();$('creditList').replaceChildren();$('creditPeriodList').replaceChildren()}
+function upcomingCreditCycles(card,asOf=dia(),periods=creditPeriods,count=6){
+ if(!card||!card.activa||!creditCardValid(card)||!validDate(asOf))return [];
+ const [y,m]=asOf.split('-').map(Number);if(!creditYear(y))return [];
+ const result=[];
+ for(let i=0;i<=count&&result.length<count;i++){
+  const [anio,mes]=creditMonthOffset(y,m,i);if(!creditYear(anio))break;
+  const cycle=creditCycleForMonth(card,anio,mes,periods);if(cycle.cierre<asOf)continue;
+  const saved=periods.find(p=>p.tarjetaId===card.id&&p.anio===anio&&p.mes===mes&&creditPeriodValid(p));
+  result.push({...cycle,anio,mes,tarjetaId:card.id,saved:saved||null});
+ }
+ return result;
+}
+function creditBankSections(container,kind,items,bankOf,renderBody,countLabel){
+ const opened=creditBankOpen[kind];let focused=null,restore=null;
+ for(const old of container.children){if(old.tagName!=='DETAILS'||old.dataset.creditBank===undefined)continue;
+  if(old.open)opened.add(old.dataset.creditBank);else opened.delete(old.dataset.creditBank);
+  if(old.firstElementChild===document.activeElement)focused=old.dataset.creditBank;
+ }
+ const groups=new Map();
+ for(const item of items){const bank=bankOf(item)||'Sin entidad',id=key(bank);
+  if(!groups.has(id))groups.set(id,{bank,items:[]});groups.get(id).items.push(item);
+ }
+ const sections=[];
+ for(const [id,g] of [...groups].sort((a,b)=>a[1].bank.localeCompare(b[1].bank,'es'))){
+  const d=el('details',null,'credit-bank-group');d.dataset.creditBank=id;d.open=opened.has(id);
+  const summary=el('summary'),logo=el('span',null,'credit-bank-logo'),title=el('span',null,'credit-bank-title');
+  logo.setAttribute('aria-hidden','true');logo.append(face(g.bank==='Sin entidad'?'':g.bank));
+  title.append(el('b',g.bank),el('small',countLabel(g.items),'mu'));summary.append(logo,title);
+  const body=el('div',null,'credit-bank-body');renderBody(body,g.items);d.append(summary,body);sections.push(d);
+  if(focused===id)restore=summary;
+ }
+ container.replaceChildren(...sections);if(restore)restore.focus({preventScroll:true});
+}
+function creditDatePair(cl,du){const dates=el('div',null,'credit-cycle-dates');for(const [label,value] of [['Cierre',cl],['Vencimiento',du]]){const field=el('div');field.append(el('small',label),el('b',fmt(value)));dates.append(field)}return dates}
+function openCreditPeriod(){ $('creditPeriodAccordion').open=true; }
+function newSpecificFromCycle(c){
+ if(!creditReady||!cloudReady||creditBusy)return;
+ if(c.saved){editPeriod(c.saved);return}
+ resetPeriodForm();openCreditPeriod();$('creditPeriodCard').value=c.tarjetaId;$('creditPeriodMonth').value=statementPeriod(c.anio,c.mes);fillPeriodDefault();renderCreditSettings();$('creditPeriodClose').focus();$('creditPeriodAccordion').scrollIntoView({block:'start'});
+}
+function periodRow(p,ready,projected=false){
+ const row=el('div',null,'credit-period-row'),head=el('div',null,'row');
+ head.append(el('b',statementPeriod(p.anio,p.mes)),el('span',projected?'Estimado':p.activo?'Específico':'Desactivado',projected?'credit-cycle-estimated':p.activo?'ok':'mu'));
+ row.append(head,creditDatePair(p.cierre,p.vencimiento));
+ const actions=el('div',null,'acts');
+ if(projected){
+  if(!p.saved){const b=btn('Registrar fecha específica',()=>newSpecificFromCycle(p));b.disabled=!ready;actions.append(b)}
+  else row.append(el('p','Se aplica el día habitual. El cierre específico desactivado figura en el historial.','mu'));
+ }else{
+  const edit=btn('Editar',()=>editPeriod(p)),toggle=btn(p.activo?'Desactivar':'Reactivar',async()=>{if(!confirm(p.activo?'¿Desactivar este cierre específico? Volverá a aplicarse el calendario habitual para nuevos gastos.':'¿Reactivar este cierre específico?'))return;try{if(await saveCredit('cierresTarjeta',p.id,{...p,activo:!p.activo},true))msg('Calendario actualizado')}catch(e){msg(finError(e),'bad')}},p.activo?'bad':'');
+  edit.disabled=toggle.disabled=!ready||!creditCards.some(c=>c.id===p.tarjetaId);actions.append(edit,toggle);
+ }
+ if(actions.children.length)row.append(actions);return row;
+}
+function renderCreditCalendar(ready){
+ const records=creditCards.map(card=>({card,periods:creditPeriods.filter(p=>p.tarjetaId===card.id),upcoming:creditReady?upcomingCreditCycles(card):[]}));
+ // Do not silently discard a historical close if its card is unavailable.
+ const orphans=creditPeriods.filter(p=>!creditCards.some(c=>c.id===p.tarjetaId));
+ for(const id of new Set(orphans.map(p=>p.tarjetaId)))records.push({card:{id,nombre:'Tarjeta no disponible',banco:'Sin entidad',activa:false},periods:orphans.filter(p=>p.tarjetaId===id),upcoming:[]});
+ const visible=records.filter(r=>r.periods.length||r.upcoming.length);
+ creditBankSections($('creditPeriodList'),'periods',visible,r=>r.card.banco,(body,items)=>{
+  for(const r of items.sort((a,b)=>a.card.nombre.localeCompare(b.card.nombre,'es'))){
+   const card=el('div',null,'credit-cycle-card');card.append(el('h3','💳 '+r.card.nombre+(r.card.activa?'':' (inactiva)')));
+   const displayed=new Set();
+   if(r.upcoming.length){card.append(el('h4','Próximos cierres'));for(const p of r.upcoming){if(p.exacto&&p.saved?.activo){card.append(periodRow(p.saved,ready));displayed.add(p.saved.id)}else{card.append(periodRow(p,ready,true))}}}
+   const history=r.periods.filter(p=>!displayed.has(p.id)).sort((a,b)=>b.cierre.localeCompare(a.cierre));
+   if(history.length){card.append(el('h4','Otros cierres registrados'));card.append(...history.map(p=>periodRow(p,ready)))}
+   body.append(card);
+  }
+ },items=>{const upcoming=items.reduce((n,r)=>n+r.upcoming.length,0),registered=items.reduce((n,r)=>n+r.periods.length,0);return upcoming+' próximo(s) · '+registered+' registrado(s)'});
+ if(!visible.length)$('creditPeriodList').append(el('p',creditReady?'Sin cierres para mostrar. Registrá una tarjeta activa.':'Esperando sincronización del calendario.','mu'));
+}
+
 function resetCardForm(){creditEditId=null;$('creditForm').reset();$('creditFormTitle').textContent='Nueva tarjeta';$('creditName').value='';setCreditBankValue();$('creditCloseDay').value='';$('creditDueDay').value='';$('creditFormError').textContent=''}
 function editCard(c){creditEditId=c.id;$('creditFormTitle').textContent='Editar tarjeta';$('creditName').value=c.nombre;setCreditBankValue(c.banco);$('creditCloseDay').value=c.diaCierre;$('creditDueDay').value=c.diaVencimiento;$('creditFormError').textContent='';$('creditName').focus();$('creditForm').scrollIntoView({block:'start'})}
-function resetPeriodForm(){creditPeriodEdit=null;$('creditPeriodMonth').value=dia().slice(0,7);$('creditPeriodClose').value='';$('creditPeriodDue').value='';$('creditPeriodCard').disabled=false;$('creditPeriodMonth').disabled=false;$('creditPeriodTitle').textContent='Nuevo cierre específico';$('creditPeriodError').textContent=''}
+function resetPeriodForm(){creditPeriodEdit=null;$('creditPeriodAccordion').open=false;$('creditPeriodCard').value='';$('creditPeriodMonth').value=dia().slice(0,7);$('creditPeriodClose').value='';$('creditPeriodDue').value='';$('creditPeriodCard').disabled=false;$('creditPeriodMonth').disabled=false;$('creditPeriodTitle').textContent='Nuevo cierre específico';$('creditPeriodError').textContent=''}
 function fillPeriodDefault(){if(creditPeriodEdit)return;const card=creditCards.find(c=>c.id===$('creditPeriodCard').value),[y,m]=$('creditPeriodMonth').value.split('-').map(Number);if(!card||!creditYear(y)||!creditMonth(m)){$('creditPeriodClose').value='';$('creditPeriodDue').value='';return}const existing=creditPeriods.find(p=>p.id===creditPeriodID(card.id,y,m));if(existing){editPeriod(existing);return}const v=creditCycleForMonth(card,y,m,[]);$('creditPeriodClose').value=v.cierre;$('creditPeriodDue').value=v.vencimiento}
-function editPeriod(p){creditPeriodEdit=p.id;$('creditPeriodTitle').textContent='Editar cierre específico';$('creditPeriodCard').value=p.tarjetaId;$('creditPeriodMonth').value=p.anio+'-'+String(p.mes).padStart(2,'0');$('creditPeriodClose').value=p.cierre;$('creditPeriodDue').value=p.vencimiento;$('creditPeriodCard').disabled=true;$('creditPeriodMonth').disabled=true;$('creditPeriodError').textContent='';$('creditPeriodClose').focus();$('creditPeriodForm').scrollIntoView({block:'start'})}
+function editPeriod(p){openCreditPeriod();creditPeriodEdit=p.id;$('creditPeriodTitle').textContent='Editar cierre específico';$('creditPeriodCard').value=p.tarjetaId;$('creditPeriodMonth').value=p.anio+'-'+String(p.mes).padStart(2,'0');$('creditPeriodClose').value=p.cierre;$('creditPeriodDue').value=p.vencimiento;$('creditPeriodCard').disabled=true;$('creditPeriodMonth').disabled=true;$('creditPeriodError').textContent='';$('creditPeriodClose').focus();$('creditPeriodAccordion').scrollIntoView({block:'start'})}
 function renderCreditSettings(){
  const ready=creditReady&&cloudReady&&!creditBusy;$('creditStatus').textContent=creditError?'No se pudo leer el calendario. Reintentá.':creditReady?creditCards.filter(c=>c.activa).length+' tarjeta(s) activa(s) · '+creditPeriods.filter(p=>p.activo).length+' cierre(s) específico(s)':'Sincronizando configuración privada…';$('creditRetry').hidden=!creditError;
  showCreditBank();
  $('creditSave').disabled=!ready;$('creditPeriodSave').disabled=!ready||!creditCards.length;
  const q=key($('creditSearch').value),cards=creditCards.filter(c=>key(c.nombre+' '+c.banco).includes(q)).sort((a,b)=>Number(b.activa)-Number(a.activa)||a.nombre.localeCompare(b.nombre,'es'));
- $('creditList').replaceChildren(...cards.map(c=>{const b=el('div',null,'box'),r=el('div',null,'row');r.append(el('b','💳 '+c.nombre),el('span',c.activa?'Activa':'Inactiva',c.activa?'ok':'mu'));b.append(r,el('div',c.banco,'mu'),el('div','Cierre: día '+c.diaCierre+' · Vencimiento: día '+c.diaVencimiento));const a=el('div',null,'acts'),e=btn('Editar',()=>editCard(c)),t=btn(c.activa?'Desactivar':'Reactivar',async()=>{if(!confirm(c.activa?'¿Desactivar esta tarjeta? Los gastos y cuentas anteriores se conservan.':'¿Reactivar esta tarjeta?'))return;try{if(await saveCredit('tarjetas',c.id,{...c,activa:!c.activa},true))msg('Estado actualizado')}catch(e){msg(finError(e),'bad')}},c.activa?'bad':'');e.disabled=t.disabled=!ready;a.append(e,t);b.append(a);return b}));
+ creditBankSections($('creditList'),'cards',cards,c=>c.banco,(body,items)=>{body.append(...items.map(c=>{const b=el('div',null,'box'),r=el('div',null,'row');r.append(el('b','💳 '+c.nombre),el('span',c.activa?'Activa':'Inactiva',c.activa?'ok':'mu'));b.append(r,el('div',c.banco,'mu'),el('div','Cierre: día '+c.diaCierre+' · Vencimiento: día '+c.diaVencimiento));const a=el('div',null,'acts'),e=btn('Editar',()=>editCard(c)),t=btn(c.activa?'Desactivar':'Reactivar',async()=>{if(!confirm(c.activa?'¿Desactivar esta tarjeta? Los gastos y cuentas anteriores se conservan.':'¿Reactivar esta tarjeta?'))return;try{if(await saveCredit('tarjetas',c.id,{...c,activa:!c.activa},true))msg('Estado actualizado')}catch(e){msg(finError(e),'bad')}},c.activa?'bad':'');e.disabled=t.disabled=!ready;a.append(e,t);b.append(a);const next=creditReady?upcomingCreditCycles(c,dia(),creditPeriods,1)[0]:null;if(next){const panel=el('div',null,'credit-next');panel.append(el('small','Próximo ciclo · '+(next.exacto?'Específico':'Estimado'),'mu'),creditDatePair(next.cierre,next.vencimiento));b.append(panel)}return b}))},items=>items.filter(c=>c.activa).length+' activa(s) · '+items.length+' tarjeta(s)');
  if(!cards.length)$('creditList').append(el('p',creditReady?'No hay tarjetas para mostrar.':'Esperando sincronización.','mu'));
- const sel=$('creditPeriodCard'),prev=sel.value;sel.replaceChildren(new Option('Elegir tarjeta',''),...creditCards.map(c=>new Option(c.banco+' · '+c.nombre+(c.activa?'':' (inactiva)'),c.id)));sel.value=creditCards.some(c=>c.id===prev)?prev:'';if(!sel.value&&creditCards.length===1)sel.value=creditCards[0].id;
+ const sel=$('creditPeriodCard'),prev=sel.value;sel.replaceChildren(new Option('Elegir tarjeta',''),...creditCards.map(c=>new Option(c.banco+' · '+c.nombre+(c.activa?'':' (inactiva)'),c.id)));sel.value=creditCards.some(c=>c.id===prev)?prev:'';
  $('creditPeriodCard').disabled=!!creditPeriodEdit;$('creditPeriodMonth').disabled=!!creditPeriodEdit;
- const periods=creditPeriods.filter(p=>!sel.value||p.tarjetaId===sel.value).sort((a,b)=>b.cierre.localeCompare(a.cierre));
- $('creditPeriodList').replaceChildren(...periods.map(p=>{const b=el('div',null,'box'),r=el('div',null,'row');r.append(el('b',p.anio+'-'+String(p.mes).padStart(2,'0')),el('span',p.activo?'Específico':'Desactivado',p.activo?'ok':'mu'));b.append(r,el('div',creditCards.find(c=>c.id===p.tarjetaId)?.nombre||'Tarjeta','mu'),el('div','Cierre: '+fmt(p.cierre)+' · Vence: '+fmt(p.vencimiento)));const a=el('div',null,'acts'),e=btn('Editar',()=>editPeriod(p)),t=btn(p.activo?'Desactivar':'Reactivar',async()=>{if(!confirm(p.activo?'¿Desactivar este cierre específico? Volverá a aplicarse el calendario habitual para nuevos gastos.':'¿Reactivar este cierre específico?'))return;try{if(await saveCredit('cierresTarjeta',p.id,{...p,activo:!p.activo},true))msg('Calendario actualizado')}catch(e){msg(finError(e),'bad')}},p.activo?'bad':'');e.disabled=t.disabled=!ready;a.append(e,t);b.append(a);return b}));if(!periods.length)$('creditPeriodList').append(el('p','Sin cierres específicos para mostrar.','mu'));
+ renderCreditCalendar(ready);
 }
 $('creditManage').onclick=()=>{if(!$('creditBank').value&&!creditEditId)setCreditBankValue(purchaseBank());go('tarjetas');renderCreditSettings()};$('creditBack').onclick=()=>go('new');$('creditRetry').onclick=()=>{if(uid)startCredit(uid,epoch)};$('creditSearch').oninput=renderCreditSettings;$('creditCardClear').onclick=resetCardForm;$('creditPeriodClear').onclick=()=>{resetPeriodForm();renderCreditSettings()};
 $('creditPeriodCard').onchange=()=>{fillPeriodDefault();renderCreditSettings()};$('creditPeriodMonth').onchange=fillPeriodDefault;
@@ -2268,7 +2396,7 @@ $('creditForm').onsubmit=async e=>{e.preventDefault();if($('creditSave').disable
 $('creditPeriodForm').onsubmit=async e=>{e.preventDefault();if($('creditPeriodSave').disabled)return;const tarjetaId=$('creditPeriodCard').value,[anio,mes]=$('creditPeriodMonth').value.split('-').map(Number),id=creditPeriodID(tarjetaId,anio,mes),old=creditPeriods.find(p=>p.id===id),v={tarjetaId,anio,mes,cierre:$('creditPeriodClose').value,vencimiento:$('creditPeriodDue').value,activo:old?.activo??true};
  if(!creditPeriodValid(v)){$('creditPeriodError').textContent='El cierre debe estar en el período elegido y el vencimiento debe ser posterior (hasta 62 días).';return}
  if(old&&creditPeriodEdit!==id){editPeriod(old);$('creditPeriodError').textContent='El período ya existe. Confirmá los valores y guardá la edición.';return}
- try{if(await saveCredit('cierresTarjeta',id,v,!!old)){resetPeriodForm();msg('Cierre específico guardado')}}catch(e){$('creditPeriodError').textContent=finError(e)}};
+ try{if(await saveCredit('cierresTarjeta',id,v,!!old)){resetPeriodForm();renderCreditSettings();msg('Cierre específico guardado')}}catch(e){$('creditPeriodError').textContent=finError(e)}};
 $('creditCardSelect').onchange=()=>{creditExplicit=true;syncCreditPicker()};$('fecha').onchange=syncCreditPicker;$('otro').oninput=()=>{creditExplicit=false;syncCreditPicker()};
 $('directShareAmount').oninput=()=>{directAmountManual=true;syncDirectInputs()};$('directShareDue').oninput=()=>{directDueManual=true;syncDirectInputs()};$('directUseFinal').onclick=()=>syncDirectInputs(true,false);$('directUseDue').onclick=()=>syncDirectInputs(false,true);
 $('sharePurchase').onchange=()=>{historyAmountManual=false;historyDueManual=false;syncHistoryShare()};$('shareAmount').oninput=()=>{historyAmountManual=true;syncHistoryShare()};$('shareDue').oninput=()=>{historyDueManual=true;syncHistoryShare()};$('historyUseFinal').onclick=()=>syncHistoryShare(true,false);$('historyUseDue').onclick=()=>syncHistoryShare(false,true);
@@ -2634,6 +2762,7 @@ function initPurchaseCalendar(){
 
 // Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
 const RELEASE_HISTORY=[
+ {version:'1.4.0',date:'2026-12-27',title:'Menú modular y calendario de tarjetas',changes:['Menú responsive por módulos con iconos y accesos existentes.','Tarjetas y cierres en acordeones por entidad; formulario de cierre específico desplegable.','Proyección automática de seis próximos cierres por tarjeta activa, priorizando fechas específicas y preservando históricos.','Leyenda general del historial oculta; totales por entidad y paginación conservados.']},
  {version:'1.3.1',date:'2026-12-26',title:'Historial agrupado por entidad',changes:['Acordeones por entidad bancaria, cerrados inicialmente, con cantidad y total de gastos activos según los filtros.','Detalle por modo de pago, conservación de paginación, permisos y acciones originales.']},
  {version:'1.3.0',date:'2026-12-26',title:'Resumen de gastos y ciclos de tarjetas',changes:['Filtros en acordeón, resumen más compacto y terminología de gastos en toda la interfaz.','Consumo de tarjetas agrupado por entidad, afinidad y corte vigente; ciclos anteriores y gastos sin calendario separados.','Se conservan categorías, cierres, extractos, pagos y datos históricos.']},
  {version:'1.2.0',date:'2026-12-26',title:'Catálogo administrable de categorías',changes:['Quince categorías adicionales con icono y color.','ABM de categorías compartidas solo para el administrador, con alta, edición de presentación, desactivación y reactivación.','Filtros, locales, resumen y calendario sincronizados; los registros históricos se mantienen.']},
