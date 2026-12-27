@@ -6,7 +6,7 @@
 <title>Mohenda</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta name="Compras" content="">
-<meta name="compras-version" content="1.4.1">
+<meta name="compras-version" content="1.4.2">
 <style>
 /* Mohenda — sistema visual responsive */
 :root{
@@ -524,6 +524,30 @@ header:has(#who[hidden]){grid-template-areas:"title actions";min-height:0}
 .credit-bank-body,#creditPeriodForm{padding:9px}
 .credit-bank-group>summary{padding:11px;gap:8px}
 .credit-cycle-dates b{font-size:.82rem}}
+
+
+/* Resumen de modos de pago: un total por grupo, detalle desplegable sin doble conteo. */
+#modos .payment-chart-group{padding:0}
+#modos .payment-chart-group>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px 10px;padding:12px 0;cursor:pointer;list-style:none;min-height:44px}
+#modos .payment-chart-group>summary::-webkit-details-marker{display:none}
+#modos .payment-chart-group>summary::after{content:'▸';color:var(--mu);grid-column:3;grid-row:1}
+#modos .payment-chart-group[open]>summary::after{content:'▾'}
+#modos .payment-chart-group>summary>.stage-chart-track{grid-column:1/-1;grid-row:2;margin:0}
+#modos .payment-chart-group .chart-label{min-width:0;overflow-wrap:anywhere;font-weight:650}
+#modos .payment-chart-group>summary b{font-size:.94rem;font-variant-numeric:tabular-nums}
+#modos .payment-chart-detail{border-inline-start:2px solid var(--ln);padding:0 0 3px 11px;margin:0 0 11px 4px}
+#modos .payment-chart-detail .stage-chart-row{padding:8px 0;border:0;font-size:.87rem}
+#modos .payment-chart-detail .stage-chart-track{height:5px;margin-top:5px}
+#modos .payment-chart-detail .chart-label{font-weight:500}
+#modos .stage-chart-row .row{min-width:0;align-items:center}
+#modos .stage-chart-row .row b{font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+ #modos .payment-chart-group>summary{grid-template-columns:minmax(0,1fr) auto;column-gap:7px}
+ #modos .payment-chart-group>summary>.chart-label{grid-column:1;grid-row:1}
+ #modos .payment-chart-group>summary>b{grid-column:1;grid-row:2;padding-inline-start:16px}
+ #modos .payment-chart-group>summary::after{grid-column:2;grid-row:1/3}
+ #modos .payment-chart-group>summary>.stage-chart-track{grid-row:3}
+}
 
 </style>
 </head>
@@ -2513,6 +2537,54 @@ function stageFilter(c){return (!$('summaryCategory').value||localCategory(c.loc
 function pickOptions(sel,items,all){const old=sel.value;sel.replaceChildren(new Option(all,''),...items.map(([v,label])=>new Option(label,v)));if(items.some(x=>x[0]===old))sel.value=old}
 
 const paymentChartColors={'Efectivo':'#64748b','Débito':'#dc2626','Crédito':'#2563eb','QR':'#16a34a','Transferencia':'#ea580c','Billetera':'#db2777'};
+
+const groupedPaymentModes=['Débito','QR','Transferencia'];
+const groupedPaymentLabel='Débito, QR y transferencias';
+const groupedPaymentColor='#0d9488';
+let summaryPaymentOpen=false;
+function resetSummaryPayments(){summaryPaymentOpen=false;$('modos').replaceChildren()}
+function paymentSummaryGroups(rows,selected=''){
+ if(!rows.length)return [];
+ const totals=new Map(PAGOS.map(p=>[p,0])),present=new Set();
+ for(const expense of rows){if(!totals.has(expense.pago))continue;const mode=expense.pago;totals.set(mode,totals.get(mode)+projectedCost(expense));present.add(mode)}
+ const result=[];
+ if(!selected||groupedPaymentModes.includes(selected)){
+  const details=groupedPaymentModes.filter(mode=>!selected||selected===mode).map(mode=>({label:mode,value:totals.get(mode),color:paymentChartColors[mode]}));
+  result.push({id:'electronic',label:groupedPaymentLabel,value:details.reduce((sum,item)=>sum+item.value,0),color:groupedPaymentColor,details});
+ }
+ for(const mode of ['Crédito','Efectivo','Billetera']){
+  if(selected?selected!==mode:mode==='Billetera'&&!present.has(mode))continue;
+  result.push({id:mode,label:mode,value:totals.get(mode),color:paymentChartColors[mode]});
+ }
+ return result;
+}
+function paymentChartParts(item,max){
+ const label=el('span',null,'chart-label'),dot=el('i',null,'stage-chart-dot'),value=el('b',gs(item.value)),track=el('div',null,'stage-chart-track'),bar=el('div',null,'stage-chart-bar');
+ dot.style.backgroundColor=item.color;dot.setAttribute('aria-hidden','true');label.append(dot,el('span',item.label));
+ bar.style.backgroundColor=item.color;bar.style.width=(Math.abs(item.value)/max*100)+'%';track.append(bar);track.setAttribute('aria-hidden','true');
+ return {label,value,track};
+}
+function paymentChartLine(item,max){
+ const line=el('div',null,'stage-chart-row'),row=el('div',null,'row'),{label,value,track}=paymentChartParts(item,max);
+ line.dataset.paymentMode=item.id||item.label;row.append(label,value);line.append(row,track);return line;
+}
+function renderPaymentModes(rows,selected=''){
+ const box=$('modos'),previous=[...box.children].find(x=>x.dataset.paymentGroup==='electronic');
+ if(previous)summaryPaymentOpen=previous.open;
+ const focused=previous?.firstElementChild===document.activeElement;
+ const groups=paymentSummaryGroups(rows,selected),max=Math.max(1,...groups.map(item=>Math.abs(item.value)));
+ if(!groups.length){box.replaceChildren(el('p','Sin gastos para estos filtros.','mu'));return}
+ let restore=null;
+ const nodes=groups.map(item=>{
+  if(!item.details)return paymentChartLine(item,max);
+  const group=el('details',null,'stage-chart-row payment-chart-group'),summary=el('summary'),body=el('div',null,'payment-chart-detail'),{label,value,track}=paymentChartParts(item,max);
+  group.dataset.paymentGroup=item.id;group.open=summaryPaymentOpen;summary.append(label,value,track);
+  body.append(...item.details.map(detail=>paymentChartLine(detail,max)));group.append(summary,body);
+  if(focused)restore=summary;return group;
+ });
+ box.replaceChildren(...nodes);if(restore)restore.focus({preventScroll:true});
+}
+
 function chartRows(target,rows,empty){
  const box=$(target),max=Math.max(1,...rows.map(r=>Math.abs(r[1])));box.replaceChildren();
  if(!rows.length){box.append(el('p',empty,'mu'));return}
@@ -2530,7 +2602,7 @@ function renderAdvancedSummary(){
  const filterCount=['summaryCategory','summaryBank','summaryMode'].filter(id=>!!$(id).value).length;
  const periodLabel=period.length===4?period:CALENDAR_MONTHS[Number(period.slice(5,7))-1]+' '+period.slice(0,4);
  $('summaryFilterCaption').textContent=periodLabel+(filterCount?' · '+filterCount+' filtro'+(filterCount===1?'':'s'):'');
- chartRows('modos',PAGOS.map(p=>[p,sumMoney(m.filter(c=>c.pago===p),projectedCost)]).filter(x=>x[1]),'Sin gastos para estos filtros.');
+ renderPaymentModes(m,$('summaryMode').value);
  const groups=new Map();for(const c of m){const cat=localCategory(c.local);groups.set(cat,(groups.get(cat)||0)+projectedCost(c))}
  chartRows('summaryCategories',[...groups.entries()].sort((a,b)=>b[1]-a[1]),'Sin gastos por categoría.');
  const annual=period.length===4;$('summaryTrendPanel').hidden=!annual;const months=annual?Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0')):[];
@@ -2653,7 +2725,7 @@ function stageStatementRef(owner,type,id){if(!statementTypes.includes(type)||!al
 function needStatements(){const owner=requireCloud();if(!statementReady||!creditReady||statementBusy)failure('Esperá la sincronización de tarjetas y extractos.');return owner}
 function stageCloseDialogs(){for(const id of ['statementDialog','statementPaymentDialog','refundDialog'])if($(id).open)$(id).close()}
 function clearStatements(){
- statementRun++;for(const off of statementOff)off();statementOff=[];statementDocs=[];statementPayments=[];statementReady=false;statementError=false;statementBusy=false;statementTarget=null;refundTarget=null;refundBusy=false;stageCloseDialogs();for(const id of ['statementForm','statementPayForm','refundDialogForm'])$(id).reset();for(const id of ['statementFormHint','statementPayHint','refundDialogDetail','refundDialogHint','statementFormError','statementPayError','refundDialogError'])$(id).textContent='';$('statementFormCard').replaceChildren();$('statementPayBank').replaceChildren();$('statementScope').value='open';$('statementMonth').value=dia().slice(0,7);$('statementCard').replaceChildren(new Option('Todas las tarjetas',''));$('statementLimit').hidden=true;statementLimit=24;$('refundStatus').value='pending';$('refundSearch').value='';$('summaryPeriod').value='month';$('summaryYear').value=dia().slice(0,4);$('summaryCategory').value='';$('summaryMode').value='';$('summaryBank').value='';
+ resetSummaryPayments();statementRun++;for(const off of statementOff)off();statementOff=[];statementDocs=[];statementPayments=[];statementReady=false;statementError=false;statementBusy=false;statementTarget=null;refundTarget=null;refundBusy=false;stageCloseDialogs();for(const id of ['statementForm','statementPayForm','refundDialogForm'])$(id).reset();for(const id of ['statementFormHint','statementPayHint','refundDialogDetail','refundDialogHint','statementFormError','statementPayError','refundDialogError'])$(id).textContent='';$('statementFormCard').replaceChildren();$('statementPayBank').replaceChildren();$('statementScope').value='open';$('statementMonth').value=dia().slice(0,7);$('statementCard').replaceChildren(new Option('Todas las tarjetas',''));$('statementLimit').hidden=true;statementLimit=24;$('refundStatus').value='pending';$('refundSearch').value='';$('summaryPeriod').value='month';$('summaryYear').value=dia().slice(0,4);$('summaryCategory').value='';$('summaryMode').value='';$('summaryBank').value='';
 }
 function startStatements(owner,token){
  for(const off of statementOff)off();statementOff=[];const run=++statementRun,online=new Set();statementReady=false;statementError=false;
@@ -2814,6 +2886,7 @@ function initPurchaseCalendar(){
 
 // Versionador: actualizar el meta compras-version y añadir la versión al historial en cada publicación.
 const RELEASE_HISTORY=[
+ {version:'1.4.2',date:'2026-12-27',title:'Resumen agrupado por modos de pago',changes:['Débito, QR y transferencias en un único total con detalle desplegable y colores originales.','Crédito, efectivo y billetera conservan sus totales independientes.','Filtros por modo, categoría, banco y período; cálculos y registros originales sin cambios.']},
  {version:'1.4.1',date:'2026-12-27',title:'Reintegros en la misma tarjeta',changes:['Destino en la misma tarjeta seleccionable desde el inicio, con guía para completar el modo de pago, banco y afinidad.','Vista previa del cierre y vencimiento según la fecha real de acreditación; validación de gastos sin tarjeta antes de guardar.','Se conserva la imputación a la misma tarjeta y los extractos históricos, sin cambios en las reglas de Firebase.']},
  {version:'1.4.0',date:'2026-12-27',title:'Menú modular y calendario de tarjetas',changes:['Menú responsive por módulos con iconos y accesos existentes.','Tarjetas y cierres en acordeones por entidad; formulario de cierre específico desplegable.','Proyección automática de seis próximos cierres por tarjeta activa, priorizando fechas específicas y preservando históricos.','Leyenda general del historial oculta; totales por entidad y paginación conservados.']},
  {version:'1.3.1',date:'2026-12-26',title:'Historial agrupado por entidad',changes:['Acordeones por entidad bancaria, cerrados inicialmente, con cantidad y total de gastos activos según los filtros.','Detalle por modo de pago, conservación de paginación, permisos y acciones originales.']},
