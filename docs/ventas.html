@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Registro de ventas · Supabase</title>
+<title>Registro de ventas · Multilocal</title>
 <style>
 :root{--bg:#faf7f2;--card:#fff;--tx:#2a2420;--mut:#7a6f66;--ac:#d9480f;--acx:#fff;--bd:#eadfd3;--ok:#2b8a3e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -97,6 +97,13 @@ section.fr{background:#fff4d6;border-color:#f59f00}section.fr .badge{color:#e677
 #cloudConnectFields label{font-size:13px;font-weight:600}
 #cloudConnectFields[hidden]{display:none!important}
 body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-role="operador"] button[onclick^="pinDo"],body[data-cloud-role="operador"] button[onclick^="edSale"],body[data-cloud-role="operador"] button[onclick^="askVoid"],body[data-cloud-role="operador"] button[onclick^="delMov"],body[data-cloud-role="operador"] button[onclick^="del("]{display:none!important}
+
+.cloudbar .local-select{max-width:250px;color:#f2ebe4;background:#433b34;border-color:#8e8075;padding:5px 8px}
+.cloudbar .local-select option{background:#fff;color:#242424}.local-manager .mbox{max-width:640px}
+.local-manager .field{display:grid;gap:3px}.local-manager .field input,.local-manager .field select{width:100%}
+.local-summary{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.local-summary b{display:block}.local-list{max-height:210px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px}
+@media(max-width:480px){.local-summary{grid-template-columns:1fr}.cloudbar .local-select{max-width:100%;width:100%}}
 </style>
 </head>
 <body>
@@ -104,7 +111,7 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 <div class="brand">Ventas 🍔🍺 <span id="syn" class="badge" style="margin-left:auto;font-weight:600"></span></div>
 <nav id="nav"><button data-g="inicio" onclick="go('inicio')">🏠 Inicio</button><button data-g="cocina" onclick="go('cocina')">🍳 Cocina</button><button data-g="ventas" onclick="go('resumen')">🧾 Ventas ▾</button><button data-g="productos" onclick="go('productos')">📦 Productos</button><button data-g="clientes" onclick="go('clientes')">👥 Clientes</button><button data-g="adm" onclick="go('adm')">🛠️ Adm</button></nav>
 <nav id="sub" style="display:none"><button data-v="resumen" onclick="go('resumen')">📊 Resumen del día</button><button data-v="hoy" onclick="go('hoy')">📋 Ventas de hoy</button><button data-v="historico" onclick="go('historico')">🗓️ Histórico de ventas</button></nav>
-<div class="cloudbar"><span id="cloudUser" class="badge">Supabase</span><button type="button" class="ghost" onclick="Cloud.open()">Conexión y acceso</button></div></div></div>
+<div class="cloudbar"><span id="cloudUser" class="badge">Supabase</span><select id="cloudLocal" class="local-select" aria-label="Local de venta" onchange="Cloud.switchLocal(this.value)" hidden></select><button id="cloudManage" class="ghost" onclick="Cloud.openManager()" hidden>Locales</button><button type="button" class="ghost" onclick="Cloud.open()">Conexión y acceso</button></div></div></div>
 <div id="cloudGate" hidden><h2>Acceso a ventas</h2><p id="cloudGateText" class="mut"></p><button class="btn" onclick="Cloud.open()">Configurar / iniciar sesión</button></div>
 <div id="cloudNotice" class="cloudnote" hidden><div id="cloudNoticeText"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" onclick="Cloud.sync()">Reintentar sincronización</button><button id="cloudResolve" class="ghost" onclick="Cloud.resolve()" hidden>Descargar copia y recuperar nube</button><button class="ghost" onclick="Cloud.exportPending()">Descargar copia local</button></div></div>
 <main>
@@ -225,11 +232,25 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 <button class="btn" onclick="Cloud.login()">Conectar e iniciar sesión</button>
 </div>
 <div id="cloudMsg" class="mut" role="status"></div>
-<div id="cloudInit" hidden style="flex-direction:column;gap:8px"><b>Inicializar base nueva</b><span class="mut">Importá desde la copia de este navegador o comenzá sin ventas. Para registros de otro navegador, utilizá un respaldo JSON desde Administración.</span><button class="btn" onclick="Cloud.initialize(true)">Importar copia local</button><label class="ghost">Importar respaldo JSON<input type="file" accept=".json,application/json" onchange="Cloud.initializeBackup(this)" style="display:none"></label><button class="ghost" onclick="Cloud.initialize(false)">Iniciar con catálogo de ejemplo</button></div>
+<div id="cloudInit" hidden style="flex-direction:column;gap:8px"><b id="cloudInitTitle">Inicializar local</b><span class="mut">Los datos se guardarán únicamente en el local seleccionado. Podés iniciar sin registros o importar un respaldo JSON.</span><button id="cloudImportLocal" class="btn" onclick="Cloud.initialize(true)">Importar copia local anterior</button><label class="ghost">Importar respaldo JSON<input type="file" accept=".json,application/json" onchange="Cloud.initializeBackup(this)" style="display:none"></label><button class="ghost" onclick="Cloud.initialize(false)">Iniciar sin registros</button></div>
 <button id="cloudExport" class="ghost" onclick="Cloud.exportPending()" hidden>Descargar respaldo local</button>
 <button id="cloudLogout" class="ghost" onclick="Cloud.logout()" hidden>Cerrar sesión</button>
 <button id="cloudReset" class="ghost" onclick="Cloud.reset()" hidden>Volver al modo local / desvincular</button>
 <div class="mut">La clave privada o service_role nunca se solicita. Los registros pendientes se guardan por cuenta en este navegador.</div>
+</div></div>
+<div id="localManager" class="modal local-manager" aria-label="Administración de locales" role="dialog"><div class="mbox">
+<div class="row"><b class="grow">Administración de locales</b><button class="ghost" onclick="Cloud.closeManager()">Cerrar</button></div>
+<div class="local-summary"><div><small>Locales activos</small><b id="localCount">0</b></div><div><small>Ventas históricas</small><b id="localSalesCount">0</b></div><div><small>Total histórico</small><b id="localSalesTotal">Gs. 0</b></div></div>
+<div id="localOverview" class="local-list"></div>
+<label class="field">Local<select id="manageId" onchange="Cloud.fillManager()"></select></label>
+<label class="field">Nombre<input id="manageName" maxlength="100" placeholder="Ej.: Sucursal Centro"></label>
+<label class="field">Dirección (opcional)<input id="manageAddress" maxlength="250" placeholder="Dirección o referencia"></label>
+<label><input type="checkbox" id="manageActive" checked> Local activo</label>
+<button class="btn" onclick="Cloud.saveManager()">Guardar local</button>
+<div id="manageAssignments" hidden><b>Operadores asignados</b><div class="mut">Creá la cuenta en Authentication de Supabase y luego asignala aquí.</div>
+<label class="field">Cuenta<select id="manageUser"></select></label>
+<div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn s" onclick="Cloud.assignManager(true)">Asignar</button><button class="ghost" onclick="Cloud.assignManager(false)">Retirar asignación</button></div><div id="manageAssigned" class="mut"></div></div>
+<div id="manageMsg" class="mut" role="status"></div>
 </div></div>
 <div id="toast"></div>
 <script>
@@ -275,11 +296,23 @@ const Cloud=(()=>{
   const savedConfig=read(CFG);
   let cfg=savedConfig?.localOnly?null:(savedConfig||DEFAULT_CFG), session=read(AUTH), role=null, base=null, revision=0, pending=null, ready=false, busy=false;
   let phase=cfg?'locked':'local', note='', timer=null, cacheFault=false;
-  let currentUser=null, emptyRemote=false;
+  let currentUser=null, emptyRemote=false,localId=null,locations=[],locActive=true,manageUsers=[],manageBusy=false;
+  const PRINCIPAL='00000000-0000-4000-8000-000000000001';
   if(!cfg||session?.url!==cfg.url)session=null;
   const state=()=>{const out=clone(S);delete out.pin;return out};
   const dirty=()=>ready&&(!eq(state(),base)||!!pending);
-  const key=()=>cfg&&currentUser?'ventas_supabase_cache_v1:'+cfg.url+':'+currentUser:null;
+  const legacyKey=()=>cfg&&currentUser?'ventas_supabase_cache_v1:'+cfg.url+':'+currentUser:null;
+  const key=()=>legacyKey()&&localId?legacyKey()+':'+localId:null;
+  const catalogKey=()=>legacyKey()?legacyKey()+':locales':null;
+  const selectKey=()=>legacyKey()?legacyKey()+':seleccion':null;
+  const selectedLocal=()=>locations.find(l=>l.id===localId);
+  function cacheForLocal(){let c=read(key());if(!c&&localId===PRINCIPAL){c=read(legacyKey());if(c&&key())write(key(),c)}return c}
+  function acceptCatalog(d){if(!d||!['administrador','operador'].includes(d.role)||!Array.isArray(d.locales))throw Error('Cuenta no autorizada');role=d.role;locations=d.locales;write(catalogKey(),d);paint()}
+  function localName(){return selectedLocal()?.nombre||'Local'}
+  function backupName(){return localName().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,60)||'local'}
+  function selectScope(id){localId=id;locActive=selectedLocal()?.activo!==false;ready=false;emptyRemote=false;base=null;pending=null;revision=0;cart={};lastCk='';day=ymd(new Date());openCat='';editC=false;closingC=false;pend=null;write(selectKey(),id);
+    ['cnm','cph','cad','pcomp','pbanco','ppaga','km'].forEach(i=>{$(i).value=''});$('edm').style.display='none';}
+
   function persisted(){
     if(!cfg||!currentUser||!ready)return true;
     const ok=write(key(),{state:state(),base,revision,pending,role,phase,at:Date.now()});
@@ -302,18 +335,24 @@ const Cloud=(()=>{
   function status(p,msg=''){phase=p;note=msg;paint()}
   function paint(){
     const syn=$('syn');if(!syn)return;
-    const states={local:'💾 Solo en este dispositivo',locked:'🔒 Sin sesión',loading:'⏳ Conectando',online:'☁️ Sincronizado',pending:'⏳ Pendiente de sincronizar',offline:'📴 Sin conexión · copia local',conflict:'⚠ Conflicto · no se sobrescribió nada',rejected:'⚠ Cambio rechazado · copia conservada',empty:'☁️ Base nueva'};
+    const states={local:'💾 Solo en este dispositivo',locked:'🔒 Sin sesión',loading:'⏳ Conectando',online:'☁️ Sincronizado',pending:'⏳ Pendiente de sincronizar',offline:'📴 Sin conexión · copia local',conflict:'⚠ Conflicto · no se sobrescribió nada',rejected:'⚠ Cambio rechazado · copia conservada',empty:'☁️ Local nuevo',readonly:'🔒 Local inactivo · consulta'};
     syn.textContent=cacheFault?'⚠ Almacenamiento local no disponible':states[phase]||phase;
     syn.style.color=phase==='online'&&!cacheFault?'#69db7c':'#ffa94d';
-    $('cloudUser').textContent=ready?(session?.email||'')+' · '+(role==='administrador'?'Administrador':'Operador'):'Supabase';
+    $('cloudUser').textContent=session&&role?(session.email||'')+' · '+(role==='administrador'?'Administrador':'Operador'):'Supabase';
+    const sel=$('cloudLocal');const opts=locations.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nombre)+(l.activo?'':' (inactivo)')+'</option>').join('');
+    if(sel.dataset.opts!==opts){sel.innerHTML=opts;sel.dataset.opts=opts}
+    sel.value=localId||'';sel.hidden=!session||!locations.length;sel.disabled=busy||manageBusy;
+    $('cloudManage').hidden=!(session&&role==='administrador');
+    $('cloudImportLocal').hidden=localId!==PRINCIPAL;
+    $('cloudInitTitle').textContent='Inicializar: '+localName();
     const lock=!!cfg&&!ready;document.body.dataset.cloudRole=cfg?(ready?role:'locked'):'local';
     $('cloudGate').hidden=!lock;
-    $('cloudGateText').textContent=note||'Iniciá sesión para acceder a los registros de ventas.';
+    $('cloudGateText').textContent=note||'Iniciá sesión para acceder a tus locales de venta.';
     $('cloudNotice').hidden=!(ready&&(note||dirty()||['offline','conflict','rejected'].includes(phase)));
     $('cloudNoticeText').textContent=note||(dirty()?'Hay cambios guardados localmente que aún no fueron confirmados por Supabase.':'');
     $('cloudResolve').hidden=!['conflict','rejected'].includes(phase);
-    $('cloudInit').hidden=phase!=='empty'||role!=='administrador';
-    $('cloudInit').style.display=phase==='empty'&&role==='administrador'?'flex':'none';
+    $('cloudInit').hidden=phase!=='empty'||role!=='administrador'||!locActive;
+    $('cloudInit').style.display=phase==='empty'&&role==='administrador'&&locActive?'flex':'none';
     $('cloudExport').hidden=!ready&&!read(key())?.state;
     $('cloudLogout').hidden=!session;
     $('cloudReset').hidden=!!session;
@@ -325,7 +364,7 @@ const Cloud=(()=>{
     if(ready&&!canAdmin()&&['productos','adm'].includes(view)){view='inicio';document.querySelectorAll('section[data-v]').forEach(el=>el.hidden=!el.dataset.v.split(' ').includes(view))}
   }
   function canAdmin(){return !cfg||ready&&role==='administrador'}
-  function canOperate(){return !cfg||ready&&!['conflict','rejected'].includes(phase)}
+  function canOperate(){return !cfg||ready&&locActive&&!['conflict','rejected','readonly'].includes(phase)}
   function hasConfig(){return !!cfg}
   function protectedAction(admin=false){if(!canOperate()||admin&&!canAdmin()){toast(admin?'Acción reservada al administrador.':'La sincronización requiere atención.');return false}return true}
   function validKey(k){
@@ -373,29 +412,45 @@ const Cloud=(()=>{
   }
   function looksNetwork(e){return !e.status||e.status>=500}
   function loadCached(){
-    const c=read(key());
+    const c=cacheForLocal();
     if(!c||!c.state||!['administrador','operador'].includes(c.role))return false;
-    role=c.role;base=c.base;revision=c.revision;pending=c.pending||null;ready=true;phase=c.phase==='conflict'||c.phase==='rejected'?c.phase:'offline';apply(c.state);return true;
+    role=role||c.role;base=c.base;revision=c.revision;pending=c.pending||null;ready=true;phase=c.phase==='conflict'||c.phase==='rejected'?c.phase:'offline';apply(c.state);return true;
   }
   function cleanRemote(remote){
-    if(!remote||!['administrador','operador'].includes(remote.role))throw Error('La cuenta no está autorizada');
-    role=remote.role;revision=remote.revision;base=remote.state;pending=null;emptyRemote=remote.state===null;
-    if(emptyRemote){ready=false;status('empty','La base está vacía. El administrador debe inicializarla.');open();return}
-    ready=true;apply(remote.state);status('online');persisted();
+    if(!remote||!['administrador','operador'].includes(remote.role)||remote.local_id&&remote.local_id!==localId)throw Error('Respuesta de local incompatible');
+    role=remote.role;locActive=remote.activo!==false;revision=remote.revision;base=remote.state;pending=null;emptyRemote=remote.state===null;
+    if(emptyRemote){ready=false;status('empty',locActive?'El local '+localName()+' aún no está inicializado.':'Este local está inactivo.');if(role==='administrador'&&locActive)open();return}
+    ready=true;apply(remote.state);status(locActive?'online':'readonly',locActive?'':'Consulta de local inactivo. No se permiten cambios.');persisted();
   }
-  async function startSession(){
-    currentUser=session.uid;const cached=loadCached();if(!cached){ready=false;status('loading')}
+  async function loadSelection(){
+    const cached=loadCached();if(!cached){ready=false;status('loading','Cargando '+localName()+'…')}
     try{
-      const remote=await rpc('ventas_leer');
-      role=remote.role;
+      const remote=await rpc('ventas_leer_local',{p_local:localId});
+      role=remote.role;locActive=remote.activo!==false;
       if(cached&&dirty()){
-        if(remote.revision!==revision&&!pending){status('conflict','Hay cambios de otro dispositivo. Conservamos tu copia local. Descargá el respaldo antes de resolver.');persisted();return}
+        if(!locActive){status('rejected','Local inactivo: los cambios pendientes se conservan.');persisted();return}
+        if(remote.revision!==revision&&!pending){status('conflict','Hay cambios de otro dispositivo en '+localName()+'. Conservamos tu copia local.');persisted();return}
         status('pending','Recuperando cambios pendientes…');await sync();
       }else cleanRemote(remote);
     }catch(e){
-      if(cached&&looksNetwork(e)){if(!['conflict','rejected'].includes(phase))status('offline','Sin conexión. Los cambios quedan en este dispositivo.');persisted()}
-      else{ready=false;status('locked','No se pudo validar la cuenta: '+e.message);if(!looksNetwork(e)){session=null;remove(AUTH)}}
+      if(cached&&looksNetwork(e)){if(!['conflict','rejected'].includes(phase))status(locActive?'offline':'readonly','Sin conexión. Se conserva la copia de '+localName()+'.');persisted()}
+      else{if(cached&&dirty())persisted();ready=false;status('locked','No se pudo acceder al local: '+e.message)}
     }
+  }
+  async function startSession(){
+    currentUser=session.uid;ready=false;status('loading','Obteniendo locales autorizados…');
+    try{acceptCatalog(await rpc('ventas_listar_locales'))}
+    catch(e){const c=read(catalogKey());if(looksNetwork(e)&&c){acceptCatalog(c)}else{locations=[];role=null;status('locked','No se pudo validar la cuenta: '+e.message);if(!looksNetwork(e)){session=null;remove(AUTH)}return}}
+    const preferred=read(selectKey());const l=locations.find(x=>x.id===preferred)||locations.find(x=>x.activo);
+    if(!l){localId=null;status('locked','No tenés locales asignados. Contactá con el administrador.');return}
+    selectScope(l.id);await loadSelection();
+  }
+  async function switchLocal(id){
+    if(id===localId)return;
+    if(busy||manageBusy||dirty()){toast('Sincronizá o resolvé los pendientes antes de cambiar de local.');paint();return}
+    if(!locations.some(l=>l.id===id)){paint();return}
+    if(Object.keys(cart).length&&!confirm('Hay productos en el pedido actual. ¿Cambiar de local y vaciar el pedido?')){paint();return}
+    selectScope(id);close();await loadSelection();paint()
   }
   async function login(){
     if(busy)return;
@@ -412,6 +467,7 @@ const Cloud=(()=>{
   function capture(){
     if(!cfg){try{localStorage.setItem('ventas_v1',JSON.stringify(S));return true}catch{toast('No se pudo guardar localmente. Descargá un respaldo.');return false}}
     if(!ready)return false;
+    if(!locActive){const c=cacheForLocal();if(c?.state)apply(c.state);toast('Local inactivo: no se permiten cambios.');return false}
     if(!persisted())return false;
     if(!['conflict','rejected'].includes(phase)){status('pending','Cambios guardados en este dispositivo.');schedule()}
     return true;
@@ -425,34 +481,35 @@ const Cloud=(()=>{
       if(dirty()){
         if(!pending){pending={revision,op:newOp(),state:state()};if(!persisted()){pending=null;return}}
         const sent=pending;
-        const reply=await rpc('ventas_guardar',{p_revision:sent.revision,p_operacion:sent.op,p_estado:sent.state});
+        const reply=await rpc('ventas_guardar_local',{p_local:localId,p_revision:sent.revision,p_operacion:sent.op,p_estado:sent.state});
         if(reply.conflict){status('conflict','Supabase tiene una versión más reciente. No se sobrescribió ningún registro. Descargá tu respaldo local y revisá el conflicto.');persisted();return}
         if(!Number.isSafeInteger(reply.revision))throw Error('Confirmación de sincronización inválida');
         revision=reply.revision;base=sent.state;pending=null;status(eq(state(),base)?'online':'pending');persisted();
         if(dirty())schedule();
       }else{
-        const remote=await rpc('ventas_leer');role=remote.role;
+        const remote=await rpc('ventas_leer_local',{p_local:localId});role=remote.role;locActive=remote.activo!==false;
         if(remote.revision!==revision){
           if(dirty()){status('conflict','La base cambió mientras registrabas una operación. Se conservó tu copia local.');persisted()}
           else cleanRemote(remote);
-        }else status('online');
+        }else status(locActive?'online':'readonly',locActive?'':'Local deshabilitado. Solo consulta.');
       }
     }catch(e){
-      if(e.status===401||e.status===403&&String(e.message).includes('USUARIO_NO_AUTORIZADO')){
+      if(e.status===401||e.status===403&&/USUARIO_NO_AUTORIZADO|LOCAL_NO_AUTORIZADO/.test(e.message)){
         status('rejected','El servidor no autoriza la sesión. Descargá tus cambios pendientes antes de salir.');persisted();ready=false;paint();
       }else if(looksNetwork(e)){status('offline','Sin conexión con Supabase. Tus registros quedan pendientes en este dispositivo.');persisted()}
       else{status('rejected','Supabase rechazó el cambio: '+e.message+'. Se conservó la copia local.');persisted()}
     }finally{busy=false;paint()}
   }
   async function initialize(importLocal){
-    if(!session||role!=='administrador'||!emptyRemote||busy)return;
+    if(!session||role!=='administrador'||!emptyRemote||busy||!locActive)return;
     let v;
     if(importLocal){
+      if(localId!==PRINCIPAL){toast('La copia histórica solo puede importarse al local principal desde esta opción.');return}
       if(!confirm('¿Importar la copia local disponible a esta base nueva? El archivo original no se modificará.'))return;
       v=clone(read('ventas_v1')||legacy);
     }else{
-      if(!confirm('¿Iniciar con catálogo de ejemplo, sin ventas ni clientes?'))return;
-      v={products:[{id:1,name:'Hamburguesa',price:25000,cat:'Hamburguesas'},{id:2,name:'Lomito',price:30000,cat:'Lomitos'},{id:3,name:'Pancho',price:12000,cat:'Panchos'},{id:4,name:'Papas fritas',price:10000,cat:'Otros'},{id:5,name:'Gaseosa',price:8000,cat:'Otros'}],cats:['Hamburguesas','Lomitos','Panchos','Promos','Otros'],sales:[]};
+      if(!confirm('¿Iniciar '+localName()+' sin ventas, productos ni clientes?'))return;
+      v={products:[],cats:['Hamburguesas','Lomitos','Panchos','Promos','Otros'],sales:[]};
     }
     await seed(v);
   }
@@ -461,7 +518,7 @@ const Cloud=(()=>{
     base=null;pending=null;ready=true;emptyRemote=false;apply(v);close();capture();await sync();
   }
   async function initializeBackup(inp){
-    if(!session||role!=='administrador'||!emptyRemote||busy||!inp.files[0])return;
+    if(!session||role!=='administrador'||!emptyRemote||busy||!locActive||!inp.files[0])return;
     try{
       const v=JSON.parse(await inp.files[0].text());
       if(!v||!Array.isArray(v.sales)||!Array.isArray(v.products)||!['sales','products','customers','mov','anul','promos','cats'].every(k=>v[k]===undefined||Array.isArray(v[k])))throw Error('Formato de respaldo incompatible');
@@ -474,23 +531,68 @@ const Cloud=(()=>{
     if(!session||busy)return;
     if(!confirm('Se descargará primero tu copia local. Después se reemplazará únicamente la copia de este dispositivo con la versión de Supabase. ¿Continuar?'))return;
     if(!exportPending())return;
-    busy=true;try{cleanRemote(await rpc('ventas_leer'));toast('Versión de Supabase recuperada. Conservá tu respaldo para conciliación.')}
+    busy=true;try{cleanRemote(await rpc('ventas_leer_local',{p_local:localId}));toast('Versión de Supabase recuperada. Conservá tu respaldo para conciliación.')}
     catch(e){report('No se pudo recuperar: '+e.message);toast('No se modificó la copia local.')}
     finally{busy=false}
   }
-  function exportPending(){const c=ready?state():read(key())?.state;if(!c){toast('No hay copia para exportar.');return false}return dl('respaldo-pendiente-'+ymd(new Date())+'.json',JSON.stringify(c,null,2))}
+  function exportPending(){const c=ready?state():read(key())?.state;if(!c){toast('No hay copia para exportar.');return false}return dl('respaldo-pendiente-'+backupName()+'-'+ymd(new Date())+'.json',JSON.stringify(c,null,2))}
   async function logout(){
     if(busy)return;
     if(dirty()&&!confirm('Hay cambios no confirmados. Se conservarán en el caché de esta cuenta. ¿Cerrar sesión?'))return;
     if(ready&&dirty()&&!persisted())return;
     busy=true;if(session){try{await call('/auth/v1/logout',{},session.access)}catch{}}if(ready&&dirty())persisted();
-    ready=false;role=null;session=null;currentUser=null;base=null;pending=null;remove(AUTH);status('locked','Sesión cerrada.');close();
+    ready=false;role=null;session=null;currentUser=null;localId=null;locations=[];base=null;pending=null;remove(AUTH);status('locked','Sesión cerrada.');close();
     cart={};['cnm','cph','cad','pcomp','pbanco','ppaga'].forEach(i=>{$(i).value=''});$('edm').style.display='none';busy=false;
   }
   function reset(){
     if(session)return;
     if(!confirm('¿Desvincular la configuración de este dispositivo? Los datos de Supabase no se eliminarán.'))return;
-    write(CFG,{localOnly:true});cfg=null;ready=false;role=null;session=null;currentUser=null;base=null;pending=null;const saved=read('ventas_v1')||legacy;apply(saved);S.pin=saved.pin||'';status('local');close();
+    write(CFG,{localOnly:true});cfg=null;ready=false;role=null;session=null;currentUser=null;localId=null;locations=[];base=null;pending=null;const saved=read('ventas_v1')||legacy;apply(saved);S.pin=saved.pin||'';status('local');close();
+  }
+  function managerReport(m){$('manageMsg').textContent=m}
+  function renderManager(prefer){
+    if(role!=='administrador')return;
+    const previous=prefer??$('manageId').value;
+    $('manageId').innerHTML='<option value="">+ Nuevo local</option>'+locations.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nombre)+(l.activo?'':' (inactivo)')+'</option>').join('');
+    $('manageId').value=locations.some(l=>l.id===previous)?previous:'';
+    $('localCount').textContent=locations.filter(l=>l.activo).length;$('localSalesCount').textContent=locations.reduce((n,l)=>n+Number(l.ventas||0),0);$('localSalesTotal').textContent=fmt(locations.reduce((n,l)=>n+Number(l.total||0),0));
+    $('localOverview').innerHTML=locations.map(l=>'<div class="row"><span class="grow"><b>'+esc(l.nombre)+'</b><br><small>'+esc(l.activo?'Activo':'Inactivo')+' · '+Number(l.ventas||0)+' ventas · '+fmt(Number(l.total||0))+'</small></span></div>').join('');
+    fillManager();
+  }
+  function fillManager(){
+    const l=locations.find(x=>x.id===$('manageId').value);
+    $('manageName').value=l?.nombre||'';$('manageAddress').value=l?.direccion||'';$('manageActive').checked=l?.activo??true;$('manageActive').disabled=!!l?.principal||!l;
+    $('manageAssignments').hidden=!l;
+    $('manageUser').innerHTML='<option value="">Seleccionar cuenta</option>'+manageUsers.filter(u=>u.rol!=='administrador').map(u=>'<option value="'+esc(u.id)+'">'+esc(u.email)+(u.locales?.includes(l?.id)?' · asignado':'')+'</option>').join('');
+    $('manageAssigned').textContent=l?manageUsers.filter(u=>u.locales?.includes(l.id)).map(u=>u.email).join(', ')||'Sin operadores asignados.':'';
+  }
+  async function reloadManager(prefer){acceptCatalog(await rpc('ventas_listar_locales'));manageUsers=await rpc('ventas_admin_usuarios');renderManager(prefer)}
+  async function openManager(){
+    if(!session||role!=='administrador'||manageBusy||busy)return;
+    $('localManager').style.display='flex';managerReport('Consultando locales…');manageBusy=true;
+    try{await reloadManager(localId);managerReport('')}catch(e){managerReport('No se pudo consultar: '+e.message)}finally{manageBusy=false;paint()}
+  }
+  function closeManager(){$('localManager').style.display='none'}
+  async function saveManager(){
+    if(!session||role!=='administrador'||manageBusy||busy)return;
+    const id=$('manageId').value||null,n=$('manageName').value.trim(),d=$('manageAddress').value.trim(),active=$('manageActive').checked;
+    if(!n){managerReport('Ingresá un nombre.');return}
+    if(id===localId&&dirty()){managerReport('Primero sincronizá los cambios de este local.');return}
+    if(id&&!active&&!confirm('¿Deshabilitar este local? Sus registros se conservarán.'))return;
+    manageBusy=true;managerReport('Guardando…');
+    try{
+      const r=await rpc('ventas_admin_local',{p_local:id,p_nombre:n,p_direccion:d,p_activo:active});await reloadManager(r.id);
+      if(id===localId){locActive=selectedLocal()?.activo!==false;if(!locActive)status(ready?'readonly':'empty','Local inactivo. Solo consulta.');else if(ready&&phase==='readonly')status('online');else if(emptyRemote)status('empty','El local aún no está inicializado.')}
+      managerReport('Local guardado correctamente. Seleccionalo desde la barra superior.');
+    }catch(e){managerReport('No se pudo guardar: '+e.message)}finally{manageBusy=false;paint()}
+  }
+  async function assignManager(asignar){
+    if(!session||role!=='administrador'||manageBusy||busy)return;
+    const id=$('manageId').value,uid=$('manageUser').value;
+    if(!id||!uid){managerReport('Seleccioná un local y una cuenta.');return}
+    manageBusy=true;managerReport('Actualizando permisos…');
+    try{await rpc('ventas_admin_asignar',{p_local:id,p_usuario:uid,p_asignar:asignar});await reloadManager(id);managerReport(asignar?'Operador asignado.':'Asignación retirada.')}
+    catch(e){managerReport('No se pudo actualizar: '+e.message)}finally{manageBusy=false;paint()}
   }
   function init(){
     paint();
@@ -501,7 +603,7 @@ const Cloud=(()=>{
     // Una sola pestaña escritora por perfil: otra pestaña puede contener una copia distinta.
     window.addEventListener('storage',e=>{if(ready&&e.key===key()&&e.newValue){status('conflict','Otra pestaña de esta cuenta modificó la copia local. Exportá esta copia antes de recuperar la nube.');}});
   }
-  return {paint,init,open,close,login,logout,reset,initialize,initializeBackup,resolve,exportPending,capture,persisted,canAdmin,protectedAction,hasConfig,sync};
+  return {paint,init,open,close,login,logout,reset,initialize,initializeBackup,resolve,exportPending,capture,persisted,canAdmin,protectedAction,hasConfig,sync,switchLocal,openManager,closeManager,fillManager,saveManager,assignManager,backupName,scope:()=>localId};
 })();
 
 const csv=(h,rows)=>'\ufeff'+[h].concat(rows).map(r=>r.map(v=>{v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
@@ -512,8 +614,8 @@ function exDays(){const k=new Set(S.sales.map(bd).concat(Object.keys(S.cash)));
 dl('resumen-por-dia.csv',csv(['Día','Ventas','Total vendido','Apertura','Gastos y retiros (neto)','Efectivo esperado','Efectivo contado','Diferencia'],[...k].sort().map(d=>{const v=S.sales.filter(s=>bd(s)===d),c=S.cash[d],z=S.close[d];return [d,v.length,v.reduce((a,s)=>a+s.total,0),c?c.amount:'',movNet(d),z?z.expected:'',z?z.counted:'',z?z.counted-z.expected:'']})))}
 function exMov(){dl('movimientos-caja.csv',csv(['Día','Hora','Tipo','Monto','Concepto'],S.mov.slice().sort((a,b)=>a.ts-b.ts).map(m=>[m.bd,hm(m.ts),m.type,m.amount,m.note])))}
 function exCli(){dl('clientes.csv',csv(['Código','Nombre','Celular','Dirección','Pedidos','Total gastado','Último pedido'],S.customers.map(c=>{const v=S.sales.filter(s=>ph(s.cphone)===c.phone);return [c.code,c.name||'',c.phone,c.addr||'',v.length,v.reduce((a,s)=>a+s.total,0),v.length?ymd(new Date(Math.max(...v.map(s=>s.ts)))):'']})))}
-function bkp(){dl('respaldo-ventas-'+ymd(new Date())+'.json',JSON.stringify(S))}
-function rest(inp){if(Cloud.hasConfig()&&(!Cloud.protectedAction(true)||!confirm('¿Importar este respaldo y combinarlo con los registros actuales? Descargá una copia actual antes de continuar.'))){inp.value='';return}const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const B=JSON.parse(r.result);if(!B||!Array.isArray(B.sales)||!['sales','customers','mov','anul','products','promos','cats'].every(k=>B[k]===undefined||Array.isArray(B[k])))throw 0;
+function bkp(){dl('respaldo-ventas-'+Cloud.backupName()+'-'+ymd(new Date())+'.json',JSON.stringify(S))}
+function rest(inp){if(Cloud.hasConfig()&&(!Cloud.protectedAction(true)||!confirm('¿Importar este respaldo y combinarlo con los registros actuales? Descargá una copia actual antes de continuar.'))){inp.value='';return}const f=inp.files[0];if(!f)return;const scope=Cloud.scope();const r=new FileReader();r.onload=()=>{try{if(Cloud.hasConfig()&&scope!==Cloud.scope()){toast('El local cambió; el respaldo no se importó.');return;}const B=JSON.parse(r.result);if(!B||!Array.isArray(B.sales)||!['sales','customers','mov','anul','products','promos','cats'].every(k=>B[k]===undefined||Array.isArray(B[k])))throw 0;
 const mg=(a,b,k)=>{const m={};a.concat(b).forEach(x=>{m[k(x)]=x});return Object.values(m)};
 S.sales=mg(S.sales,B.sales,x=>x.id);S.customers=mg(S.customers,B.customers||[],x=>x.phone);S.mov=mg(S.mov,B.mov||[],x=>x.id);S.anul=mg(S.anul,B.anul||[],x=>x.id);Object.assign(S.cash,B.cash||{});Object.assign(S.close,B.close||{});
 if(B.products)S.products=B.products;if(B.cats)CATS.splice(0,CATS.length,...B.cats);if(B.kmRate)S.kmRate=B.kmRate;if(B.promos)S.promos=B.promos;save();draw();toast('Respaldo restaurado.')}catch(e){toast('El archivo no es un respaldo válido.')}inp.value=''};r.readAsText(f)}
