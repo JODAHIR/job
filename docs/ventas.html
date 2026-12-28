@@ -270,15 +270,19 @@ main .catalog-panel,main .ticket-panel{min-width:0;max-width:100%}
 main .ticket-panel{border-top:1px solid var(--bd);padding-top:14px}
 main .ticket-panel h3{font-size:16px;margin:0 0 10px}
 main .ticket-panel .sale-payment{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
-main .ticket-panel .sale-payment select{flex:1 1 132px;width:100%}
+main .ticket-panel .sale-payment select{flex:1 1 100%;width:100%;min-width:0}
 main .ticket-panel .sale-payment .sale-total{flex:1 1 100%;margin-left:auto;text-align:right}
-main #pbox{grid-template-columns:repeat(2,minmax(0,1fr))}
+main #pbox{grid-template-columns:minmax(0,1fr)}
+main #ppaga,main #pvu{grid-column:1/-1}
+main #pvu:empty{display:none!important}
 main .register-sale{min-height:46px!important}
 main .sales-section,main .summary-section,main .prep-section{container-type:inline-size}
+@container (min-width:450px){
+  main .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @container (min-width:760px){
   main .sale-workspace{grid-template-columns:minmax(0,1.6fr) minmax(295px,1fr);gap:18px}
   main .ticket-panel{padding:15px;border:1px solid var(--bd);background:var(--bg);border-radius:12px}
-  main .ticket-panel .sale-payment select{flex:1 1 110px}
   main .summary-panels{grid-template-columns:repeat(2,minmax(0,1fr))}
   main .prep-form{grid-template-columns:minmax(180px,1fr) minmax(100px,160px) minmax(180px,1fr)}
   main .prep-form>div.wide{grid-column:auto}
@@ -286,10 +290,11 @@ main .sales-section,main .summary-section,main .prep-section{container-type:inli
   main .prep-form>button.wide{grid-column:3}
 }
 @container (min-width:1150px){
+  main .stats{grid-template-columns:repeat(6,minmax(0,1fr))}
   main .summary-panels{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:1000px){
-  main:has(>.sales-section:not([hidden])){grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);grid-template-areas:"sale cash" "sale kitchen" "sale summary";grid-template-rows:min-content min-content 1fr}
+  main:has(>.sales-section:not([hidden])){grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);grid-template-areas:"sale cash" "sale kitchen" "summary summary";grid-template-rows:min-content auto auto}
   main:has(>.sales-section:not([hidden]))>.sales-section{grid-area:sale}
   main:has(>.sales-section:not([hidden]))>.cash-section{grid-area:cash}
   main:has(>.sales-section:not([hidden]))>.kitchen-section{grid-area:kitchen}
@@ -343,6 +348,7 @@ main .sales-section,main .summary-section,main .prep-section{container-type:inli
   .bar #sub button,.cloudbar .ghost{min-height:44px}
   .cloudbar .local-select{min-height:44px}
 }
+@media(max-width:619px),(max-height:600px){.bar{position:relative;top:auto}}
 @media(max-width:619px){
   :root{--page-gutter:10px;--workspace-gap:10px}
   main>section{padding:12px}
