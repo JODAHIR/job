@@ -104,6 +104,7 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 @media(max-width:480px){.local-summary{grid-template-columns:1fr}.cloudbar .local-select{max-width:100%;width:100%}}
 .bar #nav{flex-wrap:wrap;overflow:visible}.bar #nav button{padding:8px 9px;font-size:13px}.cloud-health{max-width:720px;margin:0 auto;padding:0 12px 7px;font-size:12px;color:#d8cfc6;display:flex;flex-wrap:wrap;gap:8px}.cloud-health[data-net="offline"],.cloud-health[data-net="unreachable"]{color:#ffb4a9}.cloud-health[data-net="connecting"]{color:#ffd38a}.prep-label{color:var(--c3);font-weight:600;font-size:12px}.prep-form{display:grid;grid-template-columns:1fr 100px;gap:8px;margin:12px 0}.prep-form .wide{grid-column:1/-1}.prep-form label{font-size:12px;font-weight:600}.prep-form input,.prep-form select{width:100%;min-width:0}.prep-history{max-height:360px;overflow:auto}.prep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.prep-tile{border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg)}.prep-tile b{display:block}.prep-count{font-size:22px;font-weight:700;color:var(--c3)}.manager-users{max-height:180px;overflow:auto}.consolidado{margin-top:10px}.consolidado .row{flex-wrap:wrap}
 @media(max-width:480px){.bar #nav button{padding:7px 6px;font-size:12px}.prep-form{grid-template-columns:1fr 80px}.cloud-health{font-size:11px}}
+#cloudSignupForm{display:grid;gap:8px;margin-top:16px}#cloudSignupForm label{font-size:13px;font-weight:600}#cloudSignupForm input{width:100%}#signupFeedback{font-size:13px;line-height:1.5}#signupFeedback.error{color:var(--c1)}.access-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.access-state{padding:3px 7px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--bg)}.access-state.pendiente{background:#fff0d6;color:#956400}.access-state.aprobado{background:#dff3df;color:#20732d}.access-state.rechazado,.access-state.suspendido{background:#fde6e4;color:#a32620}.request-card{border:1px solid var(--bd);border-radius:10px;padding:9px;margin-bottom:6px}.request-card .row{padding:0}.request-card button{white-space:nowrap}.request-form{display:grid;gap:8px;margin:12px 0}.request-form label{font-weight:600;font-size:13px}.request-form select,.request-form input{width:100%}.sale-location{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;margin:8px 0 12px}.sale-location b{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -112,7 +113,15 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 <nav id="nav" style="display:none"><button data-g="inicio" onclick="go('inicio')">🏠 Inicio</button><button data-g="cocina" onclick="go('cocina')">🍳 Cocina</button><button data-g="ventas" onclick="go('resumen')">🧾 Ventas ▾</button><button data-g="productos" data-admin onclick="go('productos')">📦 Productos</button><button data-g="stock" onclick="go('stock')">📋 Stock</button><button data-g="caja" onclick="go('caja')">💵 Caja</button><button data-g="clientes" onclick="go('clientes')">👥 Clientes</button><button data-g="locales" data-admin onclick="Cloud.openManager()">🏪 Locales</button><button data-g="usuarios" data-admin onclick="Cloud.openManager('usuarios')">👤 Usuarios</button><button data-g="reportes" data-admin onclick="go('reportes');Cloud.refreshReports()">📈 Reportes</button><button data-g="adm" data-admin onclick="go('adm')">🛠️ Configuración</button></nav>
 <nav id="sub" style="display:none"><button data-v="resumen" onclick="go('resumen')">📊 Resumen del día</button><button data-v="hoy" onclick="go('hoy')">📋 Ventas de hoy</button><button data-v="historico" onclick="go('historico')">🗓️ Histórico de ventas</button></nav>
 <div class="cloudbar"><span id="cloudUser" class="badge" hidden></span><span id="cloudLocalName" hidden></span><select id="cloudLocal" class="local-select" aria-label="Local de venta" onchange="Cloud.switchLocal(this.value)" hidden></select><button id="cloudManage" class="ghost" onclick="Cloud.openManager()" hidden>Locales</button><button id="cloudAccess" type="button" class="ghost" onclick="Cloud.open()" hidden>Mi cuenta</button></div><div id="cloudHealth" class="cloud-health" role="status"><span id="cloudConnection"></span><span id="cloudLastSync"></span><span id="cloudPendingCount"></span></div></div></div>
-<div id="cloudGate"><h2 id="cloudGateTitle">Iniciar sesión</h2><p id="cloudGateText" class="mut" role="status">Ingresá con tu cuenta para acceder a ventas.</p><form id="cloudLoginForm" onsubmit="event.preventDefault();Cloud.login()"><label for="cloudEmail">Correo electrónico</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="correo@ejemplo.com" required><label for="cloudPassword">Contraseña</label><input id="cloudPassword" type="password" autocomplete="current-password" required><button id="cloudLoginButton" class="btn" type="submit">Iniciar sesión</button><div id="cloudLoginError" role="alert" hidden></div></form><button id="cloudGateAction" class="btn" onclick="Cloud.open()" hidden>Mi cuenta</button><button id="cloudRetry" class="ghost" onclick="Cloud.recover()" hidden>Reintentar conexión</button></div>
+<div id="cloudGate"><h2 id="cloudGateTitle">Iniciar sesión</h2><p id="cloudGateText" class="mut" role="status">Ingresá con tu cuenta para acceder a ventas.</p><form id="cloudLoginForm" onsubmit="event.preventDefault();Cloud.login()"><label for="cloudEmail">Correo electrónico</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="correo@ejemplo.com" required><label for="cloudPassword">Contraseña</label><input id="cloudPassword" type="password" autocomplete="current-password" required><button id="cloudLoginButton" class="btn" type="submit">Iniciar sesión</button><div id="cloudLoginError" role="alert" hidden></div><button type="button" class="ghost" onclick="Cloud.showSignup(true)">Solicitar acceso</button></form>
+<form id="cloudSignupForm" onsubmit="event.preventDefault();Cloud.signup()" hidden>
+<label for="signupName">Nombre y apellido</label><input id="signupName" autocomplete="name" maxlength="100" required>
+<label for="signupEmail">Correo electrónico</label><input id="signupEmail" type="email" autocomplete="email" required>
+<label for="signupPassword">Contraseña (mínimo 8 caracteres)</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required>
+<label for="signupRepeat">Repetir contraseña</label><input id="signupRepeat" type="password" autocomplete="new-password" minlength="8" required>
+<p class="mut">El administrador verificará tu identidad, aprobará tu solicitud y te asignará un local antes de que puedas operar. No se enviará un correo de confirmación.</p>
+<button id="signupButton" class="btn" type="submit">Enviar solicitud</button><button class="ghost" type="button" onclick="Cloud.showSignup(false)">Volver a iniciar sesión</button>
+</form><div id="signupFeedback" role="status" hidden></div><button id="cloudGateAction" class="btn" onclick="Cloud.open()" hidden>Mi cuenta</button><button id="cloudRetry" class="ghost" onclick="Cloud.recover(true)" hidden>Reintentar conexión</button><button id="cloudGateLogout" class="ghost" onclick="Cloud.logout()" hidden>Cerrar sesión</button></div>
 <div id="cloudNotice" class="cloudnote" hidden><div id="cloudNoticeText"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" onclick="Cloud.sync()">Reintentar sincronización</button><button id="cloudResolve" class="ghost" onclick="Cloud.resolve()" hidden>Descargar copia y recuperar nube</button><button class="ghost" onclick="Cloud.exportPending()">Descargar copia local</button></div></div>
 <main style="display:none">
 <section><div id="caja"></div>
@@ -120,7 +129,7 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 <div class="cust" style="margin:10px 0"><select id="mty"><option>Gasto</option><option>Retiro</option><option>Ingreso</option></select><input id="mam" type="number" inputmode="numeric" placeholder="Monto (Gs.)"><input id="mno" class="wide" placeholder="Concepto (ej. hielo, gas, retiro del dueño)"><button class="btn s wide" onclick="addMov()">Agregar movimiento</button></div><div id="mlist"></div></details></section>
 
 <section>
-<h2>Registro de venta <span id="fbadge" class="badge"></span></h2>
+<h2>Registro de venta <span id="fbadge" class="badge"></span></h2><div class="sale-location"><span class="mut">🏪 Local de venta</span><b id="saleLocation">Local asignado</b></div>
 <div class="cust">
 <div class="mut wide">Cliente: primero el nombre y después el celular. El celular lo identifica de forma única y no se repite. En delivery los tres datos son obligatorios.</div>
 <input id="cnm" list="cdl" placeholder="Nombre del cliente" oninput="lookN()" autocomplete="off"><datalist id="cdl"></datalist>
@@ -132,7 +141,7 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 <div id="cart" style="margin-top:10px"></div><div id="cdisc" class="ok" style="font-weight:600;font-size:14px;margin-top:6px"></div>
 <div id="kmrow" class="row" style="display:none"><div class="grow">Distancia del local (km)</div><input id="km" class="pr" type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" oninput="draw()"></div>
 <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
-<select id="otype" onchange="draw()"><option>Local</option><option>Delivery</option></select>
+<select id="otype" aria-label="Modalidad de venta" onchange="draw()"><option value="Local">Venta en local</option><option value="Delivery">Delivery</option></select>
 <select id="pay" onchange="draw();focusPay()"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>QR</option></select>
 <div style="margin-left:auto;text-align:right"><div class="mut" id="dc"></div><div class="tot" id="ctot">Gs. 0</div></div>
 </div>
@@ -240,7 +249,7 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 </section>
 </main>
 <div id="pinm" class="modal"><div class="mbox"><b id="pint"></b><input id="pini" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" onkeydown="if(event.key==='Enter')pinR(true)"><div id="pine" class="bad"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" onclick="pinR(false)">Cancelar</button><button class="btn s" onclick="pinR(true)">Confirmar</button></div></div></div>
-<div id="edm" class="modal"><div class="mbox"><b>✏️ Editar venta</b><input id="en" placeholder="Nombre"><input id="ep" type="tel" placeholder="Celular"><input id="ea" placeholder="Dirección"><select id="epy"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>QR</option></select><input id="ec" placeholder="Nº de comprobante"><input id="eb" placeholder="Banco"><select id="ety"><option>Local</option><option>Delivery</option></select><input id="ek" type="number" step="0.1" placeholder="Km (delivery)"><div id="eit"></div><div id="eerr" class="bad"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" onclick="$('edm').style.display='none'">Cancelar</button><button class="btn s" onclick="saveEd()">Guardar cambios</button></div></div></div>
+<div id="edm" class="modal"><div class="mbox"><b>✏️ Editar venta</b><input id="en" placeholder="Nombre"><input id="ep" type="tel" placeholder="Celular"><input id="ea" placeholder="Dirección"><select id="epy"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>QR</option></select><input id="ec" placeholder="Nº de comprobante"><input id="eb" placeholder="Banco"><select id="ety" aria-label="Modalidad de venta"><option value="Local">Venta en local</option><option value="Delivery">Delivery</option></select><input id="ek" type="number" step="0.1" placeholder="Km (delivery)"><div id="eit"></div><div id="eerr" class="bad"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" onclick="$('edm').style.display='none'">Cancelar</button><button class="btn s" onclick="saveEd()">Guardar cambios</button></div></div></div>
 <div id="cloudModal" class="modal" role="dialog" aria-label="Mi cuenta"><div class="mbox">
 <div class="row"><b class="grow">Mi cuenta</b><button class="ghost" onclick="Cloud.close()">Cerrar</button></div>
 <div id="cloudAccountIdentity" class="mut"></div>
@@ -252,17 +261,24 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 </div></div>
 <div id="localManager" class="modal local-manager" aria-label="Administración de locales" role="dialog"><div class="mbox">
 <div class="row"><b id="manageTitle" class="grow">Administración de locales</b><button class="ghost" onclick="Cloud.closeManager()">Cerrar</button></div>
-<div class="local-summary"><div><small>Locales activos</small><b id="localCount">0</b></div><div><small>Ventas históricas</small><b id="localSalesCount">0</b></div><div><small>Total histórico</small><b id="localSalesTotal">Gs. 0</b></div></div>
-<div id="localOverview" class="local-list"></div><div id="managerUsersPanel" hidden><b>Usuarios y permisos</b><div id="managerUsersList" class="local-list manager-users"></div><p class="mut">Las cuentas nuevas se crean en Authentication de Supabase. Seleccioná un local para asignar permisos.</p></div>
-<label class="field">Local<select id="manageId" onchange="Cloud.fillManager()"></select></label>
-<label class="field">Nombre<input id="manageName" maxlength="100" placeholder="Ej.: Sucursal Centro"></label>
+<div id="managerLocalOverview"><div class="local-summary"><div><small>Locales activos</small><b id="localCount">0</b></div><div><small>Ventas históricas</small><b id="localSalesCount">0</b></div><div><small>Total histórico</small><b id="localSalesTotal">Gs. 0</b></div></div>
+<div id="localOverview" class="local-list"></div></div>
+<div id="managerUsersPanel" hidden><div class="row"><b class="grow">Solicitudes de acceso</b><span id="requestCount" class="access-state pendiente">0 pendientes</span><button class="ghost" onclick="Cloud.refreshManager()">Actualizar</button></div>
+<div id="managerUsersList" class="local-list manager-users" style="max-height:280px"></div>
+<div class="request-form"><label for="requestUser">Usuario a gestionar</label><select id="requestUser" onchange="Cloud.requestChanged()"></select>
+<div id="requestUserInfo" class="mut"></div><label for="requestLocal">Local para el alta o reactivación (obligatorio)</label><select id="requestLocal"></select>
+<label for="requestReason">Observación (opcional)</label><input id="requestReason" maxlength="250" placeholder="Motivo o referencia de la decisión">
+<div class="access-actions"><button id="requestApprove" class="btn s" onclick="Cloud.resolveRequest('aprobar')" disabled>Aprobar y activar</button><button id="requestReject" class="ghost" onclick="Cloud.resolveRequest('rechazar')" disabled>Rechazar</button><button id="requestSuspend" class="ghost" onclick="Cloud.resolveRequest('suspender')" disabled>Desactivar</button></div>
+<p class="mut">La aprobación habilita únicamente el local indicado; se pueden agregar otros locales posteriormente. Verificá la identidad de la persona antes de aprobar.</p></div></div>
+<div id="managerAssignments"><label class="field">Local para asignaciones adicionales<select id="manageId" onchange="Cloud.fillManager()"></select></label>
+<div id="managerLocalFields"><label class="field">Nombre<input id="manageName" maxlength="100" placeholder="Ej.: Sucursal Centro"></label>
 <label class="field">Dirección (opcional)<input id="manageAddress" maxlength="250" placeholder="Dirección o referencia"></label>
 <label><input type="checkbox" id="manageActive" checked> Local activo</label>
-<button class="btn" onclick="Cloud.saveManager()">Guardar local</button>
-<div id="manageAssignments" hidden><b>Operadores asignados</b><div class="mut">Creá la cuenta en Authentication de Supabase y luego asignala aquí.</div>
+<button class="btn" onclick="Cloud.saveManager()">Guardar local</button></div>
+<div id="manageAssignments" hidden><b>Operadores asignados</b><div class="mut">Solo se asignan locales adicionales a operadores aprobados y activos.</div>
 <label class="field">Cuenta<select id="manageUser"></select></label>
 <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn s" onclick="Cloud.assignManager(true)">Asignar</button><button class="ghost" onclick="Cloud.defaultManager()">Establecer como predeterminado</button><button class="ghost" onclick="Cloud.assignManager(false)">Retirar asignación</button></div><div id="manageAssigned" class="mut"></div></div>
-<div id="manageMsg" class="mut" role="status"></div>
+</div><div id="manageMsg" class="mut" role="status"></div>
 </div></div>
 <div id="toast"></div>
 <script>
@@ -307,7 +323,7 @@ const Cloud=(()=>{
   const DEFAULT_CFG={"url":"https://vzlmahfaququrngofivx.supabase.co","key":"sb_publishable_xLqWJHH8mWmz56NP1XjXmg_x1NHIGar"};
   const cfg=Object.freeze(DEFAULT_CFG);
   let session=read(AUTH), role=null, base=null, revision=0, pending=null, ready=false, busy=false;
-  let phase='locked', note='', timer=null, cacheFault=false, signingIn=false, accessing=false,retryAccess=false,lastSync=0,network=navigator.onLine===false?'offline':'unknown';
+  let phase='locked', note='', timer=null, cacheFault=false, signingIn=false,signingUp=false,signupMode=false,waitingAccess=null,lastAccessCheck=0,accessing=false,retryAccess=false,lastSync=0,network=navigator.onLine===false?'offline':'unknown';
   let currentUser=null, emptyRemote=false,localId=null,locations=[],locActive=true,manageUsers=[],manageBusy=false;
   const PRINCIPAL='00000000-0000-4000-8000-000000000001';
   if(session?.url!==cfg.url)session=null;
@@ -319,8 +335,14 @@ const Cloud=(()=>{
   const selectKey=()=>legacyKey()?legacyKey()+':seleccion':null;
   const selectedLocal=()=>locations.find(l=>l.id===localId);
   function cacheForLocal(){let c=read(key());if(!c&&localId===PRINCIPAL){c=read(legacyKey());if(c&&key())write(key(),c)}return c}
-  function acceptCatalog(d){if(!d||!['administrador','operador'].includes(d.role)||!Array.isArray(d.locales))throw Error('Cuenta no autorizada');role=d.role;locations=d.locales;write(catalogKey(),d);if(role==='administrador')renderReports();paint()}
+  function acceptCatalog(d){if(!d||!['administrador','operador'].includes(d.role)||!Array.isArray(d.locales))throw Error('Cuenta no autorizada');waitingAccess=null;role=d.role;locations=d.locales;write(catalogKey(),d);if(role==='administrador')renderReports();paint()}
   function localName(){return selectedLocal()?.nombre||'Local'}
+  function showSaleLocal(){
+    const name=localName();$('saleLocation').textContent=localId?name:'Local asignado';
+    for(const id of ['otype','ety']){const e=$(id),previous=e.value||'Local';
+      if(e.dataset.localLabel!==name){e.innerHTML='<option value="Local">Venta en '+esc(name)+'</option><option value="Delivery">Delivery desde '+esc(name)+'</option>';e.dataset.localLabel=name;e.value=previous==='Delivery'?'Delivery':'Local'}
+    }
+  }
   function backupName(){return localName().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,60)||'local'}
   function selectScope(id){lastSync=0;retryAccess=false;localId=id;locActive=selectedLocal()?.activo!==false;ready=false;emptyRemote=false;base=null;pending=null;revision=0;cart={};lastCk='';day=ymd(new Date());openCat='';editC=false;closingC=false;pend=null;write(selectKey(),id);
     ['cnm','cph','cad','pcomp','pbanco','ppaga','km'].forEach(i=>{$(i).value=''});$('edm').style.display='none';}
@@ -362,21 +384,22 @@ const Cloud=(()=>{
     $('cloudHealth').dataset.net=network;$('cloudConnection').textContent=msg;
     $('cloudLastSync').textContent=session?last:'';$('cloudPendingCount').textContent=session?cnt+' cambios pendientes':'';
     $('cloudAccountHealth').textContent=msg+(session?' · '+last+' · '+cnt+' cambios pendientes':'');
-    $('cloudRetry').hidden=!session||!(retryAccess||network==='offline'||network==='unreachable');
+    $('cloudRetry').hidden=!session||!(waitingAccess||retryAccess||network==='offline'||network==='unreachable');$('cloudRetry').textContent=waitingAccess?'Actualizar estado':'Reintentar conexión';
     if($('cloudModal').style.display==='flex'&&(network==='offline'||network==='unreachable'))$('cloudMsg').textContent=note||msg;
   }
-  async function recover(){
-    if(!session||busy||accessing||signingIn||manageBusy||navigator.onLine===false)return;
+  async function recover(force=false){
+    if(!session||busy||accessing||signingIn||signingUp||manageBusy||navigator.onLine===false)return;
+    if(waitingAccess&&!retryAccess){if(force||Date.now()-lastAccessCheck>=15000)await checkWaitingAccess();return}
     if(retryAccess){await startSession();return}
     if(ready)await sync();else if(emptyRemote&&localId&&['connecting','offline','unreachable'].includes(network)){accessing=true;try{await loadSelection()}finally{accessing=false;paint()}}
   }
   function disconnected(){updateNet('offline');if(ready&&!['conflict','rejected','readonly'].includes(phase)){status('offline','Sin internet. Los cambios quedan guardados en este dispositivo.');persisted()}}
-  function reconnected(){updateNet(session&&!['conflict','rejected'].includes(phase)?'connecting':'unknown');if(session)recover()}
+  function reconnected(){updateNet(session&&!['conflict','rejected'].includes(phase)?'connecting':'unknown');if(session)recover(true)}
 
   function paint(){
     const syn=$('syn');if(!syn)return;
-    const states={locked:'🔒 Sin sesión',loading:'⏳ Conectando',online:'☁️ Sincronizado',pending:'⏳ Pendiente de sincronizar',offline:'📴 Sin conexión · copia local',conflict:'⚠ Conflicto · no se sobrescribió nada',rejected:'⚠ Cambio rechazado · copia conservada',empty:'☁️ Local nuevo',readonly:'🔒 Local inactivo · consulta'};
-    paintHealth();syn.textContent=cacheFault?'⚠ Almacenamiento local no disponible':['offline','unreachable'].includes(network)&&!['conflict','rejected'].includes(phase)?'📴 '+netLabel():network==='connecting'?'⏳ Restableciendo conexión':states[phase]||phase;
+    const states={locked:session?'🔒 Acceso restringido':'🔒 Sin sesión',approval:'⏳ Solicitud pendiente',denied:'🔒 Solicitud rechazada',suspended:'🔒 Cuenta desactivada',loading:'⏳ Conectando',online:'☁️ Sincronizado',pending:'⏳ Pendiente de sincronizar',offline:'📴 Sin conexión · copia local',conflict:'⚠ Conflicto · no se sobrescribió nada',rejected:'⚠ Cambio rechazado · copia conservada',empty:'☁️ Local nuevo',readonly:'🔒 Local inactivo · consulta'};
+    paintHealth();showSaleLocal();syn.textContent=cacheFault?'⚠ Almacenamiento local no disponible':['offline','unreachable'].includes(network)&&!['conflict','rejected'].includes(phase)?'📴 '+netLabel():network==='connecting'?'⏳ Restableciendo conexión':states[phase]||phase;
     syn.style.color=phase==='online'&&network==='online'&&!cacheFault?'#69db7c':'#ffa94d';
     $('cloudUser').textContent=session?(session.email||'')+(role?' · '+(role==='administrador'?'Administrador':'Operador'):''):'';
     $('cloudUser').hidden=!session;
@@ -391,12 +414,16 @@ const Cloud=(()=>{
     $('cloudInitTitle').textContent='Inicializar: '+localName();
     const lock=!ready;document.body.dataset.cloudRole=ready?role:'locked';
     $('cloudGate').hidden=!lock;
-    $('cloudGateTitle').textContent=session?'Acceso a ventas':'Iniciar sesión';
+    $('cloudGateTitle').textContent=waitingAccess==='pendiente'?'Solicitud pendiente':waitingAccess==='rechazado'?'Solicitud rechazada':waitingAccess==='suspendido'?'Cuenta desactivada':session?'Acceso a ventas':signupMode?'Solicitar acceso':'Iniciar sesión';
     $('cloudGateText').textContent=(['offline','unreachable'].includes(network)?netLabel()+'. ':'')+(note||(session?'Cargando acceso…':'Ingresá con tu cuenta para acceder a ventas.'));
-    $('cloudLoginForm').hidden=!!session;
-    $('cloudGateAction').hidden=!session;
+    $('cloudLoginForm').hidden=!!session||signupMode;
+    $('cloudSignupForm').hidden=!!session||!signupMode;
+    $('signupButton').disabled=signingUp;$('signupButton').textContent=signingUp?'Enviando solicitud…':'Enviar solicitud';
+    $('cloudGateLogout').hidden=!session||!waitingAccess;
+    $('cloudGateAction').hidden=!session||!!waitingAccess&&!read(key())?.state;
+    if(session)$('signupFeedback').hidden=true;
     $('cloudGateAction').textContent=phase==='empty'&&role==='administrador'&&locActive?'Inicializar local':'Mi cuenta';
-    $('cloudLoginButton').disabled=signingIn;
+    $('cloudLoginButton').disabled=signingIn||signingUp;
     $('cloudLoginButton').textContent=signingIn?'Iniciando sesión…':'Iniciar sesión';
     $('cloudNotice').hidden=!(ready&&(note||dirty()||['offline','conflict','rejected'].includes(phase)));
     $('cloudNoticeText').textContent=note||(dirty()?'Hay cambios guardados localmente que aún no fueron confirmados por Supabase.':'');
@@ -432,7 +459,7 @@ const Cloud=(()=>{
       if(token)headers.Authorization='Bearer '+token;
       const response=await fetch(cfg.url+path,{method:'POST',headers,body:JSON.stringify(body||{}),signal:ctrl.signal});
       updateNet(response.status>=500?'unreachable':'online');const raw=await response.text();let v={};try{v=raw?JSON.parse(raw):{}}catch{}
-      if(!response.ok){const e=Error(v.message||v.msg||v.error_description||v.error||('HTTP '+response.status));e.status=response.status;throw e}
+      if(!response.ok){const e=Error(v.message||v.msg||v.error_description||v.error||('HTTP '+response.status));e.status=response.status;e.code=v.code||v.error_code||'';throw e}
       return v;
     }catch(e){if(!e.status||e.status>=500)updateNet(navigator.onLine===false?'offline':'unreachable');throw e}finally{clearTimeout(timeout)}
   }
@@ -481,17 +508,62 @@ const Cloud=(()=>{
       else{if(cached&&dirty())persisted();ready=false;retryAccess=looksNetwork(e);status(retryAccess?'offline':'locked','No se pudo acceder al local: '+e.message)}
     }
   }
+  const accessLabels={pendiente:'Tu solicitud está pendiente. El administrador debe aprobarla y asignarte un local.',rechazado:'Tu solicitud fue rechazada. Contactá con el administrador.',suspendido:'Tu acceso está desactivado. Contactá con el administrador.'};
+  function blockAccess(info){
+    if(ready&&dirty())persisted();
+    ready=false;waitingAccess=['pendiente','rechazado','suspendido'].includes(info?.estado)?info.estado:'pendiente';retryAccess=false;
+    remove(catalogKey());role=null;locations=[];cart={};emptyRemote=false;closeManager();close();$('edm').style.display='none';
+    status(waitingAccess==='pendiente'?'approval':waitingAccess==='rechazado'?'denied':'suspended',accessLabels[waitingAccess]+(info?.motivo?' Observación: '+info.motivo:'')+(localId&&pendingCount()?' Los cambios anteriores se conservan en tu copia local.':''));
+  }
+  async function checkWaitingAccess(){
+    if(!session||accessing)return;accessing=true;lastAccessCheck=Date.now();
+    try{const r=await rpc('ventas_mi_acceso');if(r.estado==='aprobado'&&r.rol){waitingAccess=null;accessing=false;await startSession(true);return}blockAccess(r)}
+    catch(e){if(looksNetwork(e)){retryAccess=true;status('offline','No se pudo consultar el estado de la solicitud.')}else{remove(catalogKey());session=null;currentUser=null;waitingAccess=null;remove(AUTH);status('locked','Tu sesión venció. Volvé a iniciar sesión.')}}
+    finally{accessing=false;paint()}
+  }
   async function startSession(fresh=false){
     if(accessing||!session)return;
-    accessing=true;retryAccess=false;currentUser=session.uid;ready=false;status('loading','Obteniendo locales autorizados…');
+    accessing=true;retryAccess=false;currentUser=session.uid;ready=false;status('loading','Obteniendo permisos y locales autorizados…');
     try{
-      try{acceptCatalog(await rpc('ventas_listar_locales'))}
-      catch(e){const c=read(catalogKey());if(!fresh&&looksNetwork(e)&&c){acceptCatalog(c)}else{locations=[];role=null;retryAccess=looksNetwork(e);if(!retryAccess){session=null;currentUser=null;remove(AUTH)}status(retryAccess?'offline':'locked','No se pudo validar la cuenta: '+e.message);return}}
+      try{
+        const access=await rpc('ventas_mi_acceso');lastAccessCheck=Date.now();
+        if(access.estado!=='aprobado'||!['operador','administrador'].includes(access.rol)){blockAccess(access);return}
+        acceptCatalog(await rpc('ventas_listar_locales'))
+      }catch(e){
+        const c=read(catalogKey());
+        if(!fresh&&!waitingAccess&&looksNetwork(e)&&c){acceptCatalog(c)}
+        else{locations=[];role=null;retryAccess=looksNetwork(e);
+          if(!retryAccess){remove(catalogKey());session=null;currentUser=null;waitingAccess=null;remove(AUTH)}
+          status(retryAccess?'offline':'locked','No se pudo validar la cuenta: '+e.message);return}
+      }
       const active=locations.filter(x=>x.activo),previous=active.find(x=>x.id===read(selectKey()));
       const l=role==='operador'?(fresh?null:previous)||active.find(x=>x.predeterminado)||active[0]:previous||active.find(x=>x.principal)||active[0];
       if(!l){localId=null;status('locked','No tenés locales asignados. Contactá con el administrador.');return}
       selectScope(l.id);await loadSelection();
     }finally{accessing=false;paint()}
+  }
+  function signupFeedback(msg,error=false){$('signupFeedback').textContent=msg;$('signupFeedback').hidden=!msg;$('signupFeedback').className=error?'error':'mut'}
+  function showSignup(show){
+    if(session||signingUp||signingIn)return;signupMode=show;signupFeedback('');loginError('');
+    if(show){$('signupEmail').value=$('cloudEmail').value;status('locked','Completá los datos para enviar tu solicitud de acceso.')}
+    else{$('signupPassword').value='';$('signupRepeat').value='';status('locked','Ingresá con tu cuenta para acceder a ventas.')}
+    paint();
+  }
+  async function signup(){
+    if(session||signingUp||signingIn)return;
+    const nombre=$('signupName').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value,rep=$('signupRepeat').value;
+    signupFeedback('');
+    if(!nombre||nombre.length>100||!/^\S+@\S+\.\S+$/.test(email)||password.length<8||password!==rep){signupFeedback('Completá los datos, utilizá al menos 8 caracteres y verificá que las contraseñas coincidan.',true);return}
+    signingUp=true;status('loading','Enviando solicitud…');
+    try{
+      const response=await call('/auth/v1/signup?redirect_to='+encodeURIComponent('https://jodahir.github.io/job/ventas.html'),{email,password,data:{nombre}});
+      $('signupPassword').value='';$('signupRepeat').value='';$('signupName').value='';signupMode=false;$('cloudEmail').value=email;
+      if(response.access_token&&response.refresh_token&&response.user?.id){setSession(response);await startSession(true)}
+      else{status('locked','Si el correo es válido, confirmá tu dirección desde el mensaje de Supabase y luego iniciá sesión. La cuenta necesitará aprobación del administrador.');signupFeedback('Solicitud recibida. Revisá tu correo (incluido spam). Si ya tenés una cuenta, iniciá sesión.')}
+    }catch(e){
+      status('locked','No se pudo completar la solicitud.');
+      signupFeedback(/email|smtp|mailer/i.test(e.message)&&/send|authoriz|smtp|mailer/i.test(e.message)?'No se pudo enviar el correo de confirmación. Contactá con el administrador para verificar la configuración de correo.':e.status===429?'Demasiados intentos. Esperá unos minutos y volvé a probar.':e.message,true);
+    }finally{signingUp=false;paint()}
   }
   async function switchLocal(id){
     if(id===localId)return;
@@ -501,8 +573,8 @@ const Cloud=(()=>{
     selectScope(id);close();accessing=true;try{await loadSelection()}finally{accessing=false;paint()}
   }
   async function login(){
-    if(busy||signingIn||session)return;
-    const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+    if(busy||signingIn||signingUp||session)return;
+    signupMode=false;signupFeedback('');const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
     loginError('');
     if(!email||!password){loginError('Ingresá correo y contraseña.');return}
     signingIn=true;ready=false;currentUser=null;status('loading','Validando credenciales…');
@@ -511,7 +583,7 @@ const Cloud=(()=>{
       $('cloudPassword').value='';
       await startSession(true);
       if(session&&role==='administrador'){close();await openManager()}
-    }catch(e){session=null;currentUser=null;role=null;locations=[];localId=null;ready=false;remove(AUTH);status('locked','No se pudo iniciar sesión.');loginError(e.status===400||e.status===401?'Correo o contraseña incorrectos.':e.message)}
+    }catch(e){session=null;currentUser=null;role=null;locations=[];localId=null;ready=false;remove(AUTH);status('locked','No se pudo iniciar sesión.');loginError(e.code==='email_not_confirmed'||/email.*not confirmed/i.test(e.message)?'Confirmá tu correo antes de iniciar sesión.':e.status===400||e.status===401?'Correo o contraseña incorrectos.':e.message)}
     finally{signingIn=false;paint()}
   }
   function capture(){
@@ -544,7 +616,8 @@ const Cloud=(()=>{
       }
     }catch(e){
       if(e.status===401||e.status===403&&/USUARIO_NO_AUTORIZADO|LOCAL_NO_AUTORIZADO/.test(e.message)){
-        status('rejected','El servidor no autoriza la sesión. Descargá tus cambios pendientes antes de salir.');persisted();ready=false;paint();
+        status('rejected','El servidor no autoriza la sesión. Descargá tus cambios pendientes antes de salir.');persisted();ready=false;remove(catalogKey());
+        try{const access=await rpc('ventas_mi_acceso');if(access.estado!=='aprobado'||!access.rol)blockAccess(access);else{role=null;locations=[];retryAccess=true;status('locked','El acceso a este local cambió. Se conservó la copia local. Se consultarán los nuevos permisos.')}}catch{}paint();
       }else if(looksNetwork(e)){status('offline','Sin conexión con Supabase. Tus registros quedan pendientes en este dispositivo.');persisted()}
       else{status('rejected','Supabase rechazó el cambio: '+e.message+'. Se conservó la copia local.');persisted()}
     }finally{busy=false;paint()}
@@ -563,6 +636,7 @@ const Cloud=(()=>{
     await seed(v);
   }
   async function seed(v){
+    if([...(v.sales||[]),...(v.anul||[])].some(x=>x.local_id&&x.local_id!==localId)){report('Este respaldo corresponde a otro local. No se importó.');return}
     delete v.pin;v.cats=v.cats||['Hamburguesas','Lomitos','Panchos','Promos','Otros'];v.products.forEach(p=>{if(!v.cats.includes(p.cat))p.cat=/hamb/i.test(p.name)?'Hamburguesas':/lomit/i.test(p.name)?'Lomitos':/pancho/i.test(p.name)?'Panchos':'Otros'});
     base=null;pending=null;ready=true;emptyRemote=false;apply(v);close();capture();await sync();
   }
@@ -590,7 +664,7 @@ const Cloud=(()=>{
     if(dirty()&&!confirm('Hay cambios no confirmados. Se conservarán en el caché de esta cuenta. ¿Cerrar sesión?'))return;
     if(ready&&dirty()&&!persisted())return;
     busy=true;if(session){try{await call('/auth/v1/logout',{},session.access)}catch{}}if(ready&&dirty())persisted();
-    ready=false;role=null;session=null;currentUser=null;localId=null;lastSync=0;retryAccess=false;locations=[];base=null;pending=null;remove(AUTH);status('locked','Sesión cerrada.');close();closeManager();$('cloudPassword').value='';loginError('');
+    ready=false;role=null;session=null;currentUser=null;localId=null;lastSync=0;retryAccess=false;waitingAccess=null;signupMode=false;locations=[];base=null;pending=null;remove(AUTH);status('locked','Sesión cerrada.');close();closeManager();$('cloudPassword').value='';loginError('');
     cart={};['cnm','cph','cad','pcomp','pbanco','ppaga'].forEach(i=>{$(i).value=''});$('edm').style.display='none';busy=false;
   }
   function managerReport(m){$('manageMsg').textContent=m}
@@ -605,6 +679,44 @@ const Cloud=(()=>{
     catch(e){$('reportNote').textContent='No se pudo actualizar: se muestra la última consulta disponible.'}
     finally{manageBusy=false;paint()}
   }
+  const requestStatus=u=>u.estado||(u.activo?'aprobado':'pendiente');
+  const requestText=e=>({pendiente:'Pendiente',aprobado:'Activo',rechazado:'Rechazado',suspendido:'Desactivado'}[e]||'Pendiente');
+  function renderRequests(){
+    const prev=$('requestUser').value,loc=$('requestLocal').value;
+    $('requestCount').textContent=manageUsers.filter(u=>requestStatus(u)==='pendiente').length+' pendientes';
+    $('managerUsersList').innerHTML=manageUsers.map(u=>{
+      const e=requestStatus(u),n=u.nombre||u.email||'Sin nombre',names=(u.locales||[]).map(id=>locations.find(l=>l.id===id)?.nombre||id);
+      return '<div class="request-card"><div class="row"><span class="grow"><b>'+esc(n)+'</b><div class="mut">'+esc(u.email)+'</div></span><span class="access-state '+esc(e)+'">'+esc(requestText(e))+'</span></div><div class="mut">'+esc(u.rol==='administrador'?'Administrador general':names.length?names.join(', '):'Sin local asignado')+(u.rol==='administrador'?'':e==='pendiente'?' · Identidad pendiente de revisión manual':'')+'</div>'+(u.rol==='administrador'?'':'<button class="ghost" data-uid="'+esc(u.id)+'" onclick="Cloud.selectRequest(this.dataset.uid)">Gestionar</button>')+'</div>'
+    }).join('')||'Sin solicitudes.';
+    $('requestUser').innerHTML='<option value="">Seleccionar usuario</option>'+manageUsers.filter(u=>u.rol!=='administrador').map(u=>'<option value="'+esc(u.id)+'">'+esc(u.nombre||u.email)+' · '+esc(requestText(requestStatus(u)))+'</option>').join('');
+    $('requestUser').value=manageUsers.some(u=>u.id===prev&&u.rol!=='administrador')?prev:'';
+    $('requestLocal').innerHTML='<option value="">Seleccionar local activo</option>'+locations.filter(l=>l.activo).map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nombre)+'</option>').join('');
+    $('requestLocal').value=locations.some(l=>l.id===loc&&l.activo)?loc:'';
+    requestChanged(false);
+  }
+  function requestChanged(reset=true){
+    const u=manageUsers.find(x=>x.id===$('requestUser').value&&x.rol!=='administrador'),e=u?requestStatus(u):'';
+    if(reset){$('requestLocal').value='';$('requestReason').value=''}
+    $('requestUserInfo').textContent=u?(u.email+' · '+requestText(e)+(u.motivo?' · '+u.motivo:'')):'Seleccioná una cuenta para revisar su estado.';
+    $('requestApprove').disabled=!u||e==='aprobado';$('requestApprove').textContent=e==='suspendido'||e==='rechazado'?'Reactivar en local':'Aprobar y activar';
+    $('requestReject').disabled=e!=='pendiente';$('requestSuspend').disabled=e!=='aprobado';
+  }
+  function selectRequest(uid){$('requestUser').value=uid;requestChanged()}
+  async function resolveRequest(action){
+    if(!session||role!=='administrador'||manageBusy||busy)return;
+    const uid=$('requestUser').value,u=manageUsers.find(x=>x.id===uid&&x.rol!=='administrador'),id=$('requestLocal').value,local=locations.find(l=>l.id===id&&l.activo),reason=$('requestReason').value.trim();
+    if(!u){managerReport('Seleccioná un usuario.');return}
+    if(action==='aprobar'&&!local){managerReport('Seleccioná un local activo para autorizar el acceso.');$('requestLocal').focus();return}
+    if(!['aprobar','rechazar','suspender'].includes(action))return;
+    if(!confirm(action==='aprobar'?'¿Autorizar a '+u.email+' únicamente en '+local.nombre+'?':action==='rechazar'?'¿Rechazar la solicitud de '+u.email+'?':'¿Desactivar el acceso de '+u.email+'? Sus registros se conservarán.'))return;
+    manageBusy=true;managerReport('Actualizando estado del usuario…');
+    try{await rpc('ventas_admin_acceso',{p_usuario:uid,p_accion:action,p_local:action==='aprobar'?id:null,p_motivo:reason});await reloadManager(action==='aprobar'?id:$('manageId').value);$('requestUser').value=uid;requestChanged();managerReport(action==='aprobar'?'Usuario aprobado y asignado al local.':action==='rechazar'?'Solicitud rechazada.':'Usuario desactivado.')}
+    catch(e){managerReport('No se pudo actualizar el acceso: '+e.message)}finally{manageBusy=false;paint()}
+  }
+  async function refreshManager(){
+    if(!session||role!=='administrador'||manageBusy||busy)return;manageBusy=true;managerReport('Consultando solicitudes…');
+    try{await reloadManager($('manageId').value);managerReport('Solicitudes actualizadas.')}catch(e){managerReport('No se pudo consultar: '+e.message)}finally{manageBusy=false;paint()}
+  }
   function renderManager(prefer){
     if(role!=='administrador')return;
     const previous=prefer??$('manageId').value;
@@ -612,20 +724,20 @@ const Cloud=(()=>{
     $('manageId').value=locations.some(l=>l.id===previous)?previous:'';
     $('localCount').textContent=locations.filter(l=>l.activo).length;$('localSalesCount').textContent=locations.reduce((n,l)=>n+Number(l.ventas||0),0);$('localSalesTotal').textContent=fmt(locations.reduce((n,l)=>n+Number(l.total||0),0));
     $('localOverview').innerHTML=locations.map(l=>'<div class="row"><span class="grow"><b>'+esc(l.nombre)+'</b><br><small>'+esc(l.activo?'Activo':'Inactivo')+' · '+Number(l.ventas||0)+' ventas · '+fmt(Number(l.total||0))+'</small></span></div>').join('');
-    $('managerUsersList').innerHTML=manageUsers.map(u=>'<div class="row"><span class="grow"><b>'+esc(u.email)+'</b><div class="mut">'+esc(u.rol)+' · '+(u.activo?'Activo':'Sin acceso')+' · '+(u.locales||[]).map(id=>locations.find(l=>l.id===id)?.nombre||id).map(esc).join(', ')+'</div></span></div>').join('')||'Sin usuarios.';
+    renderRequests();
     fillManager();
   }
   function fillManager(){
     const l=locations.find(x=>x.id===$('manageId').value);
     $('manageName').value=l?.nombre||'';$('manageAddress').value=l?.direccion||'';$('manageActive').checked=l?.activo??true;$('manageActive').disabled=!!l?.principal||!l;
     $('manageAssignments').hidden=!l;
-    $('manageUser').innerHTML='<option value="">Seleccionar cuenta</option>'+manageUsers.filter(u=>u.rol!=='administrador').map(u=>'<option value="'+esc(u.id)+'">'+esc(u.email)+(u.predeterminado===l?.id?' · predeterminado':u.locales?.includes(l?.id)?' · asignado':'')+'</option>').join('');
+    $('manageUser').innerHTML='<option value="">Seleccionar cuenta</option>'+manageUsers.filter(u=>u.rol==='operador'&&u.activo&&requestStatus(u)==='aprobado').map(u=>'<option value="'+esc(u.id)+'">'+esc(u.email)+(u.predeterminado===l?.id?' · predeterminado':u.locales?.includes(l?.id)?' · asignado':'')+'</option>').join('');
     $('manageAssigned').textContent=l?manageUsers.filter(u=>u.locales?.includes(l.id)).map(u=>u.email+(u.predeterminado===l.id?' (predeterminado)':'')).join(', ')||'Sin operadores asignados.':'';
   }
   async function reloadManager(prefer){acceptCatalog(await rpc('ventas_listar_locales'));manageUsers=await rpc('ventas_admin_usuarios');renderManager(prefer)}
   async function openManager(mode='locales'){
     if(!session||role!=='administrador'||manageBusy||busy)return;
-    $('manageTitle').textContent=mode==='usuarios'?'Usuarios y permisos':'Administración de locales';$('managerUsersPanel').hidden=mode!=='usuarios';$('localManager').style.display='flex';managerReport('Consultando locales…');manageBusy=true;
+    $('manageTitle').textContent=mode==='usuarios'?'Usuarios y permisos':'Administración de locales';$('managerUsersPanel').hidden=mode!=='usuarios';$('managerLocalOverview').hidden=mode==='usuarios';$('managerLocalFields').hidden=mode==='usuarios';$('localManager').style.display='flex';managerReport('Consultando locales…');manageBusy=true;
     try{await reloadManager(localId);managerReport('')}catch(e){managerReport('No se pudo consultar: '+e.message)}finally{manageBusy=false;paint()}
   }
   function closeManager(){$('localManager').style.display='none'}
@@ -659,8 +771,10 @@ const Cloud=(()=>{
     catch(e){managerReport('No se pudo establecer: '+e.message)}finally{manageBusy=false;paint()}
   }
   function init(){
+    const hash=(location.hash||'').slice(1),authCallback=/(^|&)(access_token|error|error_code|refresh_token)=/.test(hash);
+    if(authCallback&&typeof history!=='undefined')history.replaceState(null,'',location.pathname+location.search);
     paint();
-    if(session)startSession();else status('locked','Ingresá con tu cuenta para acceder a ventas.');
+    if(session)startSession();else if(authCallback)status('locked',/(^|&)error(_code)?=/.test(hash)?'No se pudo confirmar el correo. Solicitá asistencia al administrador.':'Correo confirmado. Iniciá sesión con tu contraseña y aguardá la aprobación.');else status('locked','Ingresá con tu cuenta para acceder a ventas.');
     window.addEventListener('online',reconnected);
     window.addEventListener('offline',disconnected);
     setInterval(recover,5000);
@@ -668,19 +782,20 @@ const Cloud=(()=>{
     // Una sola pestaña escritora por perfil: otra pestaña puede contener una copia distinta.
     window.addEventListener('storage',e=>{if(ready&&e.key===key()&&e.newValue){try{const other=JSON.parse(e.newValue);if(other.revision===revision&&eq(other.state,state())&&eq(other.pending,pending))return}catch{}status('conflict','Otra pestaña de esta cuenta modificó la copia local. Exportá esta copia antes de recuperar la nube.');}});
   }
-  return {paint,init,open,close,login,logout,initialize,initializeBackup,resolve,exportPending,capture,persisted,canAdmin,protectedAction,hasConfig,sync,recover,refreshReports,switchLocal,openManager,closeManager,fillManager,saveManager,assignManager,defaultManager,backupName,scope:()=>localId};
+  return {paint,init,open,close,login,signup,showSignup,logout,initialize,initializeBackup,resolve,exportPending,capture,persisted,canAdmin,protectedAction,hasConfig,sync,recover,refreshReports,switchLocal,openManager,closeManager,fillManager,saveManager,assignManager,defaultManager,requestChanged,selectRequest,resolveRequest,refreshManager,localName,backupName,scope:()=>localId};
 })();
 
 const csv=(h,rows)=>'\ufeff'+[h].concat(rows).map(r=>r.map(v=>{v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
 function dl(name,txt){try{const url=URL.createObjectURL(new Blob([txt],{type:name.endsWith('.json')?'application/json':'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);return true}catch(e){toast('No se pudo descargar el archivo.');return false}}
 function exSales(){const cn={},ord={},L=S.sales.slice().sort((a,b)=>a.ts-b.ts);L.forEach(s=>{const d=bd(s);cn[d]=(cn[d]||0)+1;ord[s.id]=cn[d]});
-dl('ventas.csv',csv(['Día','Hora','Pedido','Cliente','Celular','Dirección','Productos','Tipo','Km','Delivery','Pago','Comprobante','Banco','Paga con','Vuelto','Total','Entrega (min)'],L.map(s=>[bd(s),hm(s.ts),ord[s.id],s.cname||'',s.cphone||'',s.caddr||'',s.items.map(i=>i.qty+'x '+i.name).join(' | '),s.type||'Local',s.km||0,s.delivery||0,s.pay,s.comp||'',s.banco||'',s.paga||'',s.paga?Math.max(0,s.paga-s.total):'',s.total,s.dts?Math.round((s.dts-s.ts)/60000):''])))}
+dl('ventas.csv',csv(['Local','Día','Hora','Pedido','Cliente','Celular','Dirección','Productos','Tipo','Km','Delivery','Pago','Comprobante','Banco','Paga con','Vuelto','Total','Entrega (min)'],L.map(s=>[s.local_nombre||Cloud.localName(),bd(s),hm(s.ts),ord[s.id],s.cname||'',s.cphone||'',s.caddr||'',s.items.map(i=>i.qty+'x '+i.name).join(' | '),s.type||'Local',s.km||0,s.delivery||0,s.pay,s.comp||'',s.banco||'',s.paga||'',s.paga?Math.max(0,s.paga-s.total):'',s.total,s.dts?Math.round((s.dts-s.ts)/60000):''])))}
 function exDays(){const k=new Set(S.sales.map(bd).concat(Object.keys(S.cash)));
 dl('resumen-por-dia.csv',csv(['Día','Ventas','Total vendido','Apertura','Gastos y retiros (neto)','Efectivo esperado','Efectivo contado','Diferencia'],[...k].sort().map(d=>{const v=S.sales.filter(s=>bd(s)===d),c=S.cash[d],z=S.close[d];return [d,v.length,v.reduce((a,s)=>a+s.total,0),c?c.amount:'',movNet(d),z?z.expected:'',z?z.counted:'',z?z.counted-z.expected:'']})))}
 function exMov(){dl('movimientos-caja.csv',csv(['Día','Hora','Tipo','Monto','Concepto'],S.mov.slice().sort((a,b)=>a.ts-b.ts).map(m=>[m.bd,hm(m.ts),m.type,m.amount,m.note])))}
 function exCli(){dl('clientes.csv',csv(['Código','Nombre','Celular','Dirección','Pedidos','Total gastado','Último pedido'],S.customers.map(c=>{const v=S.sales.filter(s=>ph(s.cphone)===c.phone);return [c.code,c.name||'',c.phone,c.addr||'',v.length,v.reduce((a,s)=>a+s.total,0),v.length?ymd(new Date(Math.max(...v.map(s=>s.ts)))):'']})))}
 function bkp(){dl('respaldo-ventas-'+Cloud.backupName()+'-'+ymd(new Date())+'.json',JSON.stringify(S))}
 function rest(inp){if(Cloud.hasConfig()&&(!Cloud.protectedAction(true)||!confirm('¿Importar este respaldo y combinarlo con los registros actuales? Descargá una copia actual antes de continuar.'))){inp.value='';return}const f=inp.files[0];if(!f)return;const scope=Cloud.scope();const r=new FileReader();r.onload=()=>{try{if(Cloud.hasConfig()&&scope!==Cloud.scope()){toast('El local cambió; el respaldo no se importó.');return;}const B=JSON.parse(r.result);if(!B||!Array.isArray(B.sales)||!['sales','customers','mov','anul','products','promos','cats','prepMoves'].every(k=>B[k]===undefined||Array.isArray(B[k])))throw 0;
+if([...(B.sales||[]),...(B.anul||[])].some(x=>x.local_id&&x.local_id!==scope)){toast('Este respaldo corresponde a otro local. No se importó.');inp.value='';return}
 const oldPrep=S.prepMoves||[],incoming=B.prepMoves||[];
 if(incoming.length&&oldPrep.some((m,i)=>i>=incoming.length||JSON.stringify(m)!==JSON.stringify(incoming[i]))){toast('El historial de preparados no coincide. No se combinó el respaldo.');inp.value='';return}
 if(S.prepMoves&&B.sales.some(v=>!S.sales.some(x=>x.id===v.id)&&!S.anul.some(x=>x.id===v.id)&&v.items?.some(i=>i.prepared===undefined))){toast('El respaldo anterior contiene ventas sin historial de preparados. No se combinó; importalo en un local nuevo.');inp.value='';return}if(incoming.length>oldPrep.length)S.prepMoves=incoming;
@@ -804,7 +919,7 @@ if(ph(cp)){const k=ph(cp),c=S.customers.find(x=>x.phone===k);if(c){c.name=c.name
 if(it.some(i=>{const p=S.products.find(x=>x.id===i.pid);return p.stock!=null&&i.qty>p.stock})){$('err').textContent='No hay suficiente stock general.';return}
 const dc=dcost(),dsc=disc(),saleId=newId(),ts=Date.now();
 it.forEach(i=>{i.prepared=prepLine(i);const p=S.products.find(x=>x.id===i.pid);prepEvent(p,'venta',-i.prepared,{venta:saleId,cantidad:i.qty})});
-const alreadyReady=it.every(i=>i.prepared===i.qty);S.sales.push({id:saleId,ts,items:it,total:it.reduce((a,i)=>a+i.price*i.qty,0)-dsc.tot+dc,k:alreadyReady?'l':'p',...(alreadyReady?{lts:ts}:{}),bd:cur(),disc:dsc.tot,promo:dsc.det.map(x=>x.n+'× '+x.name).join(', '),pay:$('pay').value,type:$('otype').value,comp:py==='Efectivo'?'':pc,banco:py==='Transferencia'?pb:'',paga:py==='Efectivo'&&pg!==''?+pg:0,cname:cn,cphone:cp,caddr:ca,km:+$('km').value||0,delivery:dc});it.forEach(i=>{const p=S.products.find(x=>i.pid!=null?x.id===i.pid:x.name===i.name);if(p&&p.stock!=null){p.stock=Math.max(0,p.stock-i.qty);if(p.stock===0)toast('⚠ Se agotó: '+p.name)}});
+const alreadyReady=it.every(i=>i.prepared===i.qty);S.sales.push({id:saleId,ts,local_id:Cloud.scope(),local_nombre:Cloud.localName(),items:it,total:it.reduce((a,i)=>a+i.price*i.qty,0)-dsc.tot+dc,k:alreadyReady?'l':'p',...(alreadyReady?{lts:ts}:{}),bd:cur(),disc:dsc.tot,promo:dsc.det.map(x=>x.n+'× '+x.name).join(', '),pay:$('pay').value,type:$('otype').value,comp:py==='Efectivo'?'':pc,banco:py==='Transferencia'?pb:'',paga:py==='Efectivo'&&pg!==''?+pg:0,cname:cn,cphone:cp,caddr:ca,km:+$('km').value||0,delivery:dc});it.forEach(i=>{const p=S.products.find(x=>i.pid!=null?x.id===i.pid:x.name===i.name);if(p&&p.stock!=null){p.stock=Math.max(0,p.stock-i.qty);if(p.stock===0)toast('⚠ Se agotó: '+p.name)}});
 if(seen)seen.add(S.sales[S.sales.length-1].id);save();cart={};$('otype').value='Local';$('km').value='';$('cph').value='';$('cnm').value='';$('cad').value='';$('pcomp').value='';$('pbanco').value='';$('ppaga').value='';af={n:'',a:''};day=cur();draw()}
 function del(id){if(pend!==id){pend=id;draw();return}S.sales=S.sales.filter(s=>s.id!==id);pend=null;save();draw()}
 function setP(id,v){const p=S.products.find(x=>x.id===id);p.price=Math.max(0,+v||0);save();draw()}
