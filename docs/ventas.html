@@ -195,14 +195,191 @@ html:has(.modal[style*="display: flex"]),html:has(.modal[style*="display:flex"])
   .modal .modal-header,.modal .modal-footer{padding:6px 12px}
   .modal .modal-body{padding:10px 12px}
 }
+
+/* Página fluida: distribución de punto de venta y módulos según el ancho real. */
+:root{--page-gutter:clamp(12px,2vw,32px);--workspace-gap:clamp(12px,1.35vw,24px)}
+main,.bw,.cloudbar,.cloud-health,.cloudnote{max-width:none;width:100%;min-width:0}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--workspace-gap);align-items:start;padding:var(--workspace-gap) var(--page-gutter);margin:0 auto}
+main>section{min-width:0;max-width:100%;margin:0;padding:clamp(14px,1.5vw,22px);overflow-wrap:anywhere}
+main>section h2{font-size:clamp(17px,1.12vw,19px);line-height:1.35;margin-bottom:12px}
+main>section:has(.panel){min-width:0}
+main input,main select,main button,main textarea{min-width:0;max-width:100%}
+main input:not([type=checkbox]):not([type=file]),main select{min-height:40px}
+main .btn,main .ghost{min-height:38px;white-space:normal;overflow-wrap:anywhere}
+main .row,.modal .row{min-width:0}
+main .row>.grow,main .sale>.grow,main .p,main .kc,main .panel,main .stat{min-width:0;overflow-wrap:anywhere}
+main summary{min-width:0;overflow-wrap:anywhere}
+main details.acc>summary{flex-wrap:wrap}
+main .empty{grid-column:1/-1}
+main .cust,.modal .cust{grid-template-columns:repeat(2,minmax(0,1fr))}
+main .cust>*{min-width:0;max-width:100%}
+main .grid{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}
+main .pills{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr))}
+main .pill{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;min-height:44px}
+main .kgrid{grid-template-columns:repeat(auto-fill,minmax(min(235px,100%),1fr))}
+main .prep-grid{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}
+main .stat .tot{overflow-wrap:anywhere}
+main .stats{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+main .stat{padding:12px}
+main .panel{margin:0;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px}
+main .summary-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+main .br{grid-template-columns:minmax(0, min(100px,33%)) minmax(28px,1fr) minmax(0,auto)}
+main .bv{white-space:normal;overflow-wrap:anywhere;min-width:0}
+main .bl{min-width:0}
+main .vf input{min-width:min(140px,100%)}
+main .cj .cjf{min-width:min(220px,100%);max-width:100%;flex-wrap:wrap}
+main .cj .cjf input{min-width:min(120px,100%)}
+main .cjf .btn{white-space:normal}
+main .prep-form{grid-template-columns:minmax(0,1fr) minmax(80px,120px)}
+main .prep-form>div,main .prep-form input{min-width:0}
+main .prep-form label{display:block;margin-bottom:4px}
+main .kh .kt{white-space:normal}
+main .qs{gap:6px;flex-wrap:wrap}
+main .qs input{width:48px;max-width:100%;min-width:40px;flex:0 1 48px}
+main .qs button,main .q button{width:36px;min-width:36px;height:40px}
+main .q b{font-variant-numeric:tabular-nums}
+main .sale,main #kdel>.row,main #mlist>.row,main #cllist>.row{flex-wrap:wrap}
+main .sale>.grow{flex:1 1 150px}
+main .sale .sr{min-width:0;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+main .sale .sr b{overflow-wrap:anywhere}
+main #cart>.row{flex-wrap:wrap}
+main #cart>.row>.grow{flex:1 1 120px}
+main #cart>.row>.q{flex:0 0 auto}
+main #cart>.row>div:last-child{flex:0 1 100px;min-width:0;overflow-wrap:anywhere}
+main #cart{margin-top:0!important}
+main #plist>.row,main #cllist>.row,main #hist>.row,main #list>.sale{
+  border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--card);min-width:0;overflow-wrap:anywhere
+}
+main #plist,main #cllist,main #hist,main #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(350px,100%),1fr));gap:10px}
+main #list{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}
+main #plist>.row>select{flex:1 1 130px}
+main #plist>.row>input{flex:0 1 110px}
+main #cllist .sr{max-width:100%;min-width:0;white-space:normal}
+main #cllist>.row>.grow{flex:1 1 180px}
+main #cllist .sr button{max-width:100%}
+main #clq{max-width:680px}
+main #byc .row{flex-wrap:wrap}
+main #kmrow{flex-wrap:wrap}
+main #kmrow .pr{width:100px}
+main #fbadge{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+main #ctot{font-size:clamp(24px,2vw,30px);line-height:1.15;font-variant-numeric:tabular-nums}
+main .sale-location{flex-wrap:wrap;min-width:0}
+main .sale-location b{min-width:0}
+main .sale-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+main .catalog-panel,main .ticket-panel{min-width:0;max-width:100%}
+main .ticket-panel{border-top:1px solid var(--bd);padding-top:14px}
+main .ticket-panel h3{font-size:16px;margin:0 0 10px}
+main .ticket-panel .sale-payment{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+main .ticket-panel .sale-payment select{flex:1 1 132px;width:100%}
+main .ticket-panel .sale-payment .sale-total{flex:1 1 100%;margin-left:auto;text-align:right}
+main #pbox{grid-template-columns:repeat(2,minmax(0,1fr))}
+main .register-sale{min-height:46px!important}
+main .sales-section,main .summary-section,main .prep-section{container-type:inline-size}
+@container (min-width:760px){
+  main .sale-workspace{grid-template-columns:minmax(0,1.6fr) minmax(295px,1fr);gap:18px}
+  main .ticket-panel{padding:15px;border:1px solid var(--bd);background:var(--bg);border-radius:12px}
+  main .ticket-panel .sale-payment select{flex:1 1 110px}
+  main .summary-panels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main .prep-form{grid-template-columns:minmax(180px,1fr) minmax(100px,160px) minmax(180px,1fr)}
+  main .prep-form>div.wide{grid-column:auto}
+  main .prep-form>input.wide{grid-column:1 / span 2}
+  main .prep-form>button.wide{grid-column:3}
+}
+@container (min-width:1150px){
+  main .summary-panels{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1000px){
+  main:has(>.sales-section:not([hidden])){grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);grid-template-areas:"sale cash" "sale kitchen" "sale summary";grid-template-rows:min-content min-content 1fr}
+  main:has(>.sales-section:not([hidden]))>.sales-section{grid-area:sale}
+  main:has(>.sales-section:not([hidden]))>.cash-section{grid-area:cash}
+  main:has(>.sales-section:not([hidden]))>.kitchen-section{grid-area:kitchen}
+  main:has(>.sales-section:not([hidden]))>.summary-section{grid-area:summary}
+  main:has(>.cash-section:not([hidden])):not(:has(>.sales-section:not([hidden]))){grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+  main:has(>.kitchen-section:not([hidden])):has(>.prep-section:not([hidden])){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+  main:has(>#consolidatedSection:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+  main>.products-section{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+  main>.products-section h2{grid-column:1/-1;margin:0}
+  main>.products-section #dp{grid-row:2 / span 2}
+  main>.products-section details.acc{margin:0}
+  main>.settings-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  main>.settings-section h2,main>.settings-section>.row{grid-column:1/-1;margin:0}
+  main>.settings-section details.acc{margin:0}
+}
+/* Cabecera, navegación y conexión ocupan todo el ancho útil. */
+.bar{margin:0}
+.bw{padding:0 var(--page-gutter);box-sizing:border-box}
+.header-primary,.header-context{min-width:0}
+.brand{font-size:18px;padding:10px 0 6px;min-width:0;gap:10px}
+.brand #syn{white-space:normal;overflow-wrap:anywhere;min-width:0;font-size:13px}
+.bar #nav{gap:2px;min-width:0;max-width:100%}
+.bar #nav button{padding:9px 12px;min-height:42px;flex:0 0 auto;font-size:14px}
+.bar #sub{margin:0;padding:0;min-width:0;max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+.bar #sub button{min-height:40px;white-space:nowrap}
+.cloudbar{padding:7px 0;gap:10px;min-width:0}
+.cloudbar #cloudUser{margin-left:0;min-width:0;flex:0 1 auto;overflow-wrap:anywhere}
+.cloudbar .local-select{width:auto;max-width:min(320px,100%);min-height:36px}
+.cloudbar .ghost{margin-left:0;min-height:36px;white-space:normal}
+.cloudbar #cloudAccess{margin-left:auto}
+.cloud-health{padding:0 0 8px;gap:7px 14px;min-width:0;font-size:12px}
+.cloudnote{width:calc(100% - 2 * var(--page-gutter));margin:10px var(--page-gutter) 0}
+#cloudGate{max-width:460px}
+#cloudGate input{min-height:44px}
+#cloudGate button{min-height:44px}
+@media(min-width:1180px){
+  .header-context{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .header-context .cloudbar{flex:1 1 490px;width:auto}
+  .header-context .cloud-health{flex:0 1 auto;width:auto;padding:7px 0}
+}
+@media(min-width:1450px){
+  .header-primary{display:grid;grid-template-columns:minmax(190px,auto) minmax(0,1fr);align-items:center;gap:22px}
+  .header-primary .brand{padding:10px 0;max-width:350px}
+  .header-primary #nav{justify-content:flex-end;margin:0}
+}
+@media(max-width:999px){
+  .bar #nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:#8e8075 transparent}
+  .bar #nav::-webkit-scrollbar{display:block;height:5px}
+  .bar #nav::-webkit-scrollbar-thumb{background:#8e8075;border-radius:8px}
+  .bar #nav button{min-height:44px;padding:9px 11px}
+  .bar #sub button,.cloudbar .ghost{min-height:44px}
+  .cloudbar .local-select{min-height:44px}
+}
+@media(max-width:619px){
+  :root{--page-gutter:10px;--workspace-gap:10px}
+  main>section{padding:12px}
+  main>section h2{font-size:17px}
+  main .cust,main #pbox{grid-template-columns:minmax(0,1fr)}
+  main input:not([type=checkbox]):not([type=file]),main select{font-size:16px;min-height:44px}
+  main .btn,main .ghost,main .qs button,main .q button{min-height:44px}
+  main .qs button,main .q button{width:42px;min-width:42px;height:44px}
+  main .qs input{width:43px;flex-basis:43px;min-width:38px;padding-inline:2px}
+  main .grid{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr))}
+  main .p{padding:9px 5px}
+  main .pill{padding:10px 6px;font-size:14px}
+  main .pr{max-width:110px}
+  main .prep-form{grid-template-columns:minmax(0,1fr) minmax(76px,100px)}
+  main #plist>.row,main #cllist>.row,main #hist>.row,main #list>.sale{padding:10px}
+  main #cllist>.row>.grow{flex-basis:120px}
+  main .sale .sr{flex-direction:row;flex-wrap:wrap;align-items:center;flex:1 1 100%;justify-content:flex-end}
+  .brand{font-size:17px;padding-top:8px}
+  .bar #nav button{font-size:13px}
+  .cloudbar{gap:6px;padding-block:6px}
+  .cloudbar #cloudUser{flex:1 1 100%;font-size:12px}
+  .cloudbar .local-select{flex:1 1 145px;width:auto;max-width:100%;font-size:15px}
+  .cloudbar .ghost{font-size:12px;padding:6px 8px}
+  .cloud-health{font-size:11px;gap:3px 9px;padding-bottom:6px}
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--c5);outline-offset:2px
+}
+main button:disabled,.modal button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<div class="bar"><div class="bw">
+<header class="bar"><div class="bw"><div class="header-primary">
 <div class="brand">Ventas 🍔🍺 <span id="syn" class="badge" style="margin-left:auto;font-weight:600"></span></div>
-<nav id="nav" style="display:none"><button data-g="inicio" onclick="go('inicio')">🏠 Inicio</button><button data-g="cocina" onclick="go('cocina')">🍳 Cocina</button><button data-g="ventas" onclick="go('resumen')">🧾 Ventas ▾</button><button data-g="productos" data-admin onclick="go('productos')">📦 Productos</button><button data-g="stock" onclick="go('stock')">📋 Stock</button><button data-g="caja" onclick="go('caja')">💵 Caja</button><button data-g="clientes" onclick="go('clientes')">👥 Clientes</button><button data-g="locales" data-admin onclick="Cloud.openManager()">🏪 Locales</button><button data-g="usuarios" data-admin onclick="Cloud.openManager('usuarios')">👤 Usuarios</button><button data-g="reportes" data-admin onclick="go('reportes');Cloud.refreshReports()">📈 Reportes</button><button data-g="adm" data-admin onclick="go('adm')">🛠️ Configuración</button></nav>
-<nav id="sub" style="display:none"><button data-v="resumen" onclick="go('resumen')">📊 Resumen del día</button><button data-v="hoy" onclick="go('hoy')">📋 Ventas de hoy</button><button data-v="historico" onclick="go('historico')">🗓️ Histórico de ventas</button></nav>
-<div class="cloudbar"><span id="cloudUser" class="badge" hidden></span><span id="cloudLocalName" hidden></span><select id="cloudLocal" class="local-select" aria-label="Local de venta" onchange="Cloud.switchLocal(this.value)" hidden></select><button id="cloudManage" class="ghost" onclick="Cloud.openManager()" hidden>Locales</button><button id="cloudAccess" type="button" class="ghost" onclick="Cloud.open()" hidden>Mi cuenta</button></div><div id="cloudHealth" class="cloud-health" role="status"><span id="cloudConnection"></span><span id="cloudLastSync"></span><span id="cloudPendingCount"></span></div></div></div>
+<nav id="nav" aria-label="Menú principal" style="display:none"><button data-g="inicio" onclick="go('inicio')">🏠 Inicio</button><button data-g="cocina" onclick="go('cocina')">🍳 Cocina</button><button data-g="ventas" onclick="go('resumen')">🧾 Ventas ▾</button><button data-g="productos" data-admin onclick="go('productos')">📦 Productos</button><button data-g="stock" onclick="go('stock')">📋 Stock</button><button data-g="caja" onclick="go('caja')">💵 Caja</button><button data-g="clientes" onclick="go('clientes')">👥 Clientes</button><button data-g="locales" data-admin onclick="Cloud.openManager()">🏪 Locales</button><button data-g="usuarios" data-admin onclick="Cloud.openManager('usuarios')">👤 Usuarios</button><button data-g="reportes" data-admin onclick="go('reportes');Cloud.refreshReports()">📈 Reportes</button><button data-g="adm" data-admin onclick="go('adm')">🛠️ Configuración</button></nav></div>
+<nav id="sub" aria-label="Secciones de ventas" style="display:none"><button data-v="resumen" onclick="go('resumen')">📊 Resumen del día</button><button data-v="hoy" onclick="go('hoy')">📋 Ventas de hoy</button><button data-v="historico" onclick="go('historico')">🗓️ Histórico de ventas</button></nav>
+<div class="header-context"><div class="cloudbar"><span id="cloudUser" class="badge" hidden></span><span id="cloudLocalName" hidden></span><select id="cloudLocal" class="local-select" aria-label="Local de venta" onchange="Cloud.switchLocal(this.value)" hidden></select><button id="cloudManage" class="ghost" onclick="Cloud.openManager()" hidden>Locales</button><button id="cloudAccess" type="button" class="ghost" onclick="Cloud.open()" hidden>Mi cuenta</button></div><div id="cloudHealth" class="cloud-health" role="status"><span id="cloudConnection"></span><span id="cloudLastSync"></span><span id="cloudPendingCount"></span></div></div></div></header>
 <div id="cloudGate"><h2 id="cloudGateTitle">Iniciar sesión</h2><p id="cloudGateText" class="mut" role="status">Ingresá con tu cuenta para acceder a ventas.</p><form id="cloudLoginForm" onsubmit="event.preventDefault();Cloud.login()"><label for="cloudEmail">Correo electrónico</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="correo@ejemplo.com" required><label for="cloudPassword">Contraseña</label><input id="cloudPassword" type="password" autocomplete="current-password" required><button id="cloudLoginButton" class="btn" type="submit">Iniciar sesión</button><div id="cloudLoginError" role="alert" hidden></div><button type="button" class="ghost" onclick="Cloud.showSignup(true)">Solicitar acceso</button></form>
 <form id="cloudSignupForm" onsubmit="event.preventDefault();Cloud.signup()" hidden>
 <label for="signupName">Nombre y apellido</label><input id="signupName" autocomplete="name" maxlength="100" required>
@@ -213,44 +390,44 @@ html:has(.modal[style*="display: flex"]),html:has(.modal[style*="display:flex"])
 <button id="signupButton" class="btn" type="submit">Enviar solicitud</button><button class="ghost" type="button" onclick="Cloud.showSignup(false)">Volver a iniciar sesión</button>
 </form><div id="signupFeedback" role="status" hidden></div><button id="cloudGateAction" class="btn" onclick="Cloud.open()" hidden>Mi cuenta</button><button id="cloudRetry" class="ghost" onclick="Cloud.recover(true)" hidden>Reintentar conexión</button><button id="cloudGateLogout" class="ghost" onclick="Cloud.logout()" hidden>Cerrar sesión</button></div>
 <div id="cloudNotice" class="cloudnote" hidden><div id="cloudNoticeText"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" onclick="Cloud.sync()">Reintentar sincronización</button><button id="cloudResolve" class="ghost" onclick="Cloud.resolve()" hidden>Descargar copia y recuperar nube</button><button class="ghost" onclick="Cloud.exportPending()">Descargar copia local</button></div></div>
-<main style="display:none">
-<section><div id="caja"></div>
+<main aria-label="Área de trabajo de Ventas" style="display:none">
+<section class="cash-section"><div id="caja"></div>
 <details id="dm" style="margin-top:10px"><summary>💸 Gastos y retiros de caja · <span id="mtot"></span></summary>
-<div class="cust" style="margin:10px 0"><select id="mty"><option>Gasto</option><option>Retiro</option><option>Ingreso</option></select><input id="mam" type="number" inputmode="numeric" placeholder="Monto (Gs.)"><input id="mno" class="wide" placeholder="Concepto (ej. hielo, gas, retiro del dueño)"><button class="btn s wide" onclick="addMov()">Agregar movimiento</button></div><div id="mlist"></div></details></section>
+<div class="cust" style="margin:10px 0"><select id="mty" aria-label="Tipo de movimiento de caja"><option>Gasto</option><option>Retiro</option><option>Ingreso</option></select><input id="mam" aria-label="Monto del movimiento de caja" type="number" inputmode="numeric" placeholder="Monto (Gs.)"><input id="mno" aria-label="Concepto del movimiento de caja" class="wide" placeholder="Concepto (ej. hielo, gas, retiro del dueño)"><button class="btn s wide" onclick="addMov()">Agregar movimiento</button></div><div id="mlist"></div></details></section>
 
-<section>
+<section class="sales-section">
 <h2>Registro de venta <span id="fbadge" class="badge"></span></h2><div class="sale-location"><span class="mut">🏪 Local de venta</span><b id="saleLocation">Local asignado</b></div>
 <div class="cust">
 <div class="mut wide">Cliente: primero el nombre y después el celular. El celular lo identifica de forma única y no se repite. En delivery los tres datos son obligatorios.</div>
-<input id="cnm" list="cdl" placeholder="Nombre del cliente" oninput="lookN()" autocomplete="off"><datalist id="cdl"></datalist>
-<input id="cph" type="tel" inputmode="tel" placeholder="Celular (identifica al cliente)" oninput="look()">
-<input id="cad" placeholder="Dirección" class="wide">
+<input id="cnm" aria-label="Nombre del cliente" list="cdl" placeholder="Nombre del cliente" oninput="lookN()" autocomplete="off"><datalist id="cdl"></datalist>
+<input id="cph" aria-label="Celular del cliente" type="tel" inputmode="tel" placeholder="Celular (identifica al cliente)" oninput="look()">
+<input id="cad" aria-label="Dirección del cliente" placeholder="Dirección" class="wide">
 </div>
-<div id="salePrepared" class="mut"></div><div id="swarn"></div><div id="cats" class="pills"></div>
-<div id="prods"></div>
-<div id="cart" style="margin-top:10px"></div><div id="cdisc" class="ok" style="font-weight:600;font-size:14px;margin-top:6px"></div>
-<div id="kmrow" class="row" style="display:none"><div class="grow">Distancia del local (km)</div><input id="km" class="pr" type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" oninput="draw()"></div>
-<div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+<div class="sale-workspace"><div class="catalog-panel"><div id="salePrepared" class="mut"></div><div id="swarn"></div><div id="cats" class="pills"></div>
+<div id="prods"></div></div>
+<div class="ticket-panel"><h3>Pedido y cobro</h3><div id="cart" style="margin-top:10px"></div><div id="cdisc" class="ok" style="font-weight:600;font-size:14px;margin-top:6px"></div>
+<div id="kmrow" class="row" style="display:none"><div class="grow">Distancia del local (km)</div><input id="km" aria-label="Distancia del local en kilómetros" class="pr" type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" oninput="draw()"></div>
+<div class="sale-payment">
 <select id="otype" aria-label="Modalidad de venta" onchange="draw()"><option value="Local">Venta en local</option><option value="Delivery">Delivery</option></select>
-<select id="pay" onchange="draw();focusPay()"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>QR</option></select>
-<div style="margin-left:auto;text-align:right"><div class="mut" id="dc"></div><div class="tot" id="ctot">Gs. 0</div></div>
+<select id="pay" aria-label="Modo de pago" onchange="draw();focusPay()"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>QR</option></select>
+<div class="sale-total"><div class="mut" id="dc"></div><div class="tot" id="ctot">Gs. 0</div></div>
 </div>
 <div id="pbox" class="cust" style="margin:10px 0 0">
-<input id="pcomp" placeholder="Nº de comprobante" onkeydown="if(event.key==='Enter'&&$('pay').value==='Transferencia')$('pbanco').focus()">
-<input id="pbanco" placeholder="Banco">
-<input id="ppaga" type="number" inputmode="numeric" placeholder="Paga con (Gs.) – si hay vuelto" oninput="draw()">
+<input id="pcomp" aria-label="Número de comprobante" placeholder="Nº de comprobante" onkeydown="if(event.key==='Enter'&&$('pay').value==='Transferencia')$('pbanco').focus()">
+<input id="pbanco" aria-label="Banco" placeholder="Banco">
+<input id="ppaga" aria-label="Importe recibido en guaraníes" type="number" inputmode="numeric" placeholder="Paga con (Gs.) – si hay vuelto" oninput="draw()">
 <div id="pvu" style="align-self:center;font-weight:600"></div>
 </div>
 <div id="err" style="color:#e03131;font-size:14px;margin-top:8px"></div>
-<button class="btn" style="margin-top:10px" onclick="reg()">Registrar venta</button>
+<button class="btn register-sale" style="margin-top:10px" onclick="reg()">Registrar venta</button></div></div>
 </section>
 
-<section>
+<section class="kitchen-section">
 <h2>🍳 Cocina <span id="kpn" class="badge"></span> <button id="sndb" class="ghost" style="margin-left:6px" onclick="togSnd()"></button></h2>
 <div id="kpend" class="kgrid"></div>
 <details style="margin-top:12px"><summary id="kdn">Entregados hoy</summary><div id="kdel" style="margin-top:8px"></div></details>
 </section>
-<section id="prepSection">
+<section id="prepSection" class="prep-section">
 <h2>📋 Stock y producción anticipada</h2>
 <p class="mut">Unidades listas para entregar. La venta descuenta los preparados disponibles y envía a cocina lo que falta.</p>
 <div id="prepTiles" class="prep-grid"></div>
@@ -268,9 +445,9 @@ html:has(.modal[style*="display: flex"]),html:has(.modal[style*="display:flex"])
 <div class="local-summary"><div><small>Locales activos</small><b id="reportLocalCount">0</b></div><div><small>Ventas históricas</small><b id="reportSalesCount">0</b></div><div><small>Total histórico</small><b id="reportTotal">Gs. 0</b></div></div>
 <div id="reportRows" class="consolidado"></div><button class="ghost" onclick="Cloud.refreshReports()">Actualizar reporte</button>
 </section>
-<section>
+<section class="summary-section">
 <h2>📊 Resumen del día</h2>
-<input type="date" id="day" onchange="day=this.value;draw()" style="margin-bottom:10px">
+<input type="date" id="day" aria-label="Fecha del resumen" onchange="day=this.value;draw()" style="margin-bottom:10px">
 <div class="stats">
 <div class="stat"><div class="mut">Total vendido</div><div class="tot" id="st"></div></div>
 <div class="stat"><div class="mut">Ventas</div><div class="tot" id="sn"></div></div>
@@ -279,35 +456,35 @@ html:has(.modal[style*="display: flex"]),html:has(.modal[style*="display:flex"])
 <div class="stat"><div class="mut">Apertura de caja</div><div class="tot" id="sc"></div></div>
 <div class="stat"><div class="mut">Efectivo en caja</div><div class="tot" id="se"></div><div class="mut">apertura + ventas en efectivo</div></div>
 </div>
-<div class="panel"><div class="ph">Caja del día</div><div id="byc"></div></div>
+<div class="summary-panels"><div class="panel"><div class="ph">Caja del día</div><div id="byc"></div></div>
 <div class="panel"><div class="ph">Productos más vendidos</div><div id="byp"></div></div>
 <div class="panel"><div class="ph">Tipo de pedido</div><div id="byt"></div></div>
 <div class="panel"><div class="ph">Forma de pago</div><div id="bym"></div></div>
-<div class="panel"><div class="ph">Ventas por hora</div><div id="byh"></div></div>
+<div class="panel"><div class="ph">Ventas por hora</div><div id="byh"></div></div></div>
 
 </section>
 
-<section>
+<section class="sales-history-section">
 <details id="dl"><summary>Ventas registradas · <span id="tday"></span></summary><div style="margin-top:10px">
 <div id="list"></div><div id="anl"></div></div></details>
 </section>
 
-<section>
+<section class="history-section">
 <details id="dh"><summary>Histórico por día · <span id="tmonth"></span></summary><div style="margin-top:10px"><div class="mut" style="margin-bottom:6px">Tocá un día para ver su detalle.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost" onclick="exSales()">⬇️ Ventas (CSV)</button><button class="ghost" onclick="exDays()">⬇️ Resumen por día (CSV)</button><button class="ghost" onclick="exMov()">⬇️ Gastos y retiros (CSV)</button></div><div id="hist"></div></div></details></section>
-<section>
+<section class="products-section">
 <h2>📦 Productos</h2>
 <details id="dp" class="acc" open><summary>🍔 Productos y precios <span class="badge" id="pcnt"></span></summary><div class="ab">
 <div id="plist"></div>
 <div class="mut" style="margin:12px 0 6px">Agregar producto</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<select id="nc"></select>
-<input id="nn" placeholder="Nombre (ej. Lomito completo)" class="grow">
-<input id="np" type="number" inputmode="numeric" placeholder="Precio" class="pr">
+<select id="nc" aria-label="Categoría del producto"></select>
+<input id="nn" aria-label="Nombre del producto" placeholder="Nombre (ej. Lomito completo)" class="grow">
+<input id="np" aria-label="Precio del producto" type="number" inputmode="numeric" placeholder="Precio" class="pr">
 <button class="btn s" onclick="addP()">Agregar</button>
 </div></div></details>
 <details class="acc"><summary>🗂️ Categorías <span class="badge" id="ccnt"></span></summary><div class="ab">
 <div id="catl" class="chips"></div>
-<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="ncat" class="grow" placeholder="Nueva categoría (ej. Bebidas con alcohol)"><button class="btn s" onclick="addCat()">Agregar categoría</button></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="ncat" aria-label="Nombre de la nueva categoría" class="grow" placeholder="Nueva categoría (ej. Bebidas con alcohol)"><button class="btn s" onclick="addCat()">Agregar categoría</button></div>
 <div id="cmsg" style="color:#e03131;font-size:14px;margin-top:6px"></div>
 </div></details>
 <details class="acc"><summary>🎁 Promos <span class="badge" id="prc"></span></summary><div class="ab">
@@ -317,12 +494,12 @@ html:has(.modal[style*="display: flex"]),html:has(.modal[style*="display:flex"])
 </div></details>
 
 </section>
-<section>
+<section class="clients-section">
 <h2>👥 Clientes <span id="clcnt" class="badge"></span></h2>
-<input id="clq" placeholder="Buscar por nombre o celular" oninput="draw()" style="width:100%;margin-bottom:10px">
+<input id="clq" aria-label="Buscar cliente por nombre o celular" placeholder="Buscar por nombre o celular" oninput="draw()" style="width:100%;margin-bottom:10px">
 <div style="margin-bottom:8px"><button class="ghost" onclick="exCli()">⬇️ Exportar clientes (CSV)</button></div><div id="cllist"></div>
 </section>
-<section>
+<section class="settings-section">
 <h2>🛠️ Configuración</h2><div class="row"><span class="grow">Administración de acceso y sucursales</span><button class="ghost" onclick="Cloud.openManager('usuarios')">Usuarios</button></div>
 <details class="acc"><summary>🚚 Delivery, cocina y stock</summary><div class="ab">
 <div class="row"><div class="grow">Costo de delivery por km</div><input id="kr" class="pr" type="number" inputmode="numeric" onchange="S.kmRate=Math.max(0,+this.value||0);save();draw()"></div>
