@@ -107,6 +107,8 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 #cloudSignupForm{display:grid;gap:8px;margin-top:16px}#cloudSignupForm label{font-size:13px;font-weight:600}#cloudSignupForm input{width:100%}#signupFeedback{font-size:13px;line-height:1.5}#signupFeedback.error{color:var(--c1)}.access-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.access-state{padding:3px 7px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--bg)}.access-state.pendiente{background:#fff0d6;color:#956400}.access-state.aprobado{background:#dff3df;color:#20732d}.access-state.rechazado,.access-state.suspendido{background:#fde6e4;color:#a32620}.request-card{border:1px solid var(--bd);border-radius:10px;padding:9px;margin-bottom:6px}.request-card .row{padding:0}.request-card button{white-space:nowrap}.request-form{display:grid;gap:8px;margin:12px 0}.request-form label{font-weight:600;font-size:13px}.request-form select,.request-form input{width:100%}.sale-location{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;margin:8px 0 12px}.sale-location b{overflow-wrap:anywhere}
 
 /* Adaptación de todos los diálogos al ancho y alto disponibles, conservando la interfaz. */
+html:has(.modal[style*="display: flex"]),html:has(.modal[style*="display:flex"]){overflow:hidden}
+
 .modal{
   --modal-pad:clamp(10px,2.4vw,32px);
   padding:var(--modal-pad);
@@ -144,7 +146,8 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 .modal .modal-body .row{flex-wrap:wrap;min-width:0}
 .modal input[type=checkbox]{flex:0 0 auto}
 .modal .modal-input-field{display:grid;min-width:0;gap:4px;font-size:13px;font-weight:600}
-.modal .modal-input-field input,.modal .modal-input-field select{font-weight:400}
+.modal .modal-input-field input,.modal .modal-input-field select{font-weight:400;font-size:16px}
+#requestUserInfo{font-weight:400}
 #pinm .modal-body input{font-size:16px}
 #edm .modal-body{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
 #edm #eit,#edm #eerr{grid-column:1/-1}
@@ -544,7 +547,7 @@ const Cloud=(()=>{
   function protectedAction(admin=false){if(!canOperate()||admin&&!canAdmin()){toast(admin?'Acción reservada al administrador.':'La sincronización requiere atención.');return false}return true}
   function open(){
     if(!session){$('cloudEmail').focus();return}
-    $('cloudModal').style.display='flex';
+    showResponsiveDialog('cloudModal');
     $('cloudMsg').textContent=note;paint();
   }
   function close(){$('cloudModal').style.display='none'}
@@ -836,7 +839,7 @@ const Cloud=(()=>{
   async function reloadManager(prefer){acceptCatalog(await rpc('ventas_listar_locales'));manageUsers=await rpc('ventas_admin_usuarios');renderManager(prefer)}
   async function openManager(mode='locales'){
     if(!session||role!=='administrador'||manageBusy||busy)return;
-    $('manageTitle').textContent=mode==='usuarios'?'Usuarios y permisos':'Administración de locales';$('managerUsersPanel').hidden=mode!=='usuarios';$('managerLocalOverview').hidden=mode==='usuarios';$('managerLocalFields').hidden=mode==='usuarios';$('localManager').style.display='flex';managerReport('Consultando locales…');manageBusy=true;
+    $('manageTitle').textContent=mode==='usuarios'?'Usuarios y permisos':'Administración de locales';$('managerUsersPanel').hidden=mode!=='usuarios';$('managerLocalOverview').hidden=mode==='usuarios';$('managerLocalFields').hidden=mode==='usuarios';showResponsiveDialog('localManager');managerReport('Consultando locales…');manageBusy=true;
     try{await reloadManager(localId);managerReport('')}catch(e){managerReport('No se pudo consultar: '+e.message)}finally{manageBusy=false;paint()}
   }
   function closeManager(){$('localManager').style.display='none'}
@@ -917,6 +920,11 @@ let cart={},day=cur(),pend=null;
 function dcost(){return $('otype').value==='Delivery'?Math.round((+$('km').value||0)*S.kmRate):0}
 function goDay(k){day=k;go('hoy',true)}
 const $=id=>document.getElementById(id);
+function showResponsiveDialog(id){
+  const dialog=$(id);dialog.style.display='flex';
+  const body=dialog.querySelector('.modal-body');if(body)body.scrollTop=0;
+}
+
 function add(id){cart[id]=(cart[id]||0)+1;draw()}
 function setQ(id,v){v=Math.max(0,Math.floor(+v||0));const p0=S.products.find(x=>x.id===id);if(p0&&p0.stock!=null)v=Math.min(v,p0.stock);if(v)cart[id]=v;else delete cart[id];draw()}
 function togCat(i){openCat=openCat===CATS[i]?'':CATS[i];draw()}
@@ -940,7 +948,7 @@ if(!nm||!its.length||!(pr>0)){toast('Completá nombre, al menos un producto y el
 S.promos.push({id:newId(),name:nm,items:its,price:Math.round(pr)});$('prn').value='';$('prp').value='';save();draw()}
 function rmPr(id){S.promos=S.promos.filter(x=>x.id!==id);save();draw()}
 async function hp(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ventas|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function askPin(t){if(Cloud.hasConfig())return Promise.resolve(Cloud.protectedAction(true));if(!S.pin)return Promise.resolve(true);return new Promise(r=>{pinRes=r;$('pint').textContent=t;$('pini').value='';$('pine').textContent='';$('pinm').style.display='flex';$('pini').focus()})}
+function askPin(t){if(Cloud.hasConfig())return Promise.resolve(Cloud.protectedAction(true));if(!S.pin)return Promise.resolve(true);return new Promise(r=>{pinRes=r;$('pint').textContent=t;$('pini').value='';$('pine').textContent='';showResponsiveDialog('pinm');$('pini').focus()})}
 async function pinR(ok){const r=pinRes;if(!r)return;if(!ok){$('pinm').style.display='none';pinRes=null;r(false);return}
 if(await hp($('pini').value)===S.pin){$('pinm').style.display='none';pinRes=null;r(true)}else $('pine').textContent='PIN incorrecto.'}
 async function pinDo(t,f){if(await askPin(t))f()}
@@ -957,7 +965,7 @@ S.anul.push({...s,void:{ts:Date.now(),reason:r}});S.sales=S.sales.filter(x=>x.id
 async function edSale(id){const s=S.sales.find(x=>x.id===id);if(!s)return;if(S.close[bd(s)]){toast('La caja de ese día está cerrada. Reabrila para editar.');return}
 if(!await askPin('PIN para editar la venta'))return;edId=id;
 $('en').value=s.cname||'';$('ep').value=s.cphone||'';$('ea').value=s.caddr||'';$('epy').value=s.pay;$('ec').value=s.comp||'';$('eb').value=s.banco||'';$('ety').value=s.type||'Local';$('ek').value=s.km||'';$('eerr').textContent='';
-$('eit').innerHTML=s.items.map((i,x)=>`<div class="row"><div class="grow">${esc(i.name)} <span class="mut">${fmt(i.price)}</span></div><input class="pr" type="number" min="0" id="eq${x}" value="${i.qty}" style="width:70px"></div>`).join('');$('edm').style.display='flex'}
+$('eit').innerHTML=s.items.map((i,x)=>`<div class="row"><div class="grow">${esc(i.name)} <span class="mut">${fmt(i.price)}</span></div><input class="pr" type="number" min="0" id="eq${x}" value="${i.qty}" style="width:70px"></div>`).join('');showResponsiveDialog('edm')}
 function saveEd(){const s=S.sales.find(x=>x.id===edId);if(!s)return;
 const q=s.items.map((i,x)=>Math.max(0,Math.floor(+$('eq'+x).value||0)));if(!q.some(v=>v>0)){$('eerr').textContent='La venta necesita al menos un producto. Para quitarla usá Anular.';return}
 const py=$('epy').value,pc=$('ec').value.trim(),pb=$('eb').value.trim();
