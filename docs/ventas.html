@@ -105,6 +105,93 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 .bar #nav{flex-wrap:wrap;overflow:visible}.bar #nav button{padding:8px 9px;font-size:13px}.cloud-health{max-width:720px;margin:0 auto;padding:0 12px 7px;font-size:12px;color:#d8cfc6;display:flex;flex-wrap:wrap;gap:8px}.cloud-health[data-net="offline"],.cloud-health[data-net="unreachable"]{color:#ffb4a9}.cloud-health[data-net="connecting"]{color:#ffd38a}.prep-label{color:var(--c3);font-weight:600;font-size:12px}.prep-form{display:grid;grid-template-columns:1fr 100px;gap:8px;margin:12px 0}.prep-form .wide{grid-column:1/-1}.prep-form label{font-size:12px;font-weight:600}.prep-form input,.prep-form select{width:100%;min-width:0}.prep-history{max-height:360px;overflow:auto}.prep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.prep-tile{border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg)}.prep-tile b{display:block}.prep-count{font-size:22px;font-weight:700;color:var(--c3)}.manager-users{max-height:180px;overflow:auto}.consolidado{margin-top:10px}.consolidado .row{flex-wrap:wrap}
 @media(max-width:480px){.bar #nav button{padding:7px 6px;font-size:12px}.prep-form{grid-template-columns:1fr 80px}.cloud-health{font-size:11px}}
 #cloudSignupForm{display:grid;gap:8px;margin-top:16px}#cloudSignupForm label{font-size:13px;font-weight:600}#cloudSignupForm input{width:100%}#signupFeedback{font-size:13px;line-height:1.5}#signupFeedback.error{color:var(--c1)}.access-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.access-state{padding:3px 7px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--bg)}.access-state.pendiente{background:#fff0d6;color:#956400}.access-state.aprobado{background:#dff3df;color:#20732d}.access-state.rechazado,.access-state.suspendido{background:#fde6e4;color:#a32620}.request-card{border:1px solid var(--bd);border-radius:10px;padding:9px;margin-bottom:6px}.request-card .row{padding:0}.request-card button{white-space:nowrap}.request-form{display:grid;gap:8px;margin:12px 0}.request-form label{font-weight:600;font-size:13px}.request-form select,.request-form input{width:100%}.sale-location{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;margin:8px 0 12px}.sale-location b{overflow-wrap:anywhere}
+
+/* Adaptación de todos los diálogos al ancho y alto disponibles, conservando la interfaz. */
+.modal{
+  --modal-pad:clamp(10px,2.4vw,32px);
+  padding:var(--modal-pad);
+  padding-top:max(var(--modal-pad),env(safe-area-inset-top,0px));
+  padding-right:max(var(--modal-pad),env(safe-area-inset-right,0px));
+  padding-bottom:max(var(--modal-pad),env(safe-area-inset-bottom,0px));
+  padding-left:max(var(--modal-pad),env(safe-area-inset-left,0px));
+  height:100vh;height:100dvh;bottom:auto;overflow:hidden;overscroll-behavior:contain;
+}
+.modal .mbox{
+  width:100%;max-width:min(620px,100%);max-height:100%;min-width:0;min-height:0;
+  padding:0;gap:0;overflow:hidden;box-shadow:0 12px 36px #0003;
+}
+#localManager .mbox{max-width:min(1180px,100%)}
+#edm .mbox{max-width:min(850px,100%)}
+#pinm .mbox{max-width:min(480px,100%)}
+#cloudModal .mbox{max-width:min(640px,100%)}
+.modal .modal-header,.modal .modal-footer{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px clamp(12px,2vw,22px);background:var(--card);border:0;
+}
+.modal .modal-header{justify-content:space-between;border-bottom:1px solid var(--bd)}
+.modal-header b{flex:1 1 100px;min-width:0;overflow-wrap:anywhere}
+.modal-header button{flex:0 0 auto;min-height:38px}
+.modal .modal-footer{justify-content:flex-end;border-top:1px solid var(--bd)}
+.modal .modal-body{
+  flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;padding:clamp(12px,2vw,22px);
+  display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere;
+}
+.modal .modal-body>*{min-width:0;max-width:100%}
+.modal input:not([type=checkbox]),.modal select{min-width:0;max-width:100%}
+.modal select,.modal input:not([type=checkbox]):not([type=file]){width:100%}
+.modal button{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:38px}
+.modal .modal-body .row{flex-wrap:wrap;min-width:0}
+.modal input[type=checkbox]{flex:0 0 auto}
+.modal .modal-input-field{display:grid;min-width:0;gap:4px;font-size:13px;font-weight:600}
+.modal .modal-input-field input,.modal .modal-input-field select{font-weight:400}
+#pinm .modal-body input{font-size:16px}
+#edm .modal-body{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+#edm #eit,#edm #eerr{grid-column:1/-1}
+#edm #eit .row{flex-wrap:nowrap}
+#edm #eit .row .grow{overflow-wrap:anywhere}
+#edm #eit input{width:70px;flex:0 0 70px}
+#localManager .manager-layout{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}
+#managerLocalOverview,#managerUsersPanel,#managerAssignments{min-width:0;display:flex;flex-direction:column;gap:10px}
+#managerAssignments{border:1px solid var(--bd);border-radius:12px;padding:12px;align-self:start}
+#managerLocalFields,#manageAssignments{display:grid;min-width:0;gap:10px}
+#managerUsersPanel .row{gap:8px}
+#managerUsersPanel .request-card{min-width:0;overflow-wrap:anywhere}
+#managerUsersPanel .request-card .row{flex-wrap:wrap}
+#managerUsersPanel .request-card .grow{flex:1 1 130px}
+#managerUsersPanel .access-state{max-width:100%;white-space:normal}
+#managerUsersList,#localOverview{min-height:0;max-height:clamp(150px,30dvh,320px);overflow-x:hidden;overscroll-behavior:contain}
+#localOverview .row{flex-wrap:wrap}
+#localOverview .row .grow{min-width:110px;overflow-wrap:anywhere}
+.local-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.request-form{grid-template-columns:minmax(0,1fr);gap:10px;margin:2px 0 0}
+.request-form .modal-input-field{align-content:start}
+.request-form .modal-input-field--wide,.request-form .access-actions,.request-form>p{grid-column:1/-1}
+.request-form .access-actions{margin:0}
+.request-form>p{margin:0}
+#manageMsg{grid-column:1/-1;margin:0}
+#cloudModal .modal-body .ghost{display:block;text-align:center}
+@media(min-width:620px){
+  #edm .modal-body,.request-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #edm .wide-field{grid-column:1/-1}
+}
+@media(min-width:950px){
+  #localManager .manager-layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+}
+@media(max-width:619px){
+  .modal .modal-header,.modal .modal-footer{padding:10px 12px}
+  .modal .modal-header button,.modal .modal-footer button,.modal .access-actions button,.modal #manageAssignments button{min-height:44px}
+  .modal .modal-footer button,.modal .access-actions button{flex:1 1 105px}
+  .modal .modal-body input,.modal .modal-body select{font-size:16px}
+  .local-summary{grid-template-columns:minmax(0,1fr)}
+  #managerUsersPanel>.row .grow{flex:1 1 105px}
+  #managerAssignments{padding:10px}
+}
+@media(max-height:450px){
+  .modal{--modal-pad:8px}
+  .modal .modal-header,.modal .modal-footer{padding:6px 12px}
+  .modal .modal-body{padding:10px 12px}
+}
 </style>
 </head>
 <body>
@@ -248,26 +335,38 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 </div></details>
 </section>
 </main>
-<div id="pinm" class="modal"><div class="mbox"><b id="pint"></b><input id="pini" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" onkeydown="if(event.key==='Enter')pinR(true)"><div id="pine" class="bad"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" onclick="pinR(false)">Cancelar</button><button class="btn s" onclick="pinR(true)">Confirmar</button></div></div></div>
-<div id="edm" class="modal"><div class="mbox"><b>✏️ Editar venta</b><input id="en" placeholder="Nombre"><input id="ep" type="tel" placeholder="Celular"><input id="ea" placeholder="Dirección"><select id="epy"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>QR</option></select><input id="ec" placeholder="Nº de comprobante"><input id="eb" placeholder="Banco"><select id="ety" aria-label="Modalidad de venta"><option value="Local">Venta en local</option><option value="Delivery">Delivery</option></select><input id="ek" type="number" step="0.1" placeholder="Km (delivery)"><div id="eit"></div><div id="eerr" class="bad"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" onclick="$('edm').style.display='none'">Cancelar</button><button class="btn s" onclick="saveEd()">Guardar cambios</button></div></div></div>
-<div id="cloudModal" class="modal" role="dialog" aria-label="Mi cuenta"><div class="mbox">
-<div class="row"><b class="grow">Mi cuenta</b><button class="ghost" onclick="Cloud.close()">Cerrar</button></div>
+<div id="pinm" class="modal" role="dialog" aria-modal="true" aria-labelledby="pint"><div class="mbox"><div class="modal-header"><b id="pint"></b><button class="ghost" onclick="pinR(false)">Cerrar</button></div><div class="modal-body"><input id="pini" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" onkeydown="if(event.key==='Enter')pinR(true)"><div id="pine" class="bad"></div></div><div class="modal-footer"><button class="ghost" onclick="pinR(false)">Cancelar</button><button class="btn s" onclick="pinR(true)">Confirmar</button></div></div></div>
+
+<div id="edm" class="modal" role="dialog" aria-modal="true" aria-labelledby="editSaleTitle"><div class="mbox">
+<div class="modal-header"><b id="editSaleTitle">✏️ Editar venta</b><button class="ghost" onclick="$('edm').style.display='none'">Cerrar</button></div>
+<div class="modal-body">
+<label class="modal-input-field">Nombre<input id="en" placeholder="Nombre"></label>
+<label class="modal-input-field">Celular<input id="ep" type="tel" placeholder="Celular"></label>
+<label class="modal-input-field wide-field">Dirección<input id="ea" placeholder="Dirección"></label>
+<label class="modal-input-field">Modo de pago<select id="epy"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>QR</option></select></label>
+<label class="modal-input-field">Nº de comprobante<input id="ec" placeholder="Nº de comprobante"></label>
+<label class="modal-input-field">Banco<input id="eb" placeholder="Banco"></label>
+<label class="modal-input-field">Modalidad de venta<select id="ety" aria-label="Modalidad de venta"><option value="Local">Venta en local</option><option value="Delivery">Delivery</option></select></label>
+<label class="modal-input-field">Km (delivery)<input id="ek" type="number" step="0.1" placeholder="Km (delivery)"></label>
+<div id="eit"></div><div id="eerr" class="bad"></div></div><div class="modal-footer"><button class="ghost" onclick="$('edm').style.display='none'">Cancelar</button><button class="btn s" onclick="saveEd()">Guardar cambios</button></div></div></div>
+<div id="cloudModal" class="modal" role="dialog" aria-modal="true" aria-label="Mi cuenta"><div class="mbox">
+<div class="modal-header"><b>Mi cuenta</b><button class="ghost" onclick="Cloud.close()">Cerrar</button></div><div class="modal-body">
 <div id="cloudAccountIdentity" class="mut"></div>
 <div id="cloudMsg" class="mut" role="status"></div><div id="cloudAccountHealth" class="mut" role="status"></div>
 <div id="cloudInit" hidden style="flex-direction:column;gap:8px"><b id="cloudInitTitle">Inicializar local</b><span class="mut">Los datos se guardarán únicamente en el local seleccionado. Podés iniciar sin registros o importar un respaldo JSON.</span><button id="cloudImportLocal" class="btn" onclick="Cloud.initialize(true)">Importar copia local anterior</button><label class="ghost">Importar respaldo JSON<input type="file" accept=".json,application/json" onchange="Cloud.initializeBackup(this)" style="display:none"></label><button class="ghost" onclick="Cloud.initialize(false)">Iniciar sin registros</button></div>
 <button id="cloudExport" class="ghost" onclick="Cloud.exportPending()" hidden>Descargar respaldo local</button>
 <button id="cloudLogout" class="ghost" onclick="Cloud.logout()" hidden>Cerrar sesión</button>
 <div class="mut">Los registros pendientes se conservan por cuenta y local en este dispositivo.</div>
-</div></div>
-<div id="localManager" class="modal local-manager" aria-label="Administración de locales" role="dialog"><div class="mbox">
-<div class="row"><b id="manageTitle" class="grow">Administración de locales</b><button class="ghost" onclick="Cloud.closeManager()">Cerrar</button></div>
+</div></div></div>
+<div id="localManager" class="modal local-manager" aria-modal="true" aria-labelledby="manageTitle" role="dialog"><div class="mbox">
+<div class="modal-header"><b id="manageTitle">Administración de locales</b><button class="ghost" onclick="Cloud.closeManager()">Cerrar</button></div><div class="modal-body manager-layout">
 <div id="managerLocalOverview"><div class="local-summary"><div><small>Locales activos</small><b id="localCount">0</b></div><div><small>Ventas históricas</small><b id="localSalesCount">0</b></div><div><small>Total histórico</small><b id="localSalesTotal">Gs. 0</b></div></div>
 <div id="localOverview" class="local-list"></div></div>
 <div id="managerUsersPanel" hidden><div class="row"><b class="grow">Solicitudes de acceso</b><span id="requestCount" class="access-state pendiente">0 pendientes</span><button class="ghost" onclick="Cloud.refreshManager()">Actualizar</button></div>
-<div id="managerUsersList" class="local-list manager-users" style="max-height:280px"></div>
-<div class="request-form"><label for="requestUser">Usuario a gestionar</label><select id="requestUser" onchange="Cloud.requestChanged()"></select>
-<div id="requestUserInfo" class="mut"></div><label for="requestLocal">Local para el alta o reactivación (obligatorio)</label><select id="requestLocal"></select>
-<label for="requestReason">Observación (opcional)</label><input id="requestReason" maxlength="250" placeholder="Motivo o referencia de la decisión">
+<div id="managerUsersList" class="local-list manager-users"></div>
+<div class="request-form"><div class="modal-input-field"><label for="requestUser">Usuario a gestionar</label><select id="requestUser" onchange="Cloud.requestChanged()"></select><div id="requestUserInfo" class="mut"></div></div>
+<div class="modal-input-field"><label for="requestLocal">Local para el alta o reactivación (obligatorio)</label><select id="requestLocal"></select></div>
+<div class="modal-input-field modal-input-field--wide"><label for="requestReason">Observación (opcional)</label><input id="requestReason" maxlength="250" placeholder="Motivo o referencia de la decisión"></div>
 <div class="access-actions"><button id="requestApprove" class="btn s" onclick="Cloud.resolveRequest('aprobar')" disabled>Aprobar y activar</button><button id="requestReject" class="ghost" onclick="Cloud.resolveRequest('rechazar')" disabled>Rechazar</button><button id="requestSuspend" class="ghost" onclick="Cloud.resolveRequest('suspender')" disabled>Desactivar</button></div>
 <p class="mut">La aprobación habilita únicamente el local indicado; se pueden agregar otros locales posteriormente. Verificá la identidad de la persona antes de aprobar.</p></div></div>
 <div id="managerAssignments"><label class="field">Local para asignaciones adicionales<select id="manageId" onchange="Cloud.fillManager()"></select></label>
@@ -279,7 +378,7 @@ body[data-cloud-role="operador"] button[onclick^="editCaja"],body[data-cloud-rol
 <label class="field">Cuenta<select id="manageUser"></select></label>
 <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn s" onclick="Cloud.assignManager(true)">Asignar</button><button class="ghost" onclick="Cloud.defaultManager()">Establecer como predeterminado</button><button class="ghost" onclick="Cloud.assignManager(false)">Retirar asignación</button></div><div id="manageAssigned" class="mut"></div></div>
 </div><div id="manageMsg" class="mut" role="status"></div>
-</div></div>
+</div></div></div>
 <div id="toast"></div>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
