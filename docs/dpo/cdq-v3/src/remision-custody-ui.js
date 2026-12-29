@@ -1,4 +1,4 @@
-import {canManageCustody,archiveMetadata} from './remision-custody-domain.js';
+import {canManageCustody,archiveMetadata} from './remision-custody-domain.js?consulta-pdf-20261229';
 export function bindRemisionCustody({db,cloud,esc}){
  const open=async(button,kind='archive',draft={})=>{
  const row=db.remisiones.find(r=>r.id===button.dataset.remision),gerenciaId=db.cacs.find(c=>c.id===row.cacId)?.gerenciaId;

@@ -2,6 +2,11 @@ import {canConciliate} from './conciliation-permission.js';
 export function canManageCustody(profile,identity,management,row){
  return !!row?.receivedOn&&!row.annulment&&canConciliate(profile,identity,management);
 }
+// Reading a report does not authorize custody changes or conciliation.
+export function canReadRemisionReport(profile,identity,management,row){
+ if(profile?.role==='consulta')return profile.active===true&&!!identity?.uid&&identity.emailVerified===true&&!!management?.id&&!!row?.receivedOn&&!row.annulment;
+ return canManageCustody(profile,identity,management,row);
+}
 export function archiveMetadata(row,management,number){
  const month=Number(row?.month),year=Number(row?.year),name=management?.name?.trim().replace(/^Gerencia\s+/i,'');
  if(!name||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(year)||year<2000||year>2100)throw Error('La remisión debe tener gerencia, mes y año válidos.');

@@ -1,5 +1,5 @@
 import {reportLotCounts} from './report-lot-counts.js';
-import {managementSummary} from './management-summary.js?consulta-20261229';
+import {managementSummary} from './management-summary.js?consulta-pdf-20261229';
 import {currentVerification} from './lot-verification.js?informes-20261024';
 import {sortedTypes,lotTracking} from './lot-catalog.js?v=cah-lotes-20261019';
 import { scope, metrics } from "./domain.js?v=cah-lotes-20261019";

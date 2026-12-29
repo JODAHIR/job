@@ -1,4 +1,4 @@
-import {canConciliate} from './conciliation-permission.js?consulta-20261229';
+import {canConciliate} from './conciliation-permission.js?consulta-pdf-20261229';
 import {isLotReconciled} from './lot-verification.js?conciliacion-20261116';
 export function bulkEligible(db,profile,identity,lot){
  const rem=db.remisiones.find(r=>r.id===lot.remisionId),cac=db.cacs.find(c=>c.id===rem?.cacId),g=db.gerencias.find(g=>g.id===cac?.gerenciaId);

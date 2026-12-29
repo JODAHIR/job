@@ -865,3 +865,10 @@ body:has(.floating-register) main .content{padding-bottom:100px}
 @media(max-width:750px){.floating-register{right:16px;bottom:max(16px,env(safe-area-inset-bottom));padding:10px 18px}}
 
 #institution-nav .nav-module.is-active>.nav-module-heading>button[data-route]{font-weight:700;color:#b7dcff}
+
+/* PDF preview for read-only operational consultation. */
+dialog.report-pdf-preview{width:min(1100px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:20px;box-sizing:border-box}
+.report-pdf-preview iframe{display:block;width:100%;height:65dvh;border:1px solid #d8e5eb;border-radius:8px;background:#f4f6f8}
+.report-pdf-preview .report-pdf-download{display:inline-flex;align-items:center;padding:10px 16px;border-radius:6px;background:#087f83;color:#fff;text-decoration:none}
+.report-pdf-preview p{font-size:.85rem;color:#56717f}
+@media(max-width:600px){dialog.report-pdf-preview{padding:12px}.report-pdf-preview h2{font-size:1.1rem}.report-pdf-preview iframe{height:58dvh}}

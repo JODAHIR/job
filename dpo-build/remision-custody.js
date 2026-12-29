@@ -1,7 +1,7 @@
 import {evaluateMissingDocuments} from './faltantes-domain.js';
 import {evaluateClosure} from './providencia-domain.js';
 import {doc,getDocFromServer,collection,getDocsFromServer,query,orderBy,limit,runTransaction,serverTimestamp} from 'firebase/firestore';
-import {custodyPayload,canManageCustody,archiveMetadata} from './remision-custody-domain.js';
+import {custodyPayload,canManageCustody,canReadRemisionReport,archiveMetadata} from './remision-custody-domain.js';
 const validId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 function path(input){
  if(!validId(input.gerenciaId)||!validId(input.remisionId))throw Error('Remisión inválida.');
@@ -32,7 +32,7 @@ export async function readRemisionClosure(store,auth,input){
  const parent=path(input),uid=auth.currentUser?.uid;
  if(!uid)throw Error('Inicie sesión.');
  const [row,profile,management]=await Promise.all([getDocFromServer(doc(store,parent)),getDocFromServer(doc(store,'users',uid)),getDocFromServer(doc(store,'gerencias',input.gerenciaId))]);
- if(!row.exists()||!management.exists()||!canManageCustody(profile.data(),auth.currentUser,{...management.data(),id:input.gerenciaId},row.data()))throw Error('No tiene permiso para emitir la providencia.');
+ if(!row.exists()||!management.exists()||!canReadRemisionReport(profile.data(),auth.currentUser,{...management.data(),id:input.gerenciaId},row.data()))throw Error('No tiene permiso para emitir la providencia.');
  const period={year:Number(row.data().year),month:Number(row.data().month),half:Number(row.data().half)};
  const read=async entity=>{
   const snapshot=await getDocsFromServer(query(collection(store,'gerencias',input.gerenciaId,entity),limit(3001)));

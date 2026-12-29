@@ -1,10 +1,11 @@
-import {canManageCustody} from './remision-custody-domain.js';
+import {showPdfPreview} from './pdf-preview.js';
+import {canReadRemisionReport} from './remision-custody-domain.js?consulta-pdf-20261229';
 
 export function reportContext(db,cloud,rows){
  if(!cloud?.spark)return null;
  const row=rows.find(r=>{
   const g=db.gerencias.find(g=>g.id===db.cacs.find(c=>c.id===r.cacId)?.gerenciaId);
-  return !!g&&canManageCustody(cloud.profile,cloud.auth?.currentUser,g,r);
+  return !!g&&canReadRemisionReport(cloud.profile,cloud.auth?.currentUser,g,r);
  });
  if(!row)return null;
  return {remisionId:row.id,gerenciaId:db.cacs.find(c=>c.id===row.cacId).gerenciaId};
@@ -27,11 +28,14 @@ export function bindRemisionReports({db,cloud}){
    const data=await cloud.call('readRemisionClosure',target);
    if(missing){
     if(!data.missingReport?.rows?.length){status.textContent='No hay documentos pendientes ni observaciones abiertas en esta gerencia y período.';return;}
-    const {downloadMissingDocuments}=await import('./faltantes.bundle.js?v=numeros-20261216');downloadMissingDocuments(data);status.textContent='Informe de faltantes PDF generado. Puede imprimirlo desde su visor de PDF.';return;
+    const {downloadMissingDocuments,missingDocumentsPdf}=await import('./faltantes.bundle.js?v=numeros-20261216');
+    if(cloud.profile?.role==='consulta'){const name=data.management.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').replace(/\s+/g,'_');showPdfPreview(missingDocumentsPdf(data).output('blob'),`Documentos_faltantes_${name}_${data.period.year}-${String(data.period.month).padStart(2,'0')}_Q${data.period.half}.pdf`);}
+    else downloadMissingDocuments(data);status.textContent='Informe de faltantes PDF generado. Puede imprimirlo desde su visor de PDF.';return;
    }
    if(!data.closure.eligible){status.style.color='#b91c1c';status.textContent='documentaciones con observaciones';return;}
-   const {downloadClosure}=await import('./providencia.bundle.js?enfasis-20261214');
-   downloadClosure(data);status.textContent='Informe PDF generado.';
+   const {downloadClosure,closurePdf,closureFilename,logo}=await import('./providencia.bundle.js?enfasis-20261214');
+   if(cloud.profile?.role==='consulta')showPdfPreview(closurePdf({...data,logo,now:new Date(),demo:false}).output('blob'),closureFilename(data));
+   else downloadClosure(data);status.textContent='Informe PDF generado.';
   }catch(error){status.textContent='No se pudo generar el informe: '+error.message;}
   finally{button.disabled=false;}
  });

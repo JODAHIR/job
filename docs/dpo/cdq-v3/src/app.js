@@ -4,11 +4,11 @@ import {saveDocumentComment} from './document-comments.js?v=20261215';
 import {showBulkLotPanel} from './lot-bulk-ui.js?csv-verificacion-20261211';
 import {orderedCacs} from './cac-order.js';
 import {markContentClean,formsHaveChanges} from './form-changes.js';
-import {reportButton} from './remision-report-ui.js?numeros-20261216';
-import {canConciliate as observationPermission} from './conciliation-permission.js?consulta-20261229';
+import {reportButton} from './remision-report-ui.js?consulta-pdf-20261229';
+import {canConciliate as observationPermission} from './conciliation-permission.js?consulta-pdf-20261229';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?cac-order-20261128';
-import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?consulta-20261229';
-import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?consulta-20261229';
+import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?consulta-pdf-20261229';
+import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?consulta-pdf-20261229';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
 import {observationCatalog,observationKey} from './observation-catalog.js';
 import {observationCatalogPanel,bindObservationCatalog} from './observation-catalog-ui.js';
@@ -20,16 +20,16 @@ import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} 
 import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?tipos-adicionales-20261211';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
-import {pages,resolveRoute,routeFor} from './navigation.js?consulta-20261229';
-import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?consulta-20261229';
+import {pages,resolveRoute,routeFor} from './navigation.js?consulta-pdf-20261229';
+import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?consulta-pdf-20261229';
 import {installTables} from './tables.js?v=visual-20261104';
 import {validateResponsables,validateContact,assignedUsers,userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
-import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?consulta-20261229';
+import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?consulta-pdf-20261229';
 import {phase3Panel,bindPhase3} from './phase3-ui.js?reportes-20261217';
 import { metrics, scope, deadlineStatus, mutate, states, integer } from "./domain.js?cac-order-20261128";
 import { LocalRepository } from "./repository.js?v=cah-lotes-20261019";
 import { demo } from "./seed.js?v=cah-lotes-20261019";
-import { cloudPanel, bindCloudPanel } from "./cloud-ui.js?consulta-20261229";
+import { cloudPanel, bindCloudPanel } from "./cloud-ui.js?consulta-pdf-20261229";
 const $ = (s) => document.querySelector(s),
   esc = (v) =>
     String(v ?? "").replace(
@@ -211,7 +211,7 @@ async function load({full=false}={}) {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?consulta-20261229');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=['gerente','consulta'].includes(cloud?.profile?.role)?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?consulta-pdf-20261229');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
       const result=await cloud.load({includeAdministration:false,afterWrite:!full,force:full,selection:operationalSelection(),onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{

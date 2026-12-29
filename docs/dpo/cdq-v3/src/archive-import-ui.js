@@ -1,4 +1,4 @@
-import {canConciliate} from './conciliation-permission.js?consulta-20261229';
+import {canConciliate} from './conciliation-permission.js?consulta-pdf-20261229';
 export function bindArchiveImport({db,cloud,archives,reload}) {
  if(!document.getElementById('archive-import-style')){const style=document.createElement('style');style.id='archive-import-style';style.textContent=`#modal:has(#manual),#modal:has(#upload){width:min(760px,calc(100vw - 32px));max-height:90vh;overflow:auto;box-sizing:border-box}#manual .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#manual .wide{grid-column:1/-1}#manual input,#manual select,#manual textarea{width:100%;box-sizing:border-box}#modal .footer-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}#modal #preview{overflow:auto;max-height:45vh}#modal #close{background:#f1f3f5;color:#455a64;border:1px solid #d9e0e4}#manual .error{color:#a11} @media(max-width:540px){#manual .fields{grid-template-columns:1fr}}`;document.head.append(style);}
 

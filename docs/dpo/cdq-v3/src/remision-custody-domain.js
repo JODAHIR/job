@@ -1,6 +1,11 @@
-import {canConciliate} from './conciliation-permission.js?consulta-20261229';
+import {canConciliate} from './conciliation-permission.js?consulta-pdf-20261229';
 export function canManageCustody(profile,identity,management,row){
  return !!row?.receivedOn&&!row.annulment&&canConciliate(profile,identity,management);
+}
+// Reading a report does not authorize custody changes or conciliation.
+export function canReadRemisionReport(profile,identity,management,row){
+ if(profile?.role==='consulta')return profile.active===true&&!!identity?.uid&&identity.emailVerified===true&&!!management?.id&&!!row?.receivedOn&&!row.annulment;
+ return canManageCustody(profile,identity,management,row);
 }
 export function archiveMetadata(row,management,number){
  const month=Number(row?.month),year=Number(row?.year),name=management?.name?.trim().replace(/^Gerencia\s+/i,'');

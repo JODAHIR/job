@@ -1,4 +1,4 @@
-import {visibleModule,manageRecord,canViewReport} from './permissions.js?consulta-20261229';
+import {visibleModule,manageRecord,canViewReport} from './permissions.js?consulta-pdf-20261229';
 const list={id:'list',label:'Consultar',action:'view'};
 const records=(id,label)=>({id,label,functions:[list,{id:'new',label:'Registrar',action:'new',write:id}]});
 export const groups=[
@@ -15,7 +15,7 @@ export const pages=[['dashboard','◫','Inicio'],...modules.map(m=>[m.id,'▤',m
 export const allowed=(page,ctx)=>ctx.mode==='cloud'?visibleModule(ctx.profile,page):!['access','deadlines','migration','catalog','observationCatalog','archivo'].includes(page);
 export function functionsFor(module,ctx){return module.functions.filter(fn=>(!fn.report||ctx.mode!=='cloud'||canViewReport(ctx.profile,fn.report))&&!(module.id==='remisiones'&&fn.id==='generate')&&!(fn.write==='remisiones'&&ctx.profile?.role==='asistente')&&(!fn.admin||ctx.profile?.role==='technical')&&(!fn.write||ctx.mode!=='cloud'||manageRecord(ctx.profile,fn.write))&&(!fn.cloudOnly||ctx.mode==='cloud')&&(!fn.sparkOnly||ctx.spark)&&(!fn.page||allowed(fn.page,ctx)));}
 export function resolveRoute(hash,ctx){
- const home=ctx.mode==='cloud'&&['gerente','consulta'].includes(ctx.profile?.role)?'remisiones':'dashboard';
+ const home=ctx.mode==='cloud'&&ctx.profile?.role==='gerente'?'remisiones':'dashboard';
  const parts=hash.replace(/^#\/?/,'').split('/');
  if((!parts[0]||parts[0]==='dashboard')&&parts.length===1)return {page:home,functionId:'list'};
  const m=modules.find(m=>m.group===parts[0]&&m.id===parts[1]);

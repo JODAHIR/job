@@ -9,11 +9,11 @@ import {managementActions} from '../docs/dpo/cdq-v3/src/remision-management.js';
 import {managedCollection} from '../docs/dpo/cdq-v3/src/managed-records-ui.js';
 import {managementFilters} from '../docs/dpo/cdq-v3/src/management-summary.js';
 const p={role:'consulta',active:true},ctx={mode:'cloud',profile:p,spark:true};
-for(const page of ['remisiones','lotes','documentos','observaciones','reports'])assert(visibleModule(p,page));
-for(const page of ['dashboard','access','audit','catalog','bulk','archivo','deadlines'])assert(!visibleModule(p,page));
+for(const page of ['dashboard','remisiones','lotes','documentos','observaciones','reports'])assert(visibleModule(p,page));
+for(const page of ['access','audit','catalog','bulk','archivo','deadlines'])assert(!visibleModule(p,page));
 for(const m of modules){assert(!manageRecord(p,m.id));assert(!functionsFor(m,ctx).some(f=>f.write));}
 assert(!manageCacStatus(p));assert(canViewReport(p,'documentos'));assert(canViewReport(p,'gerencias'));
-assert.equal(resolveRoute('#/dashboard',ctx).page,'remisiones');
+assert.equal(resolveRoute('#/dashboard',ctx).page,'dashboard');
 assert(resolveRoute('#/operativo/lotes/mass',ctx).error);assert(resolveRoute('#/operativo/documentos/new',ctx).error);
 assert(!visibleModule({...p,active:false},'remisiones'));
 const identity={uid:'reader',email:'reader@example.test',emailVerified:true};
