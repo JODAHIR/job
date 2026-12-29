@@ -852,3 +852,16 @@ dialog:has(.bulk-conciliation-form){width:1000px;box-sizing:border-box;max-heigh
 @media(max-width:600px){dialog:has(.bulk-conciliation-form){padding:16px}.bulk-lot-fields{grid-template-columns:1fr}.bulk-conciliation-lot{padding:12px}}
 
 .bulk-conciliation-lot summary [data-entry-status]{display:block;margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}
+
+/* Direct module navigation; secondary functions retain a separate disclosure. */
+#institution-nav .nav-module-heading{display:flex;align-items:stretch;min-width:0;margin-left:0;border-left:0;padding-left:0;animation:none}
+#institution-nav .nav-module-heading>button[data-route]{flex:1;min-width:0}
+#institution-nav .nav-module-heading>.nav-module-more{width:36px;flex:0 0 36px;padding:8px;justify-content:center}
+#institution-nav .nav-module-heading>button[aria-current="page"]{background:#147e83;color:#fff;border-left:3px solid #9adbea}
+.floating-register{position:fixed;right:24px;bottom:max(24px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:8px;width:auto;min-height:48px;padding:12px 20px;border-radius:28px;box-shadow:0 4px 18px #12304740}
+.floating-register>span{font-size:1.4em;line-height:1}
+body:has(.floating-register) main .content{padding-bottom:100px}
+.nav-open .floating-register{display:none}
+@media(max-width:750px){.floating-register{right:16px;bottom:max(16px,env(safe-area-inset-bottom));padding:10px 18px}}
+
+#institution-nav .nav-module.is-active>.nav-module-heading>button[data-route]{font-weight:700;color:#b7dcff}
