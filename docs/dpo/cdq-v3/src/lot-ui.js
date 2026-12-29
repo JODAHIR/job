@@ -1,4 +1,4 @@
-import {managedState} from './managed-records-ui.js?lotes-cantidades-20261029';
+import {managedState} from './managed-records-ui.js?consulta-20261229';
 import {scope} from './domain.js?v=tipos-adicionales-20261211';
 import {sortedTypes,catalogType,lotQuantity,lotTracking,lotTypePolicy} from './lot-catalog.js?v=tipos-adicionales-20261211';
 const $=s=>document.querySelector(s);

@@ -1,4 +1,4 @@
-import {canConciliate} from './conciliation-permission.js';
+import {canConciliate} from './conciliation-permission.js?consulta-20261229';
 export function canManageCustody(profile,identity,management,row){
  return !!row?.receivedOn&&!row.annulment&&canConciliate(profile,identity,management);
 }

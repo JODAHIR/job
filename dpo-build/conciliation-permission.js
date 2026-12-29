@@ -1,6 +1,6 @@
 // Propuesta: la identidad proviene de la sesión; los contactos, de la gerencia.
 export function canConciliate(profile, identity, management) {
-  if (profile?.active !== true || !identity?.uid) return false;
+  if (profile?.active !== true || profile.role === 'consulta' || !identity?.uid) return false;
   if (['technical', 'director'].includes(profile.role)) return true;
   if (identity.emailVerified !== true || !management?.id) return false;
   const scoped = profile.role === 'asistente' ? profile.gerencias?.includes(management.id) : profile.role === 'gerente' && profile.gerenciaId === management.id;

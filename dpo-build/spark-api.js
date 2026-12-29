@@ -25,6 +25,7 @@ export function sparkAPI(api) {
  api.requestAccess=requestAccess;
  api.spark=true;
  return async(name,input,options)=>{
+  if(api.profile?.role==='consulta' && !['readObservationCatalog','verificationComments','lotVerificationHistory','readRemisionClosure','readRemisionCustody','remisionComments','report'].includes(name))throw Error('Consulta operativa: solo se permite consultar información.');
   if(name==='deleteManagedRecord')return deleteManagedRecord(store,auth,input);
   if(name==='observationCatalogHistory')return (await getDocsFromServer(query(collection(store,'observationCatalogAudit'),orderBy('revision','desc'),limit(100)))).docs.map(d=>d.data());
   if(name==='readObservationCatalog')return readObservationCatalog(store);

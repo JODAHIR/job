@@ -30,7 +30,7 @@ export function principal(auth, profile) {
   );
   requireThat(
     profile?.active === true &&
-      ["director", "gerente", "asistente", "technical"].includes(profile.role),
+      ["director", "gerente", "asistente", "technical", "consulta"].includes(profile.role),
     "Cuenta sin autorización activa.",
     "permission-denied",
   );
@@ -38,7 +38,7 @@ export function principal(auth, profile) {
 }
 export const canRead = (p, g) =>
   p.active === true &&
-  (p.role === "director" ||
+  (["director", "consulta"].includes(p.role) ||
     (p.role === "gerente" && p.gerenciaId === g) ||
     (p.role === "asistente" && p.gerencias?.includes(g)));
 export function allow(p, action, g) {

@@ -1,6 +1,7 @@
 import {markFormClean} from './form-changes.js';
 import {userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
 const roles = {
+  consulta: "Consulta operativa",
   director: "Director de Operaciones",
   gerente: "Gerente Departamental",
   asistente: "Asistente operativo",
@@ -23,7 +24,7 @@ export function cloudPanel(page, ctx) {
       esc(u.description || "—"),
       esc((roles[u.role] ?? u.role) + (u.secondaryRole ? " + " + roles[u.secondaryRole] : "")),
       u.active ? "Activo" : "Inactivo",
-      esc(["technical", "director"].includes(u.role) ? "Todas las gerencias" : (u.gerenciaId ? [u.gerenciaId] : u.gerencias ?? []).map(id => gerencias.get(id) || "Gerencia no disponible").join(", ") || "Sin asignación"),
+      esc(["technical", "director", "consulta"].includes(u.role) ? "Todas las gerencias" : (u.gerenciaId ? [u.gerenciaId] : u.gerencias ?? []).map(id => gerencias.get(id) || "Gerencia no disponible").join(", ") || "Sin asignación"),
       String(u.revision ?? 0),
       technical && u.id!==cloud.auth.currentUser.uid ? `<button class="link" data-profile-edit="${esc(u.id)}">Editar perfil</button>` : "—",
     ]);

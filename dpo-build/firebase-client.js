@@ -169,9 +169,9 @@ export async function connectFirebase() {
       const state = empty();
       const readsCache=scopeCache.begin(user.uid,profile,afterWrite);
       let reusedCollections=0;
-      const globalScope = profile.role === "director" || (spark && profile.role === "technical");
+      const globalScope = ["director", "consulta"].includes(profile.role) || (spark && profile.role === "technical");
       const tasks = [];
-      if (includeAdministration && (globalScope || profile.role === "technical")) tasks.push(async () => {
+      if (includeAdministration && ["director", "technical"].includes(profile.role)) tasks.push(async () => {
         state.users = (await getDocsFromServer(collection(store, "users"))).docs.map(s => ({...s.data(), id:s.id}));
       });
       if (includeAdministration && spark && profile.role === "technical") tasks.push(async () => {
@@ -223,7 +223,7 @@ export async function connectFirebase() {
           const rems=selectedRemisiones(remisiones,selection),ids=rems.map(r=>r.id);
           const controls=await reader.related(g.id,'remisionControls','id',ids);
           state.remisionControls.push(...controls.map(c=>({...c,gerenciaId:g.id})));
-          if(globalScope&&!selection)state.lotAssignments.push(...await reader.scan(g.id,'lotAssignments'));
+          if(['technical','director'].includes(profile.role)&&!selection)state.lotAssignments.push(...await reader.scan(g.id,'lotAssignments'));
           const data=[],missing=[];
           for(const rem of rems){
             const cached=force?null:graphs.get(g.id,rem.id,controls.find(c=>c.id===rem.id));
@@ -246,7 +246,7 @@ export async function connectFirebase() {
       }else{
       const collections = spark ? [...entities, 'remisionControls', 'lotRequirements', 'lotVerifications', 'lotManagement'] : entities;
       state.lotAssignments=[];
-      if(globalScope)collections.push('lotAssignments');
+      if(['technical','director'].includes(profile.role))collections.push('lotAssignments');
       const reads = state.gerencias.flatMap(g => collections.map(entity => ({gerenciaId:g.id, entity})));
       let completed=0;
       const snapshots = await readPool(reads, async ({gerenciaId, entity}) => {

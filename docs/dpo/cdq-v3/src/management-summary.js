@@ -5,7 +5,7 @@ import {currentVerification} from './lot-verification.js';
 
 export function managementFilters(filters,profile,gerencias) {
  if(!profile)return {...filters};
- if(['director','technical'].includes(profile.role))return {...filters};
+ if(['director','technical','consulta'].includes(profile.role))return {...filters};
  const allowed=profile.role==='gerente'?[profile.gerenciaId]:(profile.gerencias||[]);
  const available=gerencias.filter(g=>allowed.includes(g.id));
  const id=available.some(g=>g.id===filters.gerencia)?filters.gerencia:available[0]?.id;

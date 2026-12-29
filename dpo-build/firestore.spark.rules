@@ -9,7 +9,8 @@ service cloud.firestore {
   function signed() { return request.auth != null && request.auth.token.email_verified == true; }
   function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
   function role(r) { return signed() && profile().active == true && profile().role == r; }
-  function readScope(g) { return signed() && profile().active == true && (profile().role in ['director','technical'] || (profile().role == 'asistente' && g in profile().gerencias) || (profile().role == 'gerente' && profile().gerenciaId == g)); }
+  function readScope(g) { return signed() && profile().active == true && (profile().role in ['director','technical','consulta'] || (profile().role == 'asistente' && g in profile().gerencias) || (profile().role == 'gerente' && profile().gerenciaId == g)); }
+  // consulta: authenticated active global operational reader; no business writes, even when designated.
   // Conciliation designation is independent from general operational write permissions.
   function designatedConciliator(g) {
    let contacts=get(/databases/$(database)/documents/gerencias/$(g)).data.get('responsables',[]);
@@ -22,7 +23,7 @@ service cloud.firestore {
    return readScope(g) && request.auth.uid in get(/databases/$(database)/documents/gerencias/$(g)).data.get('verificadores',[]);
   }
   function conciliate(g) {
-   return signed() && profile().active == true
+   return signed() && profile().active == true && profile().role != 'consulta'
     && (profile().role in ['technical','director'] || designatedConciliator(g) || assignedVerifier(g));
   }
   function writeScope(g) { let p=profile(); return signed() && p.active && (p.role == 'technical' || p.role == 'asistente' && g in p.gerencias); }
@@ -540,7 +541,7 @@ service cloud.firestore {
    allow get: if signed() && profile().active == true;
    allow create: if (role('director') || entityWrite(request.resource.data.gerenciaId,request.resource.data.entity)) && request.resource.data.keys().hasOnly(['gerenciaId','entity','recordId']) && ident(request.resource.data.gerenciaId) && ident(request.resource.data.recordId) && request.resource.data.entity in ['gerencias','cacs','remisiones','lotes','documentos','observaciones'] && k == request.resource.data.entity+'_'+request.resource.data.recordId
     && getAfter(path('/databases/'+database+'/documents/gerencias/'+request.resource.data.gerenciaId+(request.resource.data.entity == 'gerencias' ? '' : '/'+request.resource.data.entity+'/'+request.resource.data.recordId))).data.id == request.resource.data.recordId;
-   allow update: if signed() && profile().active == true && request.resource.data == resource.data;
+   allow update: if signed() && profile().active == true && profile().role != 'consulta' && request.resource.data == resource.data;
   }
   match /sparkKeys/{k} {
    allow get: if signed() && profile().active == true && (resource == null || role('director') || readScope(resource.data.gerenciaId));
@@ -556,7 +557,7 @@ service cloud.firestore {
    allow get: if signed() && (request.auth.uid == uid || role('technical') || role('director'));
    allow list: if role('technical') || role('director');
    function validProfile(r) {
-    return r.keys().hasOnly(['id','role','secondaryRole','description','active','gerencias','gerenciaId','revision']) && r.get('description','') is string && r.get('description','').size() <= 500 && r.id == uid && ident(uid) && r.role in ['director','gerente','asistente','technical'] && (r.role == 'technical' ? r.get('secondaryRole',null) in [null,'director','gerente','asistente'] : r.get('secondaryRole',null) == null) && r.active is bool && r.gerencias is list && r.gerencias.size() <= 20 && r.revision is int && r.revision > 0
+    return r.keys().hasOnly(['id','role','secondaryRole','description','active','gerencias','gerenciaId','revision']) && r.get('description','') is string && r.get('description','').size() <= 500 && r.id == uid && ident(uid) && r.role in ['director','gerente','asistente','technical','consulta'] && (r.role == 'technical' ? r.get('secondaryRole',null) in [null,'director','gerente','asistente'] : r.get('secondaryRole',null) == null) && r.active is bool && r.gerencias is list && r.gerencias.size() <= 20 && r.revision is int && r.revision > 0
      && (r.role == 'gerente' ? ident(r.gerenciaId) && exists(/databases/$(database)/documents/gerencias/$(r.gerenciaId)) : r.gerenciaId == null)
      && (r.role == 'asistente' || r.gerencias.size() == 0);
    }

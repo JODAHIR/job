@@ -1,4 +1,4 @@
-import {canConciliate} from './conciliation-permission.js?verificadores-20261127';
+import {canConciliate} from './conciliation-permission.js?consulta-20261229';
 import {currentVerification,reconcilePresented} from './lot-verification.js?abm-documental-20261028';
 
 export function verificationHistoryMarkup(records,users,esc){
