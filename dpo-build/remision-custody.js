@@ -1,3 +1,4 @@
+import {operationalReader,sameLotGuards} from './operational-reader.js';
 import {evaluateMissingDocuments} from './faltantes-domain.js';
 import {evaluateClosure} from './providencia-domain.js';
 import {doc,getDocFromServer,collection,getDocsFromServer,query,orderBy,limit,runTransaction,serverTimestamp} from 'firebase/firestore';
@@ -34,21 +35,29 @@ export async function readRemisionClosure(store,auth,input){
  const [row,profile,management]=await Promise.all([getDocFromServer(doc(store,parent)),getDocFromServer(doc(store,'users',uid)),getDocFromServer(doc(store,'gerencias',input.gerenciaId))]);
  if(!row.exists()||!management.exists()||!canReadRemisionReport(profile.data(),auth.currentUser,{...management.data(),id:input.gerenciaId},row.data()))throw Error('No tiene permiso para emitir la providencia.');
  const period={year:Number(row.data().year),month:Number(row.data().month),half:Number(row.data().half)};
- const read=async entity=>{
-  const snapshot=await getDocsFromServer(query(collection(store,'gerencias',input.gerenciaId,entity),limit(3001)));
-  if(snapshot.size>3000)throw Error('Inventario incompleto: no se puede emitir la providencia.');
-  return snapshot.docs.map(d=>({...d.data(),id:d.id,gerenciaId:input.gerenciaId}));
- };
- const before=await read('remisionControls'),managementBefore=await read('lotManagement');
- const entities=['cacs','remisiones','lotes','documentos','observaciones','lotVerifications'];
- const values=await Promise.all(entities.map(read));
- const after=await read('remisionControls'),managementAfter=await read('lotManagement');
+ let serverDocuments=3;
+ const reader=operationalReader(store,n=>serverDocuments+=n);
+ // Preserve historical period representations; only read descendants of the requested period.
+ const inPeriod=r=>Number(r.year)===period.year&&Number(r.month)===period.month&&Number(r.half)===period.half;
+ const cacs=await reader.scan(input.gerenciaId,'cacs');
+ const remisiones=(await reader.scan(input.gerenciaId,'remisiones')).filter(inPeriod);
+ const ids=remisiones.map(r=>r.id);
+ const before=await reader.related(input.gerenciaId,'remisionControls','id',ids);
+ const graphs=await reader.graphs(input.gerenciaId,remisiones);
+ const entities=['lotes','documentos','observaciones','lotVerifications','lotManagement'];
+ const inventory=Object.fromEntries(entities.map(entity=>[entity,[...graphs.values()].flatMap(graph=>graph[entity])]));
+ const [after,managementAfter,remisionesAfter]=await Promise.all([
+  reader.related(input.gerenciaId,'remisionControls','id',ids),
+  reader.related(input.gerenciaId,'lotManagement','id',inventory.lotes.map(l=>l.id)),
+  reader.scan(input.gerenciaId,'remisiones')
+ ]);
  const fence=rows=>JSON.stringify(rows.map(r=>[r.id,r.version]).sort((a,b)=>a[0].localeCompare(b[0])));
- if(fence(before)!==fence(after)||fence(managementBefore)!==fence(managementAfter))throw Error('Los datos cambiaron durante la comprobación. Intente generar el PDF nuevamente.');
+ const headerFence=rows=>JSON.stringify(rows.map(r=>[r.id,r.revision,r.year,r.month,r.half,r.cacId,r.receivedOn,r.expediente,r.annulment]).sort((a,b)=>a[0].localeCompare(b[0])));
+ if(fence(before)!==fence(after)||!sameLotGuards(inventory.lotManagement,managementAfter)||headerFence(remisiones)!==headerFence(remisionesAfter.filter(inPeriod)))throw Error('Los datos cambiaron durante la comprobación. Intente generar el PDF nuevamente.');
  if(auth.currentUser?.uid!==uid)throw Error('La sesión cambió.');
- const db={...Object.fromEntries(entities.map((e,i)=>[e,values[i]])),remisionControls:after,completeInventory:true};
+ const db={cacs,remisiones,...inventory,remisionControls:after,completeInventory:true};
  const closure=evaluateClosure(db,input.gerenciaId,period);
  const missingReport=evaluateMissingDocuments(db,input.gerenciaId,period);
- return {closure,missingReport,period,issuer:profile.data().description||'',issuerRole:profile.data().role,management:{...management.data(),id:input.gerenciaId}};
+ return {closure,missingReport,period,readStats:{serverDocuments},issuer:profile.data().description||'',issuerRole:profile.data().role,management:{...management.data(),id:input.gerenciaId}};
 }
 

@@ -22,11 +22,15 @@ for(const g of ['norte','sur']){
  await seed(`gerencias/${g}/remisionControls/r`,{id:'r',version:1});
  await seed(`gerencias/${g}/lotVerifications/v`,{id:'v',lotId:'l',lotRevision:1,controlVersion:1,registered:1,at:{seconds:1}});
 }
+// Large unrelated period must not be downloaded for the selected PDF.
+await seed('gerencias/norte/remisiones/other',{id:'other',cacId:'c',year:2026,month:10,half:2,receivedOn:'2026-10-30'});
+await seed('gerencias/norte/lotes/other',{id:'other',remisionId:'other',declared:40});
+for(let i=0;i<40;i++)await seed('gerencias/norte/documentos/other'+i,{id:'other'+i,loteId:'other',number:String(i),state:'Pendiente'});
 const apps=[];function client(uid){const app=initializeApp({projectId:project,apiKey:'demo-key'},uid);apps.push(app);const db=getFirestore(app);connectFirestoreEmulator(db,'127.0.0.1',8188,{mockUserToken:{sub:uid,email:uid+'@example.test',email_verified:true}});return db;}
 const db=client('reader'),auth={currentUser:{uid:'reader',emailVerified:true,email:'reader@example.test'}};
 try{
  for(const g of ['norte','sur']){
-  const data=await readRemisionClosure(db,auth,{gerenciaId:g,remisionId:'r'});assert(data.closure.eligible);assert.equal(data.management.id,g);
+  const data=await readRemisionClosure(db,auth,{gerenciaId:g,remisionId:'r'});assert(data.closure.eligible);assert.equal(data.management.id,g);assert(data.readStats.serverDocuments<20);assert(!data.missingReport.rows.some(r=>r.lotId==='other'));console.log('PDF '+g+': '+data.readStats.serverDocuments+' registros recuperados; período ajeno excluido.');
   const bytes=closurePdf({...data,logo,now:new Date('2026-12-29T12:00:00Z')}).output('arraybuffer');assert(bytes.byteLength>1000);
   await assert.rejects(saveRemisionCustody(db,auth,{gerenciaId:g,remisionId:'r',operationId:'forbidden',kind:'scan',confirmed:true}),/Solo los responsables/);
   await assert.rejects(setDoc(doc(db,`gerencias/${g}/documentos/new`),{number:'NO'}),e=>e.code==='permission-denied');

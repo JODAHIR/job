@@ -185,6 +185,7 @@ function prepareVisibleManagement(){
  cloud.prepareManagement(target).catch(error=>{preparedManagement.delete(target);if(db===target)updateNotice('No se pudieron preparar los controles de lotes: '+error.message,true);});
 }
 function operationalSelection(){
+ if((routeReady?page==='tracking':location.hash==='#/informes/tracking/list'))return {gerencia:trackingFilters.gerencia||'',cac:trackingFilters.cac||'',year:trackingFilters.year||'',month:trackingFilters.month||'',half:trackingFilters.half||''};
  const match=location.hash.match(/^#\/operativo\/(remisiones|lotes|documentos|observaciones)\/(list)$/);
  const target=routeReady?page:match?.[1],fn=routeReady?functionId:match?.[2];
  if(!['remisiones','lotes','documentos','observaciones'].includes(target)||fn!=='list')return null;
@@ -213,7 +214,7 @@ async function load({full=false}={}) {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?consulta-pdf-20261229');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?lecturas-20261230');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
       const result=await cloud.load({includeAdministration:false,afterWrite:!full,force:full,selection:operationalSelection(),onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{

@@ -24,7 +24,7 @@ const firebase={collection:(s,...p)=>p.join('/'),doc:(s,...p)=>p.join('/'),query
  if(changedDuringRead&&q.path.endsWith('/lotes'))rows['gerencias/g1/remisionControls'][0].version++;
  return {size:data.length,docs:data.map(d=>snap(structuredClone(d)))};
 }};
-const readerFactory=new Function(...Object.keys(firebase),'readPool',readerSource+';return {operationalReader,selectedRemisiones};')(...Object.values(firebase),readPool);
+const readerFactory=new Function(...Object.keys(firebase),'readPool',readerSource+';return {operationalReader,selectedRemisiones,sameLotGuards};')(...Object.values(firebase),readPool);
 const auth={currentUser:{uid:'u',emailVerified:true},authStateReady:async()=>{}};const storage=new Map();
 const ctx={...firebase,...readerFactory,operationalReadCache,scopeReadCache,readOnlyCalls,scopedWrites,sessionDataCache,readPool,empty,validate,
  initializeManagement:async()=>{initialized++;},fetch:async()=>({ok:true,json:async()=>({connectionMode:'spark',useEmulators:false,firebase:{projectId:'demo-test'}})}),initializeApp:()=>({}),getAuth:()=>auth,setPersistence:async()=>{},browserSessionPersistence:{},initializeFirestore:()=>({}),memoryLocalCache:()=>({}),getFunctions:()=>({}),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},getDocFromServer:async path=>({exists:()=>path==='users/u',data:()=>path==='users/u'?profile:null}),sparkAPI:api=>{api.spark=true;return async()=>{if(failWrite)throw Error("fallo de escritura");return {ok:true};};},onSnapshot:()=>()=>{},signOut:async()=>{auth.currentUser=null;}};
@@ -34,6 +34,15 @@ const api=await connect();const selection={gerencia:'g1',year:2026,month:10,half
 let result=await api.load({includeAdministration:false,selection});assert.equal(result.lotes.length,1);assert.equal(result.documentos.length,1);assert.equal(result.remisiones.length,4);
 assert(!calls.some(q=>q.path==='gerencias/g2/documentos'));assert(!calls.some(q=>q.path==='gerencias/g1/documentos'&&q.clauses.some(c=>c.values?.includes('g1l2'))));
 calls=[];result=await api.load({includeAdministration:false,selection});assert.equal(result.syncInfo.reusedCollections,6);assert(!calls.some(q=>q.path.endsWith('/documentos')));
+// A new review changes the lot guard but not the remisión control.
+rows['gerencias/g1/lotManagement'][0].version=2;
+rows['gerencias/g1/lotManagement'][0].pending=false;
+calls=[];result=await api.load({includeAdministration:false,selection});
+assert(calls.some(q=>q.path==='gerencias/g1/documentos'));
+assert.equal(result.lotManagement[0].pending,false);
+// Cache reuse past five minutes still validates fresh server guards.
+const oldNow=Date.now;Date.now=()=>oldNow()+600000;
+try{calls=[];await api.load({includeAdministration:false,selection});assert(!calls.some(q=>q.path.endsWith('/documentos')));assert(calls.some(q=>q.path.endsWith('/lotManagement')));}finally{Date.now=oldNow;}
 // A write to the other half does not invalidate an unrelated remisión.
 rows['gerencias/g1/remisionControls'][1].version++;await api.call('verifyLot',{gerenciaId:'g1'});calls=[];await api.load({includeAdministration:false,selection,afterWrite:true});assert(!calls.some(q=>q.path.endsWith('/documentos')));
 rows['gerencias/g1/remisionControls'][0].version++;calls=[];await api.load({includeAdministration:false,selection});assert(calls.some(q=>q.path==='gerencias/g1/documentos'));
@@ -70,7 +79,19 @@ try{
  assert.equal(batch.get('g','r',{version:2}),null);assert.equal(batch.get('g','r',null),null);
  assert.equal(operationalReadCache(storage).begin('u',{active:true}).get('g','r',{version:1}).lotes.length,1);
  assert.equal(cache.begin('other',{active:true}).get('g','r',{version:1}),null);
- batch=cache.begin('u',{active:true});now+=300001;assert.equal(batch.get('g','r',{version:1}),null);
+ batch=cache.begin('u',{active:true});now+=86400001;assert.equal(batch.get('g','r',{version:1}),null);
  cache.clear();assert.equal(memory.size,0);
 }finally{Date.now=originalNow;}
 console.log('PASS: 100 remisiones agrupadas en 6 consultas de entidades, requisitos sin lotes conservados, preparación idempotente, fallo de escritura, aislamiento/caducidad de caché y copias independientes.');
+
+// Read-volume regression on a representative multi-period dashboard (synthetic).
+profile={active:true,role:'technical',revision:77};
+for(const g of ['g1','g2'])rows[`gerencias/${g}/documentos`]=[1,2].flatMap(half=>Array.from({length:100},(_,i)=>({id:g+'d'+half+'_'+i,loteId:g+'l'+half,number:half+'_'+i,type:'SCA',state:'Pendiente'})));
+const coldDashboard=await api.load({includeAdministration:false,force:true});
+const clock=Date.now;Date.now=()=>clock()+600000;
+try{
+ const warmDashboard=await api.load({includeAdministration:false});
+ assert.deepEqual(metrics(warmDashboard,{}),metrics(coldDashboard,{}));
+ assert(warmDashboard.readStats.serverDocuments<coldDashboard.readStats.serverDocuments);
+ console.log(`Dashboard de prueba: ${coldDashboard.readStats.serverDocuments} registros recuperados en frío; ${warmDashboard.readStats.serverDocuments} tras 10 minutos con controles intactos. Indicadores idénticos.`);
+}finally{Date.now=clock;}

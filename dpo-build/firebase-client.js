@@ -1,4 +1,4 @@
-import {operationalReader,selectedRemisiones} from './operational-reader.js';
+import {operationalReader,selectedRemisiones,sameLotGuards} from './operational-reader.js';
 import {operationalReadCache} from './operational-read-cache.js';
 import {scopeReadCache,readOnlyCalls,scopedWrites} from './scope-read-cache.js';
 import {initializeManagement} from './spark-document-management.js';
@@ -224,14 +224,23 @@ export async function connectFirebase() {
           const controls=await reader.related(g.id,'remisionControls','id',ids);
           state.remisionControls.push(...controls.map(c=>({...c,gerenciaId:g.id})));
           if(['technical','director'].includes(profile.role)&&!selection)state.lotAssignments.push(...await reader.scan(g.id,'lotAssignments'));
-          const data=[],missing=[];
+          const data=[],missing=[],candidates=new Map();
           for(const rem of rems){
             const cached=force?null:graphs.get(g.id,rem.id,controls.find(c=>c.id===rem.id));
-            if(cached){reusedCollections+=6;data.push(cached);}else missing.push(rem);
+            if(cached)candidates.set(rem.id,cached);
+          }
+          // Reviews update lot guards independently of remisión controls.
+          const guardRows=await reader.related(g.id,'lotManagement','id',[...candidates.values()].flatMap(graph=>graph.lotes.map(l=>l.id)));
+          const guardMap=new Map(guardRows.map(row=>[row.id,row]));
+          for(const rem of rems){
+            const cached=candidates.get(rem.id),guards=cached?.lotes.map(l=>guardMap.get(l.id)).filter(Boolean);
+            if(cached&&sameLotGuards(cached.lotManagement,guards)){reusedCollections+=6;data.push(cached);}else missing.push(rem);
           }
           if(missing.length){
             const fresh=await reader.graphs(g.id,missing,{full:missing.length===remisiones.length});
             const current=await reader.related(g.id,'remisionControls','id',missing.map(r=>r.id));
+            const freshGraphs=[...fresh.values()],freshGuards=await reader.related(g.id,'lotManagement','id',freshGraphs.flatMap(graph=>graph.lotes.map(l=>l.id)));
+            if(!sameLotGuards(freshGraphs.flatMap(graph=>graph.lotManagement),freshGuards))throw Error('Las verificaciones cambiaron durante la consulta. Pulse Actualizar.');
             for(const rem of missing){
               const before=controls.find(c=>c.id===rem.id),after=current.find(c=>c.id===rem.id);
               if(before?.version!==after?.version)throw Error('Los registros cambiaron durante la consulta. Pulse Actualizar para obtener datos completos.');
@@ -239,6 +248,9 @@ export async function connectFirebase() {
               if(after)graphs.put(g.id,rem.id,after,graph);
             }
           }
+          const finalControls=await reader.related(g.id,'remisionControls','id',ids);
+          const controlKey=rows=>JSON.stringify(rows.map(c=>[c.id,c.version]).sort((a,b)=>a[0].localeCompare(b[0])));
+          if(controlKey(controls)!==controlKey(finalControls))throw Error('Los registros cambiaron durante la consulta. Pulse Actualizar para obtener datos completos.');
           for(const graph of data)for(const [entity,rows] of Object.entries(graph))state[entity].push(...rows.map(r=>entity==='lotRequirements'?{...r,gerenciaId:g.id}:r));
           onProgress({phase:'Cargando el ámbito seleccionado',done:++done,total:selected.length});
         });

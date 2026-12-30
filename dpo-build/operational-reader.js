@@ -1,6 +1,10 @@
 import {collection,query,where,limit,orderBy,startAfter,documentId,getDocsFromServer} from 'firebase/firestore';
 import {readPool} from './read-pool.js';
 const chunks=values=>Array.from({length:Math.ceil(values.length/30)},(_,i)=>values.slice(i*30,i*30+30));
+export function sameLotGuards(before,after){
+ const key=rows=>JSON.stringify(rows.map(r=>[r.id,r.version,r.pending,r.documents,r.event,r.recordId,r.updatedAt?.seconds,r.updatedAt?.nanoseconds]).sort((a,b)=>a[0].localeCompare(b[0])));
+ return key(before)===key(after);
+}
 export function operationalReader(store,onRead=()=>{}){
  async function scan(g,entity,clauses=[]){
   const rows=[];let cursor;
