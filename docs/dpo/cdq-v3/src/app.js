@@ -1,4 +1,4 @@
-import {trackingPanel,bindTracking} from './remision-tracking.js?seguimiento-20261230';
+import {trackingPanel,bindTracking} from './remision-tracking.js?quincenas-20261230';
 import {directDocumentContext} from './direct-document.js?v=20261217';
 import {showLotDocuments} from './lot-documents-dialog.js?v=catalogo-20261216';
 import {saveDocumentComment} from './document-comments.js?v=20261215';

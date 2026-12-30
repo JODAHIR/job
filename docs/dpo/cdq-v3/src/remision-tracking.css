@@ -10,3 +10,14 @@
 .rt-muted{color:#78909c;font-size:12px}.rt-state{display:inline-flex;padding:5px 9px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap}.rt-done{background:#dff4e8;color:#136c43}.rt-registered{background:#fff2c3;color:#765805}.rt-pending{background:#e8eff7;color:#3d5b7d}.rt-annulled{background:#fbe6e6;color:#9a3333}.rt-note{color:#5b7584;font-size:12px;line-height:1.6}.rt-empty{text-align:center;padding:44px 20px}.rt-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:800px){.rt-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-remission{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-group h2{padding:18px}.rt-table-wrap{padding:0 10px 10px}}
 @media(max-width:480px){.rt-filters{grid-template-columns:1fr}.rt-remission{padding:16px;gap:14px}.rt-summary{gap:14px;font-size:12px}.rt-summary strong{font-size:18px}}
+
+/* Quincenas desplegables dentro de cada gerencia. */
+.rt-group>.rt-period{margin:0;border:0;border-radius:0;padding:0;border-top:1px solid #d7e5e9;background:#fff}
+.rt-period>summary{display:list-item;cursor:pointer;padding:18px 24px;font-weight:600;color:#17364c;background:#f4f9fa;overflow-wrap:anywhere}
+.rt-period>summary::marker{color:#007e83}
+.rt-period>summary:hover{background:#eaf4f5}
+.rt-period>summary:focus-visible{outline:3px solid #008b91;outline-offset:-3px}
+.rt-period-count{display:inline-block;margin-left:18px;font-size:12px;font-weight:400;color:#56717f}
+.rt-batch+.rt-batch{border-top:2px solid #d7e5e9}
+.rt-period-body{min-width:0}
+@media(max-width:480px){.rt-period>summary{padding:16px}.rt-period-count{display:block;margin:6px 0 0 16px}}

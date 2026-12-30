@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {trackingModel,trackingPanel,trackingDate} from '../docs/dpo/cdq-v3/src/remision-tracking.js';
-import {trackingDemoData} from '../docs/dpo/demo/tracking-data.js';
+import {trackingDemoData} from './fixtures/tracking-data.js';
 import {visibleModule} from '../docs/dpo/cdq-v3/src/permissions.js';
 import {resolveRoute,routeFor} from '../docs/dpo/cdq-v3/src/navigation.js';
 const db=trackingDemoData(),f={year:'2026',month:'10',half:'2'};
@@ -25,3 +25,10 @@ for(const role of ['technical','director','gerente','asistente','consulta']){con
 assert(resolveRoute('#/informes/tracking/new',{mode:'cloud',profile:{active:true,role:'consulta'}}).error);
 assert.equal(JSON.stringify(trackingDemoData()),before);
 console.log('PASS: cantidades, filtros, agrupación/fechas, vigencia frente a historial, bajas, anuladas, integridad, escape de texto, alcance y rutas de lectura.');
+
+const grouped=trackingPanel(changed,{});
+assert.equal((grouped.match(/class="panel rt-group"/g)||[]).length,2);
+assert.equal((grouped.match(/class="rt-period"/g)||[]).length,3);
+assert.equal((grouped.match(/class="rt-batch"/g)||[]).length,4);
+assert(!grouped.includes('class="rt-period" open'));
+console.log('PASS: una gerencia por encabezado y una quincena por acordeón, sin mezclar expedientes/recepciones.');
