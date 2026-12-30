@@ -1,0 +1,12 @@
+.rt-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rt-filters label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:600}
+.rt-filters select{width:100%;min-width:0;height:40px}
+.rt-filter-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.rt-summary{display:flex;gap:30px;flex-wrap:wrap;margin:24px 0;color:#56717f;font-size:14px}.rt-summary strong{color:#007e83;font-size:21px;margin-right:4px}
+.rt-group{padding:0;overflow:hidden;margin-bottom:22px}.rt-group h2{margin:0;padding:20px 24px;background:#17364c;color:white;font-size:18px}
+.rt-remission{display:grid;grid-template-columns:1fr .8fr 1.5fr 1fr;gap:18px;padding:20px 24px;margin:0;background:#edf6f7;border-bottom:1px solid #d7e5e9}
+.rt-remission dt{font-size:11px;color:#536d7c;font-weight:600;margin-bottom:7px}.rt-remission dd{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.rt-table-wrap{overflow-x:auto;padding:0 20px 12px}.rt-table{border-collapse:collapse;min-width:760px;width:100%}.rt-table th,.rt-table td{padding:17px 12px;text-align:left;font-size:13px;border-bottom:1px solid #e0e9ed;white-space:normal;word-break:normal}.rt-table thead th{font-size:11px;color:#52717e;background:#f8fafb}.rt-table tbody th{font-weight:600;color:#183b4c;min-width:170px}.rt-table tfoot th,.rt-table tfoot td{font-weight:700;background:#f0f7f7;border:0}.rt-table td:not(:first-child){font-variant-numeric:tabular-nums}
+.rt-muted{color:#78909c;font-size:12px}.rt-state{display:inline-flex;padding:5px 9px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap}.rt-done{background:#dff4e8;color:#136c43}.rt-registered{background:#fff2c3;color:#765805}.rt-pending{background:#e8eff7;color:#3d5b7d}.rt-annulled{background:#fbe6e6;color:#9a3333}.rt-note{color:#5b7584;font-size:12px;line-height:1.6}.rt-empty{text-align:center;padding:44px 20px}.rt-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:800px){.rt-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-remission{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-group h2{padding:18px}.rt-table-wrap{padding:0 10px 10px}}
+@media(max-width:480px){.rt-filters{grid-template-columns:1fr}.rt-remission{padding:16px;gap:14px}.rt-summary{gap:14px;font-size:12px}.rt-summary strong{font-size:18px}}

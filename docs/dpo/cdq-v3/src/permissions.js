@@ -4,10 +4,10 @@ export const visibleModule = (p, page) => {
  if (!p?.active) return false;
  if (admin(p)) return true;
  const modules = {
- consulta: ['dashboard','remisiones','lotes','documentos','observaciones','reports'],
- gerente: ['remisiones','observaciones','reports'],
- director: ['archivo','observationCatalog','catalog','dashboard','documentos','observaciones','history','reports','lotes','remisiones','access','cacs','deadlines'],
- asistente: ['archivo','dashboard','remisiones','lotes','documentos','observaciones','history','reports'],
+ consulta: ['dashboard','remisiones','lotes','documentos','observaciones','reports','tracking'],
+ gerente: ['remisiones','observaciones','reports','tracking'],
+ director: ['archivo','observationCatalog','catalog','dashboard','documentos','observaciones','history','reports','tracking','lotes','remisiones','access','cacs','deadlines'],
+ asistente: ['archivo','dashboard','remisiones','lotes','documentos','observaciones','history','reports','tracking'],
  };
  return (modules[p.role] ?? []).includes(page);
 };

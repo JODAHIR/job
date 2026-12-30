@@ -1,3 +1,4 @@
+import {trackingPanel,bindTracking} from './remision-tracking.js?seguimiento-20261230';
 import {directDocumentContext} from './direct-document.js?v=20261217';
 import {showLotDocuments} from './lot-documents-dialog.js?v=catalogo-20261216';
 import {saveDocumentComment} from './document-comments.js?v=20261215';
@@ -20,12 +21,12 @@ import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} 
 import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?tipos-adicionales-20261211';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
-import {pages,resolveRoute,routeFor} from './navigation.js?consulta-pdf-20261229';
-import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?consulta-pdf-20261229';
+import {pages,resolveRoute,routeFor} from './navigation.js?seguimiento-20261230';
+import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?seguimiento-20261230';
 import {installTables} from './tables.js?v=visual-20261104';
 import {validateResponsables,validateContact,assignedUsers,userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
-import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?consulta-pdf-20261229';
-import {phase3Panel,bindPhase3} from './phase3-ui.js?reportes-20261217';
+import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?seguimiento-20261230';
+import {phase3Panel,bindPhase3} from './phase3-ui.js?seguimiento-20261230';
 import { metrics, scope, deadlineStatus, mutate, states, integer } from "./domain.js?cac-order-20261128";
 import { LocalRepository } from "./repository.js?v=cah-lotes-20261019";
 import { demo } from "./seed.js?v=cah-lotes-20261019";
@@ -65,6 +66,7 @@ let mode = "cloud",
   page = "dashboard",
   query = "",
   f = filterSession.read();
+const trackingFilters={gerencia:'',cac:'',year:String(new Date().getFullYear()),month:'',half:'',state:''};
 const find = (c, id) => db[c].find((x) => x.id === id),
   name = (c, id) => find(c, id)?.name || "—";
 const period = (r) => `${months[r.month - 1]} ${r.year} · ${r.half}ª quincena`;
@@ -640,13 +642,14 @@ function render() {
   filterSession.save(f);
   const current = pages.find((p) => p[0] === page);
   $("#app").innerHTML =
-    `${navigationMarkup(page,functionId,navigationContext())}<main><header><button id="nav-mobile" aria-label="Abrir menú" aria-controls="institution-nav" aria-expanded="false">☰</button><div class="header-heading"><strong>CONTROL DOCUMENTO — CAH</strong><div class="breadcrumb"><button class="link" data-route="#/dashboard">Inicio</button>${page!=="dashboard"?` / ${esc(breadcrumb(page,functionId))}`:""}</div></div><div class="header-account">${cloudMode()?`<div class="session-bar header-session"><span>${esc(cloud.profile.description?.trim()||'Usuario sin descripción')}</span><button id="refresh-cloud" class="secondary">Actualizar</button><button id="logout" class="secondary">Cerrar sesión</button></div>`:""}<div class="local-chip">${cloudMode()?(cloud.emulator?"◉ Emulador":"◉ Conectado") : "◉ Almacenamiento local"}</div></div></header><div class="content"><div class="title-row"><div>${page==='dashboard'?'':'<span class="eyebrow">SISTEMA DE CONTROL DOCUMENTAL</span>'}<h1>${current[2]}</h1>${page==='dashboard'?'':'<p>Seguimiento quincenal · Dirección de Operaciones</p>'}</div>${cloud?.profile?.role==="technical"?`<label class="mode-label">Espacio de trabajo<select id="mode"><option value="demo" ${mode === "demo" ? "selected" : ""}>Demostración</option><option value="local" ${mode === "local" ? "selected" : ""}>Mis registros locales</option><option value="cloud" ${cloudMode()?"selected":""}>Firebase institucional</option></select></label>`:(cloudMode()?"":'<button id="open-institutional" class="secondary">Acceder al sistema</button>')}</div>${mode==="local"?`<div class="session-bar"><button id="export-local" class="secondary">Descargar respaldo para migración</button></div>`:""}${cloudMode()?"":`<div class="notice">${mode==="demo"?"<strong>Datos ficticios.</strong> Espacio de demostración separado.":"<strong>Mis registros locales.</strong> Guardados en este navegador."} Sin sincronización multiusuario.</div>`}${!isBulkPage()&&!["audit","access","migration","catalog","observationCatalog","archivo"].includes(page) ? filters() : ""}${isBulkPage()?'<section class="panel" id="lot-bulk-page"></section>':page === "archivo" ? operationalArchivePanel() : page === "observationCatalog" ? observationCatalogPanel(cloudContext()) : page === "catalog" ? catalogPanel(cloudContext()) : page === "dashboard" ? dashboard() : page === "history" ? history() : ["audit","reports","bulk"].includes(page) ? phase3Panel(page,phase3Context()) : ["access","deadlines","migration"].includes(page)?cloudPanel(page,cloudContext()):collectionView()}<footer>Dirección de Operaciones </footer></div></main>`;
+    `${navigationMarkup(page,functionId,navigationContext())}<main><header><button id="nav-mobile" aria-label="Abrir menú" aria-controls="institution-nav" aria-expanded="false">☰</button><div class="header-heading"><strong>CONTROL DOCUMENTO — CAH</strong><div class="breadcrumb"><button class="link" data-route="#/dashboard">Inicio</button>${page!=="dashboard"?` / ${esc(breadcrumb(page,functionId))}`:""}</div></div><div class="header-account">${cloudMode()?`<div class="session-bar header-session"><span>${esc(cloud.profile.description?.trim()||'Usuario sin descripción')}</span><button id="refresh-cloud" class="secondary">Actualizar</button><button id="logout" class="secondary">Cerrar sesión</button></div>`:""}<div class="local-chip">${cloudMode()?(cloud.emulator?"◉ Emulador":"◉ Conectado") : "◉ Almacenamiento local"}</div></div></header><div class="content"><div class="title-row"><div>${page==='dashboard'?'':'<span class="eyebrow">SISTEMA DE CONTROL DOCUMENTAL</span>'}<h1>${current[2]}</h1>${page==='dashboard'?'':'<p>Seguimiento quincenal · Dirección de Operaciones</p>'}</div>${cloud?.profile?.role==="technical"?`<label class="mode-label">Espacio de trabajo<select id="mode"><option value="demo" ${mode === "demo" ? "selected" : ""}>Demostración</option><option value="local" ${mode === "local" ? "selected" : ""}>Mis registros locales</option><option value="cloud" ${cloudMode()?"selected":""}>Firebase institucional</option></select></label>`:(cloudMode()?"":'<button id="open-institutional" class="secondary">Acceder al sistema</button>')}</div>${mode==="local"?`<div class="session-bar"><button id="export-local" class="secondary">Descargar respaldo para migración</button></div>`:""}${cloudMode()?"":`<div class="notice">${mode==="demo"?"<strong>Datos ficticios.</strong> Espacio de demostración separado.":"<strong>Mis registros locales.</strong> Guardados en este navegador."} Sin sincronización multiusuario.</div>`}${!isBulkPage()&&!["audit","access","migration","catalog","observationCatalog","archivo","tracking"].includes(page) ? filters() : ""}${isBulkPage()?'<section class="panel" id="lot-bulk-page"></section>':page === "archivo" ? operationalArchivePanel() : page === "observationCatalog" ? observationCatalogPanel(cloudContext()) : page === "catalog" ? catalogPanel(cloudContext()) : page === "dashboard" ? dashboard() : page === "history" ? history() : page === "tracking" ? trackingPanel(db,trackingFilters) : ["audit","reports","bulk"].includes(page) ? phase3Panel(page,phase3Context()) : ["access","deadlines","migration"].includes(page)?cloudPanel(page,cloudContext()):collectionView()}<footer>Dirección de Operaciones </footer></div></main>`;
   bind();
   updateConnectionChip();
   installTables();
   applySyncState();prepareVisibleManagement();
 }
 function bind() {
+ if(page==='tracking')bindTracking({filter:trackingFilters,onChange:render});
  if(isBulkPage())bulkPage=showBulkLotPanel(cloudContext(),{host:$('#lot-bulk-page'),onBack:()=>navigate(routeFor('lotes','list'))});
   if($('#intel-legacy'))$('#intel-legacy').onclick=()=>{intelligenceLevel='legacy';render();};
   if($('#intel-modern'))$('#intel-modern').onclick=()=>{intelligenceLevel='executive';render();};
