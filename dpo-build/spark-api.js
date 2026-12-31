@@ -1,3 +1,4 @@
+import {previewLotRestoration,restoreLot} from './lot-restoration.js';
 import {createIndependentArchive} from './independent-archive.js';
 import {readOperationalArchive,saveArchiveLocation} from './operational-archive.js';
 import {readRemisionClosure,readRemisionCustody,saveRemisionCustody} from './remision-custody.js';
@@ -26,6 +27,8 @@ export function sparkAPI(api) {
  api.spark=true;
  return async(name,input,options)=>{
   if(api.profile?.role==='consulta' && !['readObservationCatalog','verificationComments','lotVerificationHistory','readRemisionClosure','readRemisionCustody','remisionComments','report'].includes(name))throw Error('Consulta operativa: solo se permite consultar información.');
+  if(name==='previewLotRestoration')return previewLotRestoration(store,auth,input);
+  if(name==='restoreLot')return restoreLot(store,auth,input);
   if(name==='deleteManagedRecord')return deleteManagedRecord(store,auth,input);
   if(name==='observationCatalogHistory')return (await getDocsFromServer(query(collection(store,'observationCatalogAudit'),orderBy('revision','desc'),limit(100)))).docs.map(d=>d.data());
   if(name==='readObservationCatalog')return readObservationCatalog(store);

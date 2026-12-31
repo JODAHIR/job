@@ -23,11 +23,14 @@ try{
  assert.equal((await page.evaluate(()=>window.loads))[0].year,String(new Date().getFullYear()));
  await page.locator('[data-rt-filter="year"]').selectOption('2026');
  await page.locator('[data-rt-filter="month"]').selectOption('10');
+ await page.locator('[data-rt-filter="half"]').selectOption('');
+ assert.equal((await page.evaluate(()=>window.loads)).length,1,'Draft changes must not read');
+ await page.locator('.rt-filters [data-apply-filters]').click();
  await page.waitForFunction(()=>window.loads.at(-1)?.month==='10'&&!document.querySelector('.content')?.inert);
  const count=await page.evaluate(()=>window.loads.length);
- await page.locator('[data-rt-filter="state"]').selectOption('Registrada');
+ await page.locator('[data-rt-filter="state"]').selectOption('Registrada');await page.locator('.rt-filters [data-apply-filters]').click();
  assert.equal(await page.evaluate(()=>window.loads.length),count);
- await page.locator('[data-rt-clear]').click();await page.waitForFunction(()=>window.loads.at(-1)?.year===''&&!document.querySelector('.content')?.inert);
+ await page.locator('[data-rt-clear]').click();await page.locator('[data-rt-filter="month"]').selectOption('');await page.locator('[data-rt-filter="half"]').selectOption('');await page.locator('.rt-filters [data-apply-filters]').click();await page.waitForFunction(()=>window.loads.at(-1)?.month===''&&!document.querySelector('.content')?.inert);
  assert.equal(await page.locator('.rt-period-status').count(),await page.locator('.rt-period').count());
  if(await page.locator('.rt-period summary').count()){const n=await page.evaluate(()=>window.loads.length);await page.locator('.rt-period summary').first().click();assert.equal(await page.evaluate(()=>window.loads.length),n);}
  await page.evaluate(()=>location.hash='#/dashboard');await page.waitForFunction(()=>window.loads.at(-1)===null&&!document.querySelector('.content')?.inert);

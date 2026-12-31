@@ -1,3 +1,5 @@
+import {bindManualFilters} from './manual-filters.js?filtros-20261231';
+import {initialFilters} from './filter-session.js?filtros-20261231';
 import {compareCac} from './cac-order.js';
 import {currentVerification,isLotReconciled} from './lot-verification.js';
 
@@ -78,7 +80,4 @@ export function trackingPanel(db,filter={}){
  <div class="rt-results">${m.groups.length?results:'<section class="panel rt-empty"><h2>Sin remisiones para estos filtros</h2><p>Cambie el período, la gerencia o el estado para consultar otros registros.</p></section>'}</div>
  <p class="rt-note">El semáforo resume las remisiones vigentes de los CAC seleccionados, sin excluir pendientes por el filtro Estado. Documentos: suma de cantidades declaradas de los lotes vigentes. Lotes verificados: verificaciones vigentes, con o sin observaciones. Última vista: fecha de la última verificación realizada, en horario de Paraguay.</p>`;
 }
-export function bindTracking({filter,onChange}){
- document.querySelectorAll('[data-rt-filter]').forEach(el=>el.onchange=()=>{filter[el.dataset.rtFilter]=el.value;if(el.dataset.rtFilter==='gerencia')filter.cac='';onChange();});
- const clear=document.querySelector('[data-rt-clear]');if(clear)clear.onclick=()=>{for(const key of ['gerencia','cac','year','month','half','state'])filter[key]='';onChange();};
-}
+export function bindTracking({filter,onChange,cacs=[]}){bindManualFilters({root:document.querySelector('.rt-filters'),selector:'[data-rt-filter]',attribute:'rtFilter',filter,cacs,defaults:()=>({...initialFilters(),state:''}),onApply:onChange});}

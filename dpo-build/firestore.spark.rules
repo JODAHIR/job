@@ -97,8 +97,16 @@ service cloud.firestore {
       && d.state == 'Eliminado' && d.actor == request.auth.uid && d.at == request.time && text(d.reason,2000)
       && (c == 'lotes' || getAfter(mgPath(g,r.loteId)).data.documents == m.documents - 1);
   }
+  // Restoration keeps the original lot identity and audit evidence; administrators only.
+  function restoreLotChange(g,r,b) {
+    let m=get(mgPath(g,r.id)).data;
+    return role('technical') && b.get('deletion',null) != null && !('deletion' in r)
+      && m.pending && m.documents == 0
+      && r.diff(b).affectedKeys().hasOnly(['deletion','revision','updatedAt']);
+  }
   function managedUpdate(g,c,r,b) {
-    return c in ['lotes','documentos'] ? b.get('deletion',null) == null && (
+    return c == 'lotes' && b.get('deletion',null) != null ? restoreLotChange(g,r,b)
+      : c in ['lotes','documentos'] ? b.get('deletion',null) == null && (
       r.get('deletion',null) != null ? deletionChange(g,c,r,b)
       : c == 'lotes' ? get(mgPath(g,r.id)).data.pending
       : activeRecord(g,'lotes',r.loteId) && (

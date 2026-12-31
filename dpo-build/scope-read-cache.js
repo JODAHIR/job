@@ -17,5 +17,5 @@ export function scopeReadCache(ttl=60000){
   }
  };
 }
-export const readOnlyCalls=new Set(['reviewLot','lotVerificationHistory','verificationComments','catalogHistory','previewAnnulments','readOperationalArchive','readRemisionClosure','readRemisionCustody','remisionComments','queryAudit','report','readObservationCatalog','observationCatalogHistory']);
-export const scopedWrites=new Set(['deleteManagedRecord','registerDocument','saveRecord','setCacActive','verifyLot','addVerificationComment','generateLots','initializeControl','generateRemisiones','addRemisionComment','restoreRemision','annulRemisiones','saveRemisionCustody','saveArchiveLocation','createIndependentArchive']);
+export const readOnlyCalls=new Set(['previewLotRestoration','reviewLot','lotVerificationHistory','verificationComments','catalogHistory','previewAnnulments','readOperationalArchive','readRemisionClosure','readRemisionCustody','remisionComments','queryAudit','report','readObservationCatalog','observationCatalogHistory']);
+export const scopedWrites=new Set(['restoreLot','deleteManagedRecord','registerDocument','saveRecord','setCacActive','verifyLot','addVerificationComment','generateLots','initializeControl','generateRemisiones','addRemisionComment','restoreRemision','annulRemisiones','saveRemisionCustody','saveArchiveLocation','createIndependentArchive']);

@@ -1,4 +1,5 @@
-import {trackingPanel,bindTracking} from './remision-tracking.js?semaforo-20261230';
+import {bindManualFilters} from './manual-filters.js?filtros-20261231';
+import {trackingPanel,bindTracking} from './remision-tracking.js?filtros-20261231';
 import {directDocumentContext} from './direct-document.js?v=20261217';
 import {showLotDocuments} from './lot-documents-dialog.js?v=catalogo-20261216';
 import {saveDocumentComment} from './document-comments.js?v=20261215';
@@ -8,16 +9,16 @@ import {markContentClean,formsHaveChanges} from './form-changes.js';
 import {reportButton} from './remision-report-ui.js?consulta-pdf-20261229';
 import {canConciliate as observationPermission} from './conciliation-permission.js?consulta-pdf-20261229';
 import {operationalArchivePanel,bindOperationalArchive} from './operational-archive-ui.js?cac-order-20261128';
-import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?consulta-pdf-20261229';
+import {managedState,managedCollection,bindManagedRecords} from './managed-records-ui.js?filtros-20261231';
 import {remisionState,canCreateRemision,remisionBadge,managementActions,managementSelection,remisionCreator,bindRemisionManagement,unifyCollectionToolbar} from './remision-management.js?consulta-pdf-20261229';
 import {documentLots,selectedDocumentLot} from './document-lot-selection.js';
 import {observationCatalog,observationKey} from './observation-catalog.js';
 import {observationCatalogPanel,bindObservationCatalog} from './observation-catalog-ui.js';
-import {initialFilters,createFilterSession} from './filter-session.js?v=filtros-vacios-20261023';
+import {initialFilters,createFilterSession} from './filter-session.js?filtros-20261231';
 import {connectionState,orderLots} from './presentation-status.js?v=cah-filtros-20261020';
 import {showLotVerification,lotVerificationLabel,lotReconciliation} from './lot-verification-ui.js?verificadores-20261127';
 import {creationActions} from './record-actions.js?gdzs-20261027';
-import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?cac-order-20261128';
+import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?filtros-20261231';
 import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?tipos-adicionales-20261211';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
@@ -66,7 +67,7 @@ let mode = "cloud",
   page = "dashboard",
   query = "",
   f = filterSession.read();
-const trackingFilters={gerencia:'',cac:'',year:String(new Date().getFullYear()),month:'',half:'',state:''};
+const trackingFilters={...initialFilters(),state:''};
 const find = (c, id) => db[c].find((x) => x.id === id),
   name = (c, id) => find(c, id)?.name || "—";
 const period = (r) => `${months[r.month - 1]} ${r.year} · ${r.half}ª quincena`;
@@ -214,7 +215,7 @@ async function load({full=false}={}) {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?inicio-roles-20261231');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;routeReady=false;page=homePage(navigationContext());functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?filtros-20261231');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;routeReady=false;page=homePage(navigationContext());functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
       const result=await cloud.load({includeAdministration:false,afterWrite:!full,force:full,selection:operationalSelection(),onProfileValidated:()=>{
@@ -655,7 +656,7 @@ function render() {
   applySyncState();prepareVisibleManagement();
 }
 function bind() {
- if(page==='tracking')bindTracking({filter:trackingFilters,onChange:render});
+ if(page==='tracking')bindTracking({filter:trackingFilters,onChange:render,cacs:db.cacs});
  if(isBulkPage())bulkPage=showBulkLotPanel(cloudContext(),{host:$('#lot-bulk-page'),onBack:()=>navigate(routeFor('lotes','list'))});
   if($('#intel-legacy'))$('#intel-legacy').onclick=()=>{intelligenceLevel='legacy';render();};
   if($('#intel-modern'))$('#intel-modern').onclick=()=>{intelligenceLevel='executive';render();};
@@ -696,14 +697,7 @@ function bind() {
       }),
   );
   groupModuleFilters();
-  document.querySelectorAll("[data-filter]").forEach(
-    (el) =>
-      (el.onchange = () => {
-        f[el.dataset.filter] = el.value;
-        if (el.dataset.filter === "gerencia") f.cac = "";
-        render();
-      }),
-  );
+  bindManualFilters({root:document.querySelector('section.filters'),selector:'[data-filter]',attribute:'filter',filter:f,cacs:orderedCacs(db.cacs),defaults:()=>({...initialFilters(),...(cloudMode()&&cloud.profile.role==='gerente'?{gerencia:cloud.profile.gerenciaId}:{})}),onApply:()=>{contextFilter=null;query='';render();}});
   if($("#mode")) $("#mode").onchange = async (e) => {
     if(!allowBulkExit()){e.target.value=mode;return;}
     mode = e.target.value;

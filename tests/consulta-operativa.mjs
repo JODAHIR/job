@@ -34,3 +34,10 @@ console.log('PASS consulta: rutas, lectura global, menú, tablas sin modificacio
 
 for(const [role,home] of Object.entries({technical:'dashboard',director:'dashboard',gerente:'remisiones',asistente:'remisiones',consulta:'tracking'})){assert.equal(resolveRoute('',{...ctx,profile:{active:true,role}}).page,home);}
 assert(!nav.includes('title="Dashboard"'));assert(nav.includes('Reportes y comparativos'));
+
+const removedDb={...db,deletedRecords:[{...lot,collection:'lotes',deletion:{reason:'Prueba'},revision:2}]};
+for(const role of ['technical','director','asistente','consulta','gerente']){
+ const profile={active:true,role};const markup=managedCollection({db:removedDb,s:{lots:[],rem:[rem]},page:'lotes',query:'',esc:String,table:(h,rows)=>rows.flat().join(''),period:()=>'',canManage:c=>manageRecord(profile,c),profile,identity,selectedCac:'c'});
+ assert.equal(markup.includes('data-restore-lot'),role==='technical');
+}
+console.log('PASS botón restaurar: visible exclusivamente para administrador activo.');
