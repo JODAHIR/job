@@ -151,7 +151,7 @@ export async function connectFirebase() {
       }).catch(error=>{managementJobs.delete(state);throw error;});
       managementTask=job;managementJobs.set(state,job);return job;
     },
-    async load({onCached,onProgress=()=>{},includeAdministration=true,afterWrite=false,selection=null,force=false}={}) {
+    async load({onCached,onProgress=()=>{},includeAdministration=true,afterWrite=false,selection=null,force=false,onProfileValidated}={}) {
       const user = auth.currentUser;
       if (!user) {previewCache.clear();throw Error("Inicie sesión.");}
       const profile = (
@@ -164,6 +164,8 @@ export async function connectFirebase() {
       }
       if(auth.currentUser?.uid!==user.uid)throw Error("La sesión cambió.");
       api.profile = profile;
+      // Resolve the authorized destination before any operational reads or cached preview.
+      if(onProfileValidated)selection=onProfileValidated(profile);
       onProgress({phase:'Acceso validado · Cargando datos'});
       if(onCached){const cached=previewCache.read(user.uid,profile);if(cached&&JSON.stringify(cached.readSelection||null)===JSON.stringify(selection)){try{validate(cached);onCached(cached);}catch{previewCache.clear();}}}
       const state = empty();

@@ -1,4 +1,4 @@
-import {canViewReport} from './permissions.js?seguimiento-20261230';
+import {canViewReport} from './permissions.js?inicio-roles-20261231';
 import {commentsReport,loadCommentsReport} from './remision-comments-report.js';
 const reportTypes={...baseReportTypes,comentarios:'Comentarios generales de remisiones'};
 import {managementFilters} from './management-summary.js?consulta-pdf-20261229';

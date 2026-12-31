@@ -31,7 +31,8 @@ const ctx={...firebase,...readerFactory,operationalReadCache,scopeReadCache,read
 const source=readFileSync(new URL('../firebase-client.js',import.meta.url),'utf8').replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];/g,'').replace('export async function','async function').replaceAll('import.meta.url',"'https://example.test/src/firebase-client.js'");
 const connect=new Function(...Object.keys(ctx),source+';return connectFirebase;')(...Object.values(ctx));
 const api=await connect();const selection={gerencia:'g1',year:2026,month:10,half:1,cac:''};
-let result=await api.load({includeAdministration:false,selection});assert.equal(result.lotes.length,1);assert.equal(result.documentos.length,1);assert.equal(result.remisiones.length,4);
+let validated=false;
+let result=await api.load({includeAdministration:false,onProfileValidated:p=>{assert.equal(p.role,'technical');assert.equal(calls.length,0,'No operational queries before role selection');validated=true;return selection;}});assert(validated);assert.equal(result.lotes.length,1);assert.equal(result.documentos.length,1);assert.equal(result.remisiones.length,4);
 assert(!calls.some(q=>q.path==='gerencias/g2/documentos'));assert(!calls.some(q=>q.path==='gerencias/g1/documentos'&&q.clauses.some(c=>c.values?.includes('g1l2'))));
 calls=[];result=await api.load({includeAdministration:false,selection});assert.equal(result.syncInfo.reusedCollections,6);assert(!calls.some(q=>q.path.endsWith('/documentos')));
 // A new review changes the lot guard but not the remisión control.

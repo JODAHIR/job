@@ -4,7 +4,7 @@ export const visibleModule = (p, page) => {
  if (!p?.active) return false;
  if (admin(p)) return true;
  const modules = {
- consulta: ['dashboard','remisiones','lotes','documentos','observaciones','reports','tracking'],
+ consulta: ['remisiones','lotes','documentos','observaciones','reports','tracking'],
  gerente: ['remisiones','observaciones','reports','tracking'],
  director: ['archivo','observationCatalog','catalog','dashboard','documentos','observaciones','history','reports','tracking','lotes','remisiones','access','cacs','deadlines'],
  asistente: ['archivo','dashboard','remisiones','lotes','documentos','observaciones','history','reports','tracking'],

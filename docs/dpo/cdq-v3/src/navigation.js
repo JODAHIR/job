@@ -1,4 +1,4 @@
-import {visibleModule,manageRecord,canViewReport} from './permissions.js?seguimiento-20261230';
+import {visibleModule,manageRecord,canViewReport} from './permissions.js?inicio-roles-20261231';
 const list={id:'list',label:'Consultar',action:'view'};
 const records=(id,label)=>({id,label,functions:[list,{id:'new',label:'Registrar',action:'new',write:id}]});
 export const groups=[
@@ -14,10 +14,12 @@ export const modules=groups.flatMap(g=>g.modules.map(m=>({...m,group:g.id,groupL
 export const pages=[['dashboard','◫','Inicio'],...modules.map(m=>[m.id,'▤',m.label]),['migration','⇧','Migración local']];
 export const allowed=(page,ctx)=>ctx.mode==='cloud'?visibleModule(ctx.profile,page):!['access','deadlines','migration','catalog','observationCatalog','archivo'].includes(page);
 export function functionsFor(module,ctx){return module.functions.filter(fn=>(!fn.report||ctx.mode!=='cloud'||canViewReport(ctx.profile,fn.report))&&!(module.id==='remisiones'&&fn.id==='generate')&&!(fn.write==='remisiones'&&ctx.profile?.role==='asistente')&&(!fn.admin||ctx.profile?.role==='technical')&&(!fn.write||ctx.mode!=='cloud'||manageRecord(ctx.profile,fn.write))&&(!fn.cloudOnly||ctx.mode==='cloud')&&(!fn.sparkOnly||ctx.spark)&&(!fn.page||allowed(fn.page,ctx)));}
+export const homePage=ctx=>ctx.mode==='cloud'?({gerente:'remisiones',asistente:'remisiones',consulta:'tracking'}[ctx.profile?.role]||'dashboard'):'dashboard';
 export function resolveRoute(hash,ctx){
- const home=ctx.mode==='cloud'&&ctx.profile?.role==='gerente'?'remisiones':'dashboard';
+ const home=homePage(ctx);
  const parts=hash.replace(/^#\/?/,'').split('/');
- if((!parts[0]||parts[0]==='dashboard')&&parts.length===1)return {page:home,functionId:'list'};
+ if(!parts[0]&&parts.length===1)return {page:home,functionId:'list'};
+ if(parts[0]==='dashboard'&&parts.length===1)return {page:allowed('dashboard',ctx)?'dashboard':home,functionId:'list'};
  const m=modules.find(m=>m.group===parts[0]&&m.id===parts[1]);
  if(!m||!allowed(m.id,ctx))return {page:home,functionId:'list',error:'Pantalla inexistente o no autorizada.'};
  const id=parts[2]||'list',fn=functionsFor(m,ctx).find(f=>f.id===id);

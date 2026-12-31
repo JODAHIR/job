@@ -11,10 +11,10 @@ try{
  await page.route('**/firebase-client.bundle.js*',route=>route.fulfill({contentType:'application/javascript',body:`
  import {demo} from '/cdq-v3/src/seed.js';
  export async function connectFirebase(){
- const profile={active:true,role:'consulta',description:'Prueba'},auth={currentUser:{uid:'test',emailVerified:true}};
+ const profile={active:true,role:'director',description:'Prueba'},auth={currentUser:{uid:'test',emailVerified:true}};
  window.loads=[];
  return {spark:true,profile,auth,watchAuth:()=>()=>{},watchProfile:()=>()=>{},
- load:async({selection=null}={})=>{window.loads.push(structuredClone(selection));const db=demo();db.remisionControls=[];db.lotManagement=[];db.lotVerifications=[];db.lotRequirements=[];db.lotAssignments=[];db.catalogVersions=[];db.readSelection=selection;db.deletedRecords=[];db.administrationLoaded=true;
+ load:async({selection=null,onProfileValidated}={})=>{if(onProfileValidated)selection=onProfileValidated(profile);window.loads.push(structuredClone(selection));const db=demo();db.remisionControls=[];db.lotManagement=[];db.lotVerifications=[];db.lotRequirements=[];db.lotAssignments=[];db.catalogVersions=[];db.readSelection=selection;db.deletedRecords=[];db.administrationLoaded=true;
  if(selection){const ids=new Set(db.remisiones.filter(r=>(!selection.year||r.year==selection.year)&&(!selection.month||r.month==selection.month)&&(!selection.half||r.half==selection.half)&&(!selection.gerencia||db.cacs.find(c=>c.id===r.cacId)?.gerenciaId===selection.gerencia)&&(!selection.cac||r.cacId===selection.cac)).map(r=>r.id));db.lotes=db.lotes.filter(l=>ids.has(l.remisionId));const lots=new Set(db.lotes.map(l=>l.id));db.documentos=db.documentos.filter(d=>lots.has(d.loteId));const docs=new Set(db.documentos.map(d=>d.id));db.observaciones=db.observaciones.filter(o=>docs.has(o.documentId));}
  return db;},loadAdministration:async()=>{},prepareManagement:async()=>{},call:async()=>{throw Error('No debe escribir');}};
  }`}));

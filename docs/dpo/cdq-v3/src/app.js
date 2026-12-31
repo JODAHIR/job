@@ -21,11 +21,11 @@ import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} 
 import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?tipos-adicionales-20261211';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';
-import {pages,resolveRoute,routeFor} from './navigation.js?seguimiento-20261230';
-import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?seguimiento-20261230';
+import {pages,resolveRoute,routeFor,homePage} from './navigation.js?inicio-roles-20261231';
+import {navigationMarkup,bindNavigation,breadcrumb} from './navigation-ui.js?inicio-roles-20261231';
 import {installTables} from './tables.js?v=visual-20261104';
 import {validateResponsables,validateContact,assignedUsers,userDescription} from './gerencia-contacts.js?v=cah-lotes-20261019';
-import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?seguimiento-20261230';
+import { visibleModule, manageRecord, manageCacStatus } from './permissions.js?inicio-roles-20261231';
 import {phase3Panel,bindPhase3} from './phase3-ui.js?seguimiento-20261230';
 import { metrics, scope, deadlineStatus, mutate, states, integer } from "./domain.js?cac-order-20261128";
 import { LocalRepository } from "./repository.js?v=cah-lotes-20261019";
@@ -214,15 +214,20 @@ async function load({full=false}={}) {
     else {$('#app').setAttribute('aria-busy','true');$('#refresh-cloud').disabled=true;showSyncStatus();}
 
     try{
-      if(!cloud){const module=await import('./firebase-client.bundle.js?lecturas-20261230');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;page=cloud?.profile?.role==='gerente'?'remisiones':'dashboard';functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
+      if(!cloud){const module=await import('./firebase-client.bundle.js?inicio-roles-20261231');cloud=await module.connectFirebase();let initial=true;stopAuth=cloud.watchAuth(()=>{if(initial){initial=false;return}if(cloudMode()||!cloud.auth.currentUser){mode='cloud';epoch++;db=null;routeReady=false;page=homePage(navigationContext());functionId="list";window.history.replaceState(null,"",routeFor(page));$('#modal').close();load()}});}
       if(cloud.authOnly){authenticationView();return}
       if(!cloud.auth.currentUser){loginView();return}
-      const result=await cloud.load({includeAdministration:false,afterWrite:!full,force:full,selection:operationalSelection(),onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{
+      const result=await cloud.load({includeAdministration:false,afterWrite:!full,force:full,selection:operationalSelection(),onProfileValidated:()=>{
+        const hash=!routeReady&&location.hash==='#/dashboard'&&cloud.profile.role==='asistente'?routeFor(homePage(navigationContext())):location.hash;
+        const route=resolveRoute(hash,navigationContext());page=route.page;functionId=route.functionId;
+        window.history.replaceState(null,'',routeFor(page,functionId));
+        return operationalSelection();
+      },onProgress:progress=>{if(token===epoch&&cloudMode()&&cloud.auth.currentUser)loadingProgress(progress);},onCached:cached=>{
         if(refreshing||token!==epoch||!cloudMode()||!cloud.auth.currentUser)return;
         db=cached;readOnlyPreview=true;render();$('#app').inert=false;applySyncState();showSyncStatus();const status=$('#sync-status');if(status)status.textContent='Mostrando datos recientes · Sincronizando…';
       }});if(token!==epoch||!cloudMode())return;db=result;connectionFailed=false;
       if(stopProfile)stopProfile();const signature=JSON.stringify(cloud.profile);stopProfile=cloud.watchProfile(cloud.auth.currentUser.uid,p=>{if(cloudMode()&&JSON.stringify(p)!==signature){epoch++;db=null;$('#modal').close();load()}});
-      if(!visibleModule(cloud.profile,page))page='dashboard';
+      if(!visibleModule(cloud.profile,page))page=homePage(navigationContext());
       syncPending=false;readOnlyPreview=false;
       $('#app').inert=false;$('#sync-status')?.remove();$('#app').removeAttribute('aria-busy');render();const pending=pendingSyncNavigation;pendingSyncNavigation=null;if(pending&&pending.page===page&&pending.functionId===functionId)activateNavigationFunction(pending.fn);if(refreshing)updateNotice(result.syncInfo?.reusedCollections?'Actualización realizada. Se reutilizaron remisiones sin cambios confirmadas por el servidor.':'Actualización realizada');return;
     }catch(error){if(token===epoch){syncPending=false;readOnlyPreview=!!db;applySyncState();if(['unavailable','deadline-exceeded'].includes(error.code?.replace('firestore/','')))connectionFailed=true;updateConnectionChip();
@@ -596,7 +601,7 @@ function navigate(hash,fromHistory=false){
  const route=resolveRoute(hash,navigationContext());
  page=route.page;functionId=route.functionId;query='';
  if(!fromHistory)window.history.pushState(null,'',routeFor(page,functionId));
- else if(route.error)window.history.replaceState(null,'',routeFor(page,functionId));
+ else if(route.error||hash!==routeFor(page,functionId))window.history.replaceState(null,'',routeFor(page,functionId));
  render();
  if(hadBulkWrites){load().then(()=>{if(route.error)updateNotice(route.error,true);else activateNavigationFunction(route.fn);}).catch(fatal);return;}
  if(route.error){updateNotice(route.error,true);return;}
@@ -630,7 +635,7 @@ function render() {
 
   if(!routeReady){const route=resolveRoute(location.hash,navigationContext());page=route.page;functionId=route.functionId;routeReady=true;window.history.replaceState(null,'',routeFor(page,functionId));if(route.error)setTimeout(()=>updateNotice(route.error,true),0);else if(route.fn&&!route.fn.click)setTimeout(()=>activateNavigationFunction(route.fn),0);}
 
-  if(resolveRoute(routeFor(page,functionId),navigationContext()).error){page="dashboard";functionId="list";window.history.replaceState(null,"",routeFor(page));}
+  if(resolveRoute(routeFor(page,functionId),navigationContext()).error){page=homePage(navigationContext());functionId="list";window.history.replaceState(null,"",routeFor(page));}
   if(cloudMode()&&db&&!db.administrationLoaded&&['access','gerencias','cacs','catalog'].includes(page)){
     if(!administrationPending){
       const target=db,token=epoch;showSyncStatus();
@@ -643,7 +648,7 @@ function render() {
   filterSession.save(f);
   const current = pages.find((p) => p[0] === page);
   $("#app").innerHTML =
-    `${navigationMarkup(page,functionId,navigationContext())}<main><header><button id="nav-mobile" aria-label="Abrir menú" aria-controls="institution-nav" aria-expanded="false">☰</button><div class="header-heading"><strong>CONTROL DOCUMENTO — CAH</strong><div class="breadcrumb"><button class="link" data-route="#/dashboard">Inicio</button>${page!=="dashboard"?` / ${esc(breadcrumb(page,functionId))}`:""}</div></div><div class="header-account">${cloudMode()?`<div class="session-bar header-session"><span>${esc(cloud.profile.description?.trim()||'Usuario sin descripción')}</span><button id="refresh-cloud" class="secondary">Actualizar</button><button id="logout" class="secondary">Cerrar sesión</button></div>`:""}<div class="local-chip">${cloudMode()?(cloud.emulator?"◉ Emulador":"◉ Conectado") : "◉ Almacenamiento local"}</div></div></header><div class="content"><div class="title-row"><div>${page==='dashboard'?'':'<span class="eyebrow">SISTEMA DE CONTROL DOCUMENTAL</span>'}<h1>${current[2]}</h1>${page==='dashboard'?'':'<p>Seguimiento quincenal · Dirección de Operaciones</p>'}</div>${cloud?.profile?.role==="technical"?`<label class="mode-label">Espacio de trabajo<select id="mode"><option value="demo" ${mode === "demo" ? "selected" : ""}>Demostración</option><option value="local" ${mode === "local" ? "selected" : ""}>Mis registros locales</option><option value="cloud" ${cloudMode()?"selected":""}>Firebase institucional</option></select></label>`:(cloudMode()?"":'<button id="open-institutional" class="secondary">Acceder al sistema</button>')}</div>${mode==="local"?`<div class="session-bar"><button id="export-local" class="secondary">Descargar respaldo para migración</button></div>`:""}${cloudMode()?"":`<div class="notice">${mode==="demo"?"<strong>Datos ficticios.</strong> Espacio de demostración separado.":"<strong>Mis registros locales.</strong> Guardados en este navegador."} Sin sincronización multiusuario.</div>`}${!isBulkPage()&&!["audit","access","migration","catalog","observationCatalog","archivo","tracking"].includes(page) ? filters() : ""}${isBulkPage()?'<section class="panel" id="lot-bulk-page"></section>':page === "archivo" ? operationalArchivePanel() : page === "observationCatalog" ? observationCatalogPanel(cloudContext()) : page === "catalog" ? catalogPanel(cloudContext()) : page === "dashboard" ? dashboard() : page === "history" ? history() : page === "tracking" ? trackingPanel(db,trackingFilters) : ["audit","reports","bulk"].includes(page) ? phase3Panel(page,phase3Context()) : ["access","deadlines","migration"].includes(page)?cloudPanel(page,cloudContext()):collectionView()}<footer>Dirección de Operaciones </footer></div></main>`;
+    `${navigationMarkup(page,functionId,navigationContext())}<main><header><button id="nav-mobile" aria-label="Abrir menú" aria-controls="institution-nav" aria-expanded="false">☰</button><div class="header-heading"><strong>CONTROL DOCUMENTO — CAH</strong><div class="breadcrumb"><button class="link" data-route="${routeFor(homePage(navigationContext()))}">Inicio</button>${page!=="dashboard"?` / ${esc(breadcrumb(page,functionId))}`:""}</div></div><div class="header-account">${cloudMode()?`<div class="session-bar header-session"><span>${esc(cloud.profile.description?.trim()||'Usuario sin descripción')}</span><button id="refresh-cloud" class="secondary">Actualizar</button><button id="logout" class="secondary">Cerrar sesión</button></div>`:""}<div class="local-chip">${cloudMode()?(cloud.emulator?"◉ Emulador":"◉ Conectado") : "◉ Almacenamiento local"}</div></div></header><div class="content"><div class="title-row"><div>${page==='dashboard'?'':'<span class="eyebrow">SISTEMA DE CONTROL DOCUMENTAL</span>'}<h1>${current[2]}</h1>${page==='dashboard'?'':'<p>Seguimiento quincenal · Dirección de Operaciones</p>'}</div>${cloud?.profile?.role==="technical"?`<label class="mode-label">Espacio de trabajo<select id="mode"><option value="demo" ${mode === "demo" ? "selected" : ""}>Demostración</option><option value="local" ${mode === "local" ? "selected" : ""}>Mis registros locales</option><option value="cloud" ${cloudMode()?"selected":""}>Firebase institucional</option></select></label>`:(cloudMode()?"":'<button id="open-institutional" class="secondary">Acceder al sistema</button>')}</div>${mode==="local"?`<div class="session-bar"><button id="export-local" class="secondary">Descargar respaldo para migración</button></div>`:""}${cloudMode()?"":`<div class="notice">${mode==="demo"?"<strong>Datos ficticios.</strong> Espacio de demostración separado.":"<strong>Mis registros locales.</strong> Guardados en este navegador."} Sin sincronización multiusuario.</div>`}${!isBulkPage()&&!["audit","access","migration","catalog","observationCatalog","archivo","tracking"].includes(page) ? filters() : ""}${isBulkPage()?'<section class="panel" id="lot-bulk-page"></section>':page === "archivo" ? operationalArchivePanel() : page === "observationCatalog" ? observationCatalogPanel(cloudContext()) : page === "catalog" ? catalogPanel(cloudContext()) : page === "dashboard" ? dashboard() : page === "history" ? history() : page === "tracking" ? trackingPanel(db,trackingFilters) : ["audit","reports","bulk"].includes(page) ? phase3Panel(page,phase3Context()) : ["access","deadlines","migration"].includes(page)?cloudPanel(page,cloudContext()):collectionView()}<footer>Dirección de Operaciones </footer></div></main>`;
   bind();
   updateConnectionChip();
   installTables();
