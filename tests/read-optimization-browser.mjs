@@ -28,11 +28,14 @@ try{
  await page.locator('[data-rt-filter="state"]').selectOption('Registrada');
  assert.equal(await page.evaluate(()=>window.loads.length),count);
  await page.locator('[data-rt-clear]').click();await page.waitForFunction(()=>window.loads.at(-1)?.year===''&&!document.querySelector('.content')?.inert);
+ assert.equal(await page.locator('.rt-period-status').count(),await page.locator('.rt-period').count());
  if(await page.locator('.rt-period summary').count()){const n=await page.evaluate(()=>window.loads.length);await page.locator('.rt-period summary').first().click();assert.equal(await page.evaluate(()=>window.loads.length),n);}
  await page.evaluate(()=>location.hash='#/dashboard');await page.waitForFunction(()=>window.loads.at(-1)===null&&!document.querySelector('.content')?.inert);
  assert(await page.locator('.intel-kpis').count());
  await page.evaluate(()=>location.hash='#/informes/tracking/list');await page.locator('[data-rt-filter="year"]').waitFor();
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.screenshot({path:'/tmp/cah-semaforo-mobile.png',fullPage:true});
+ await page.setViewportSize({width:1444,height:914});await page.screenshot({path:'/tmp/cah-semaforo-desktop.png',fullPage:true});
  assert.deepEqual(errors,[]);
  console.log('PASS integración: Seguimiento solicita período/ámbito, estado y acordeones sin nuevas cargas, limpiar filtros, Dashboard vuelve a inventario completo, navegación y móvil.');
 }finally{await browser?.close();server.kill();}

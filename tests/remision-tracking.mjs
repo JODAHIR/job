@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {trackingModel,trackingPanel,trackingDate} from '../docs/dpo/cdq-v3/src/remision-tracking.js';
+import {trackingModel,trackingPanel,trackingDate,periodVerificationState} from '../docs/dpo/cdq-v3/src/remision-tracking.js';
 import {trackingDemoData} from './fixtures/tracking-data.js';
 import {visibleModule} from '../docs/dpo/cdq-v3/src/permissions.js';
 import {resolveRoute,routeFor} from '../docs/dpo/cdq-v3/src/navigation.js';
@@ -32,3 +32,27 @@ assert.equal((grouped.match(/class="rt-period"/g)||[]).length,3);
 assert.equal((grouped.match(/class="rt-batch"/g)||[]).length,4);
 assert(!grouped.includes('class="rt-period" open'));
 console.log('PASS: una gerencia por encabezado y una quincena por acordeón, sin mezclar expedientes/recepciones.');
+
+// Period badges use the complete selected scope before the row-state filter.
+const status=(rows)=>periodVerificationState(rows).tone;
+const complete={state:'Conciliada',lots:2,reconciled:2,documents:4};
+assert.equal(status([]),'neutral');
+assert.equal(status([{state:'Registrada',lots:0,reconciled:0,documents:0}]),'red');
+assert.equal(status([{state:'Registrada',lots:2,reconciled:0,documents:4}]),'red');
+assert.equal(status([complete,{state:'Registrada',lots:0,reconciled:0,documents:0}]),'yellow');
+assert.equal(status([complete]),'green');
+assert.equal(status([complete,{state:'Anulada',lots:0,reconciled:0}]),'green');
+assert.equal(status([{...complete,documents:null}]),'yellow');
+const demo=trackingDemoData();
+const key=(g,m=10)=>JSON.stringify([g,'2026',String(m),'2']);
+assert.equal(trackingModel(demo,f).periodStates.get(key('norte')).tone,'yellow');
+assert.equal(trackingModel(demo,{...f,state:'Conciliada'}).periodStates.get(key('norte')).tone,'yellow');
+assert.equal(trackingModel(demo,{...f,cac:'l'}).periodStates.get(key('norte')).tone,'green');
+assert.equal(trackingModel(demo,{...f,cac:'h'}).periodStates.get(key('norte')).tone,'yellow');
+assert.equal(trackingModel(demo,{year:'2026',month:'11'}).periodStates.values().next().value.tone,'red');
+demo.remisiones.find(r=>r.id==='r2').receivedOn='2026-11-09';
+assert.equal(trackingModel(demo,f).periodStates.get(key('norte')).tone,'yellow');
+demo.remisiones.find(r=>r.id==='r1').annulment={reason:'test'};
+assert.equal(trackingModel(demo,{...f,state:'Anulada'}).periodStates.get(key('norte')).tone,'neutral');
+assert.equal((trackingPanel(demo,f).match(/rt-period-status/g)||[]).length,2);
+console.log('PASS: semáforo rojo/amarillo/verde/neutro, cero lotes, anuladas, datos inválidos, selección CAC y Estado sin falso completo.');
