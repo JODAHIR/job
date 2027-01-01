@@ -59,6 +59,14 @@ export function trackingModel(db,filter={}){
  return {groups,rows,periodStates,remissions:rows.length,cacs:new Set(rows.map(r=>r.cacId)).size,documents:sum(rows)};
 }
 
+export function managementSummary(rows){
+ return {years:[...new Set(rows.map(r=>String(r.year||'Sin año documentado')))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})),cacs:new Set(rows.map(r=>r.cacId)).size,documents:sum(rows)};
+}
+const managementHeading=g=>{
+ const rows=[...g.periods.values()].flatMap(p=>p.batches.flatMap(b=>b.rows)),totals=managementSummary(rows);
+ return `<h2 class="rt-management-heading"><span class="rt-management-name">${esc(g.name)}</span><span class="rt-management-totals" aria-label="Resumen de gerencia según filtros aplicados"><span data-rt-years>${totals.years.length===1?'Año':'Años'}: <strong>${esc(totals.years.join(', '))}</strong></span><span data-rt-cacs>CAC: <strong>${number(totals.cacs)}</strong></span><span data-rt-documents>Documentos: <strong>${number(totals.documents)}</strong></span></span></h2>`;
+};
+
 export function trackingPanel(db,filter={}){
  const m=trackingModel(db,filter);
  const option=(value,label,selected)=>`<option value="${esc(value)}" ${String(selected??'')===String(value)?'selected':''}>${esc(label)}</option>`;
@@ -74,7 +82,7 @@ export function trackingPanel(db,filter={}){
   if(!periods.has(key))periods.set(key,{year:g.year,month:g.month,half:g.half,batches:[]});
   periods.get(key).batches.push(g);
  }
- const results=[...managements.values()].map(g=>`<section class="panel rt-group"><h2>${esc(g.name)}</h2>${[...g.periods.values()].map(p=>`<details class="rt-period"><summary><span>${esc(months[p.month-1]||'Mes no informado')} ${esc(p.year)} · ${p.half===1?'Primera quincena':p.half===2?'Segunda quincena':'Quincena sin informar'}</span><span class="rt-period-count">${p.batches.reduce((n,b)=>n+b.rows.length,0)} remisiones</span>${periodBadge(m.periodStates.get(periodKey({...p,gerenciaId:g.id}))||periodVerificationState([]))}</summary><div class="rt-period-body">${p.batches.map(renderBatch).join('')}</div></details>`).join('')}</section>`).join('');
+ const results=[...managements.values()].map(g=>`<section class="panel rt-group">${managementHeading(g)}${[...g.periods.values()].map(p=>`<details class="rt-period"><summary><span>${esc(months[p.month-1]||'Mes no informado')} ${esc(p.year)} · ${p.half===1?'Primera quincena':p.half===2?'Segunda quincena':'Quincena sin informar'}</span><span class="rt-period-count">${p.batches.reduce((n,b)=>n+b.rows.length,0)} remisiones</span>${periodBadge(m.periodStates.get(periodKey({...p,gerenciaId:g.id}))||periodVerificationState([]))}</summary><div class="rt-period-body">${p.batches.map(renderBatch).join('')}</div></details>`).join('')}</section>`).join('');
  return `<section class="panel rt-filters" aria-label="Filtros del seguimiento">${select('gerencia','Gerencia',db.gerencias.map(g=>[g.id,g.name]),'Todas las gerencias autorizadas')}${select('cac','CAC',cacOptions.map(c=>[c.id,c.name]),'Todos los CAC')}${select('year','Año',years.map(y=>[y,y]),'Todos los años')}${select('month','Mes',months.map((m,i)=>[i+1,m]),'Todos los meses')}${select('half','Quincena',[[1,'Primera quincena'],[2,'Segunda quincena']],'Ambas quincenas')}${select('state','Estado',[['Pendiente','Pendiente'],['Registrada','Registrada'],['Conciliada','Conciliada'],['Anulada','Anulada']],'Todos los estados vigentes')}<div class="rt-filter-actions"><button class="secondary" type="button" data-rt-clear>Limpiar filtros</button></div></section>
  <div class="rt-summary" role="status" aria-live="polite"><span><strong>${number(m.remissions)}</strong> remisiones</span><span><strong>${number(m.cacs)}</strong> CAC</span><span><strong>${number(m.documents)}</strong> documentos declarados</span></div>
  <div class="rt-results">${m.groups.length?results:'<section class="panel rt-empty"><h2>Sin remisiones para estos filtros</h2><p>Cambie el período, la gerencia o el estado para consultar otros registros.</p></section>'}</div>

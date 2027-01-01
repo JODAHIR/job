@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {trackingModel,trackingPanel,trackingDate,periodVerificationState} from '../docs/dpo/cdq-v3/src/remision-tracking.js';
+import {trackingModel,trackingPanel,trackingDate,periodVerificationState,managementSummary} from '../docs/dpo/cdq-v3/src/remision-tracking.js';
 import {trackingDemoData} from './fixtures/tracking-data.js';
 import {visibleModule} from '../docs/dpo/cdq-v3/src/permissions.js';
 import {resolveRoute,routeFor} from '../docs/dpo/cdq-v3/src/navigation.js';
@@ -56,3 +56,14 @@ demo.remisiones.find(r=>r.id==='r1').annulment={reason:'test'};
 assert.equal(trackingModel(demo,{...f,state:'Anulada'}).periodStates.get(key('norte')).tone,'neutral');
 assert.equal((trackingPanel(demo,f).match(/rt-period-status/g)||[]).length,2);
 console.log('PASS: semáforo rojo/amarillo/verde/neutro, cero lotes, anuladas, datos inválidos, selección CAC y Estado sin falso completo.');
+
+const summaryDb=trackingDemoData();
+const northRows=trackingModel(summaryDb,{}).rows.filter(r=>r.gerenciaId==='norte');
+assert.deepEqual(managementSummary(northRows),{years:['2026'],cacs:3,documents:300});
+assert.deepEqual(managementSummary(trackingModel(summaryDb,{...f,cac:'l'}).rows),{years:['2026'],cacs:1,documents:80});
+assert.deepEqual(managementSummary(trackingModel(summaryDb,{...f,state:'Conciliada',gerencia:'norte'}).rows),{years:['2026'],cacs:1,documents:80});
+assert.deepEqual(managementSummary([...northRows,{...northRows[0],year:2027,documents:10}]),{years:['2026','2027'],cacs:3,documents:310});
+assert.equal(managementSummary([{...northRows[0],documents:null}]).documents,null);
+assert.equal(managementSummary([{...northRows[0],documents:0}]).documents,0);
+assert(trackingPanel(summaryDb,f).includes('data-rt-documents>Documentos: <strong>300</strong>'));
+console.log('PASS encabezado: CAC único entre quincenas/años, filtros de CAC/estado, total declarado, cero y datos no evaluables.');
