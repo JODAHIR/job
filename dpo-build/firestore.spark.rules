@@ -3,6 +3,7 @@ rules_version = '2';
 // remisionControls/{id}: version/counts integers, collection/recordId/revision describe the fenced write.
 // annulOperations/{id}: immutable actor/role/time/reason, 1–2 confirmed ids and omitted results.
 // Legacy controls: trusted technical initialization while dependent writes are frozen.
+// settings/calendar: current immutable version plus byYear map for historical receipts lacking a current deadline.
 // deadlineDays is published by a trusted administrative calendar procedure, not by clients.
 service cloud.firestore {
  match /databases/{database}/documents {
@@ -169,7 +170,10 @@ service cloud.firestore {
   }
   function receipt(r) {
    let d = get(/databases/$(database)/documents/deadlineDays/$(r.calendarVersion+'_'+r.receivedOn)).data;
-   return r.calendarVersion == get(/databases/$(database)/documents/settings/calendar).data.version && r.originalDueOn == d.originalDueOn && r.dueOn == d.dueOn && r.receivedOn <= string(request.time.year())+'-'+(request.time.month()<10?'0':'')+string(request.time.month())+'-'+(request.time.day()<10?'0':'')+string(request.time.day());
+   let config = get(/databases/$(database)/documents/settings/calendar).data;
+   let currentDay = /databases/$(database)/documents/deadlineDays/$(config.version+'_'+r.receivedOn);
+   let selected = exists(currentDay) ? config.version : config.get('byYear',{}).get(r.receivedOn.split('-')[0],config.version);
+   return r.calendarVersion == selected && r.originalDueOn == d.originalDueOn && r.dueOn == d.dueOn && r.receivedOn <= string(request.time.year())+'-'+(request.time.month()<10?'0':'')+string(request.time.month())+'-'+(request.time.day()<10?'0':'')+string(request.time.day());
   }
   function contact(c) {
    return c is map && c.keys().hasAll(['nombre','cargo','correo','interno','celular']) && c.keys().hasOnly(['nombre','cargo','correo','interno','celular'])
@@ -583,7 +587,7 @@ service cloud.firestore {
   }
   match /settings/{id} {
    allow get: if signed() && profile().active == true && id == 'calendar';
-   allow create, update: if (role('director') || role('technical')) && id == 'calendar' && request.resource.data.keys().hasOnly(['version']) && ident(request.resource.data.version) && getAfter(/databases/$(database)/documents/calendars/$(request.resource.data.version)).data.createdAt == request.time;
+   allow create, update: if (role('director') || role('technical')) && id == 'calendar' && request.resource.data.keys().hasOnly(['version','byYear']) && request.resource.data.get('byYear',{}) is map && request.resource.data.get('byYear',{}).size() <= 50 && ident(request.resource.data.version) && getAfter(/databases/$(database)/documents/calendars/$(request.resource.data.version)).data.createdAt == request.time;
   }
   match /deadlineDays/{day} {
    allow get: if signed() && profile().active == true;

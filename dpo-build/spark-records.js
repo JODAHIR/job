@@ -68,8 +68,11 @@ export function sparkWriter(store, auth) {
           if(!cac.exists() || cac.data().active===false)throw Error('El CAC está deshabilitado.');
           const setting = await tx.get(doc(store,'settings','calendar'));
           if (!setting.exists()) throw Error('Debe aprobarse el calendario oficial antes de registrar remisiones.');
-          const day = await tx.get(doc(store,'deadlineDays', `${setting.data().version}_${row.receivedOn}`));
-          if (!day.exists()) throw Error('No hay un plazo aprobado para esta fecha de recepción.');
+          const config=setting.data();
+          let day = await tx.get(doc(store,'deadlineDays', `${config.version}_${row.receivedOn}`));
+          const historical=config.byYear?.[row.receivedOn.slice(0,4)];
+          if(!day.exists() && historical && historical!==config.version)day=await tx.get(doc(store,'deadlineDays', `${historical}_${row.receivedOn}`));
+          if (!day.exists()) throw Error(`No hay un plazo aprobado para la recepción ${row.receivedOn}. Revise la fecha o solicite ampliar la cobertura del calendario.`);
           after = {...after, ...day.data(), receivedOn: row.receivedOn};
         }
       }
