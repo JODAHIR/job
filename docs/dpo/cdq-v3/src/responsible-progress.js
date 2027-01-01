@@ -1,5 +1,5 @@
-import {accordion} from './ui-accordion.js?acordeones-20270101';
-import {bindManualFilters} from './manual-filters.js?acordeones-20270101';
+import {accordion} from './ui-accordion.js?filtros-titulo-20270101';
+import {bindManualFilters} from './manual-filters.js?filtros-titulo-20270101';
 import {currentPeriod} from './filter-session.js?filtros-20261231';
 import {compareCac} from './cac-order.js';
 import {currentVerification} from './lot-verification.js';

@@ -2,7 +2,7 @@ import {accordion} from './ui-accordion.js?acordeones-20270101';
 // Draft fields remain in the form until the user explicitly applies them.
 export function bindManualFilters({root,selector,attribute,filter,defaults,onApply,cacs=[]}){
  if(!root)return;
- const fold=accordion(root,{key:root.id||root.className,title:'Filtros · abrir o cerrar',open:true});
+ const fold=accordion(root,{key:root.id||root.className,title:'Filtros',open:true});
  const fields=()=>[...root.querySelectorAll(selector)];
  const apply=document.createElement('button');apply.type='button';apply.className='primary';apply.textContent='Aplicar filtros';apply.dataset.applyFilters='';
  const notice=document.createElement('span');notice.setAttribute('role','status');notice.style.margin='0 12px';
