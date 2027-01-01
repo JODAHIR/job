@@ -1,5 +1,5 @@
-import {bindManualFilters} from './manual-filters.js?filtros-20261231';
-import {trackingPanel,bindTracking} from './remision-tracking.js?resumen-20270101';
+import {bindManualFilters} from './manual-filters.js?acordeones-20270101';
+import {trackingPanel,bindTracking} from './remision-tracking.js?acordeones-20270101';
 import {directDocumentContext} from './direct-document.js?v=20261217';
 import {showLotDocuments} from './lot-documents-dialog.js?v=catalogo-20261216';
 import {saveDocumentComment} from './document-comments.js?v=20261215';
@@ -18,7 +18,7 @@ import {initialFilters,createFilterSession} from './filter-session.js?filtros-20
 import {connectionState,orderLots} from './presentation-status.js?v=cah-filtros-20261020';
 import {showLotVerification,lotVerificationLabel,lotReconciliation} from './lot-verification-ui.js?verificadores-20261127';
 import {creationActions} from './record-actions.js?gdzs-20261027';
-import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?filtros-20261231';
+import {dashboardFilters,intelligencePanel,bindIntelligence,groupModuleFilters} from './intelligence-ui.js?acordeones-20270101';
 import {catalogPanel,bindCatalog,showLotGenerator,lotDashboard} from './lot-ui.js?tipos-adicionales-20261211';
 import {sortedTypes} from './lot-catalog.js?v=cah-lotes-20261019';
 import {annulPanel,bindAnnulPanel} from './remision-annul-ui.js?v=cah-filtros-20261020';

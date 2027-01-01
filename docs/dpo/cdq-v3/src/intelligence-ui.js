@@ -1,7 +1,8 @@
-import {progressPlaceholder,bindResponsibleProgress} from './responsible-progress.js?filtros-20261231';
+import {accordion} from './ui-accordion.js?acordeones-20270101';
+import {progressPlaceholder,bindResponsibleProgress} from './responsible-progress.js?acordeones-20270101';
 import {enhanceDashboard} from './dashboard-motion.js?dashboard-color-20261025';
 import {verificationRankings} from './verification-rankings.js?dashboard-20261025';
-import {dailyVerificationPanel} from './verification-progress.js?dashboard-color-20261025';
+import {dailyVerificationPanel} from './verification-progress.js?acordeones-20270101';
 import {deadlineProgress} from './presentation-status.js';
 import {intelligenceDashboard,intelligenceFilters,asuncionDate} from './intelligence.js?dashboard-20261025';
 import {indicatorDefinitions,indicatorValue,intelligenceReport} from './intelligence-report.js?dashboard-20261025';
@@ -62,6 +63,7 @@ export function intelligencePanel(db,f,level='executive',role='') {
 }
 export function bindIntelligence({db,f,render,setLevel,openRecord,cloud,mode}) {
  bindResponsibleProgress({db,cloud});
+ accordion(document.querySelector("#daily-verification"),{key:"daily-verification",title:"Avance diario de la verificación documental",heading:true});
  document.querySelector('main > .content')?.classList.add('dashboard-color');
  enhanceDashboard();
  bindDashboardFilterSections();

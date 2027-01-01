@@ -10,9 +10,13 @@ try{
  await page.goto('http://127.0.0.1:4199/fixture');await page.locator('.rt-management-totals').first().waitFor();
  const north=()=>page.locator('.rt-group').filter({has:page.locator('.rt-management-name',{hasText:'Norte'})});
  assert.equal(await north().locator('[data-rt-cacs]').innerText(),'CAC: 3');assert.equal(await north().locator('[data-rt-documents]').innerText(),'Documentos: 300');
+ assert.match(await page.locator('.rt-summary').innerText(),/Total de documentos/);
+ assert.match(await page.locator('.rt-summary').innerText(),/Remisiones: 6/);
  const count=requests.length;
  await page.locator('[data-rt-filter="cac"]').selectOption('l');assert.equal(await north().locator('[data-rt-cacs]').innerText(),'CAC: 3');await page.locator('[data-apply-filters]').click();
  assert.equal(await north().locator('[data-rt-cacs]').innerText(),'CAC: 1');assert.equal(await north().locator('[data-rt-documents]').innerText(),'Documentos: 80');
+ assert.equal(await page.locator('.rt-filters').evaluate(el=>el.parentElement.open),false);
+ await page.locator('.rt-filters').locator('..').locator(':scope > summary').click();
  await page.locator('[data-rt-filter="cac"]').selectOption('');await page.locator('[data-apply-filters]').click();assert.equal(requests.length,count);
  assert(await north().locator('.rt-management-heading').evaluate(el=>el.querySelector('.rt-management-totals').getBoundingClientRect().left>el.querySelector('.rt-management-name').getBoundingClientRect().right));
  await page.screenshot({path:'/tmp/cah-resumen-gerencia-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

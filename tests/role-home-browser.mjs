@@ -28,6 +28,25 @@ try{
  assert.equal(loads.length,1,role+' startup should load once');
  if(['remisiones','tracking'].includes(target))assert.notEqual(loads[0],null,role+' must select before reading');
  if(target==='tracking')assert.equal(loads[0].year,String(new Date().getFullYear()));
+ if(target==='dashboard'){
+ const progress=page.locator('[data-accordion="responsible-progress"]');
+ const daily=page.locator('[data-accordion="daily-verification"]');
+ assert.equal(await progress.evaluate(el=>el.open),false);
+ assert.equal(await daily.evaluate(el=>el.open),false);
+ await progress.locator(':scope > summary').click();
+ await page.locator('[data-rp-apply]').waitFor();
+ await page.locator('[data-rp-apply]').click();
+ assert.equal(await progress.evaluate(el=>el.open),true);
+ assert.equal(await page.locator('.rp-filters').evaluate(el=>el.parentElement.open),false);
+ await daily.locator(':scope > summary').click();
+ await page.locator('[data-verification-day]').fill('2026-11-16');
+ await page.locator('[data-verification-day]').dispatchEvent('change');
+ assert.equal(await daily.evaluate(el=>el.open),true);
+ assert.equal(await progress.evaluate(el=>el.open),true);
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:'/tmp/cah-dashboard-accordions-mobile.png',fullPage:true});
+ await page.setViewportSize({width:1444,height:914});
+ }
  if(role==='consulta'){
  assert.equal(await page.locator('#institution-nav [title="Dashboard"]').count(),0);
  assert(await page.locator('#institution-nav [data-route="#/informes/reports/list"]').count());

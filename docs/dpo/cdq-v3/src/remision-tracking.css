@@ -36,3 +36,5 @@
 .rt-management-totals>span:first-child{padding-left:0}.rt-management-totals>span:last-child{padding-right:0}
 .rt-management-totals strong{font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.rt-management-totals{width:100%;margin-left:0;justify-content:flex-start;font-size:12px}.rt-group .rt-management-heading{gap:10px}}
+
+.rt-summary-title{flex-basis:100%;font-weight:700;color:#19394a;font-size:16px}.rt-summary{gap:12px 24px}.rt-summary>span{overflow-wrap:anywhere}.rt-summary strong{font-size:inherit}

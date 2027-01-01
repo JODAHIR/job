@@ -39,6 +39,8 @@ try{
  await page.locator(panel+' [data-apply-filters]').click();
  await page.waitForFunction(()=>window.loads.at(-1)?.month==='10'&&!document.querySelector('.content')?.inert);
  assert.equal(await page.evaluate(()=>window.loads.length),before+1);
+ assert.equal(await page.locator(panel).evaluate(el=>el.parentElement.open),false);
+ await page.locator(panel).locator('..').locator(':scope > summary').click();
  if(target==='tracking')await page.locator('[data-rt-clear]').click();else await page.locator('#clear-filters').click();
  assert.equal(await page.evaluate(()=>window.loads.length),before+1,'Reset only edits fields');
  await page.locator(panel+' [data-apply-filters]').click();
