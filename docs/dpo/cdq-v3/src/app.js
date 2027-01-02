@@ -758,7 +758,10 @@ function generateRemisiones() {
    render();
    $('#generation-result').textContent=`Registradas: ${result.created.length}. Vigentes existentes: ${result.skipped.length}. Dadas de baja: ${result.annulled?.length||0}. Errores: ${result.failed.length}. `+result.failed.map(x=>x.name+': '+x.error).join(' | ');
    if(result.annulled?.length)$('#generation-result').textContent+=' No se generaron nuevas remisiones para estos CAC porque ya tienen una remisión dada de baja en este período: '+result.annulled.map(x=>x.name||x.id).join(', ')+'. No aparecen con el filtro Vigentes. La baja conserva la reserva del CAC y período; no se restauraron ni duplicaron registros.';
-   if(result.created.length)updateNotice(`${result.created.length} remisiones registradas.`);
+   if(result.created.length){
+    updateNotice(`${result.created.length} remisiones registradas.`);
+    if(!result.failed.length&&!result.annulled?.length)$('#modal').close();
+   }
    else updateNotice('No se crearon remisiones. Consulte el resultado de la generación.',true);
   }catch(error){$('#generation-result').textContent=error.message;}
   finally{e.submitter.disabled=false;$('#generation-close').disabled=false;}
